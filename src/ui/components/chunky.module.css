@@ -1,0 +1,21 @@
+.pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff; border: var(--outline); border-radius: 14px;
+  padding: 4px 12px 4px 6px; box-shadow: 0 4px 0 var(--ink);
+  font: 20px var(--font-display); color: var(--ink);
+}
+.pillIcon { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; background: #ffe1d1; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 20px/1.1 var(--font-display); letter-spacing: .02em; color: var(--ink); text-decoration: none;
+  border: var(--outline); border-radius: 18px; box-shadow: 0 6px 0 var(--ink);
+  padding: 12px 18px; background: var(--sun); cursor: pointer;
+  transition: transform .08s, box-shadow .08s;
+}
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+.btn:disabled { cursor: default; opacity: .45; }
+.btnWhite { background: linear-gradient(#ffffff, #ece9f7); }
+.btnGreen { background: linear-gradient(#8ee66a, var(--leaf)); }
+.btnSmall { font-size: 16px; padding: 7px 12px; border-radius: 14px; box-shadow: 0 4px 0 var(--ink); }
+.btnSmall:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.card { background: #fff; border: var(--outline); border-radius: 20px; box-shadow: 0 5px 0 var(--ink); }
