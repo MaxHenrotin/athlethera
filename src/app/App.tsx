@@ -1,11 +1,12 @@
 import { useSave, useUi } from '../state/StoreProvider';
 import { BottomNav } from '../ui/components/BottomNav';
-import { EndScreen } from '../ui/screens/EndScreen';
+import { DoneScreen } from '../ui/screens/DoneScreen';
 import { ExerciseSheet } from '../ui/screens/ExerciseSheet';
 import { ExercisesScreen } from '../ui/screens/ExercisesScreen';
 import { PathScreen } from '../ui/screens/PathScreen';
-import { SessionScreen } from '../ui/screens/SessionScreen';
+import { RunScreen } from '../ui/screens/RunScreen';
 import { StorageErrorScreen } from '../ui/screens/StorageErrorScreen';
+import { TodayScreen } from '../ui/screens/TodayScreen';
 import s from './App.module.css';
 
 export function App() {
@@ -16,8 +17,9 @@ export function App() {
   return (
     <main className={s.app}>
       {status === 'error' && error ? <StorageErrorScreen error={error} />
-        : overlay === 'session' ? <SessionScreen />
-        : overlay === 'end' ? <EndScreen />
+        : overlay?.screen === 'today' ? <TodayScreen cancelled={overlay.cancelled} />
+        : overlay?.screen === 'run' ? <RunScreen id={overlay.id} />
+        : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} chests={overlay.chests} again={overlay.again} />
         : (
           <>
             {tab === 'path' ? <PathScreen /> : <ExercisesScreen />}

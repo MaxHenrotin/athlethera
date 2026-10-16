@@ -1,7 +1,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { dayKey, type Clock } from '../game/clock';
 import { moveExercise, removeExercise, saveExercise } from '../game/exercises';
-import { completeSet, previousExercise, skipExercise, startSession } from '../game/session';
+import { validateExercise } from '../game/run';
 import { createInitialState, type Exercise, type SaveState } from '../game/state';
 import { UnsupportedSaveVersionError, type SaveRepository } from '../persistence/repository';
 
@@ -16,10 +16,8 @@ export type SaveStoreState = {
   saveExercise(e: Exercise): Promise<void>;
   removeExercise(id: string): Promise<void>;
   moveExercise(id: string, delta: -1 | 1): Promise<void>;
-  startSession(): Promise<void>;
-  completeSet(): Promise<void>;
-  skipExercise(): Promise<void>;
-  previousExercise(): Promise<void>;
+  /** Records a finished run of the exercise today. */
+  validateExercise(id: string): Promise<void>;
 };
 
 /** The save, backed by a repository: every change is one atomic read-modify-write, so a failed write loses nothing. */
@@ -35,7 +33,6 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
       fail(e, 'write');
     }
   }
-  const withNow = (fn: (s: SaveState, now: number) => SaveState) => () => change((s) => fn(s, clock.now()));
 
   const store = createStore<SaveStoreState>()(() => ({
     status: 'loading',
@@ -53,10 +50,7 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
     saveExercise: (e) => change((s) => saveExercise(s, e)),
     removeExercise: (id) => change((s) => removeExercise(s, id)),
     moveExercise: (id, delta) => change((s) => moveExercise(s, id, delta)),
-    startSession: withNow(startSession),
-    completeSet: withNow(completeSet),
-    skipExercise: withNow(skipExercise),
-    previousExercise: withNow(previousExercise),
+    validateExercise: (id) => change((s) => validateExercise(s, id, clock.now())),
   }));
   return store;
 }

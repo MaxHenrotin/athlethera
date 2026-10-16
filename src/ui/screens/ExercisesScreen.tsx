@@ -20,7 +20,7 @@ export function ExercisesScreen() {
       {exercises.length === 0 ? (
         <div className={`${c.card} ${s.empty}`}>
           <p className={s.emptyTitle}>No exercises yet</p>
-          <p className={s.emptyText}>Add the exercises your physio gave you. Each day, your session runs through them in this order.</p>
+          <p className={s.emptyText}>Add the exercises your physio gave you. Each one runs on a timer: do as many good reps as you can until it ends.</p>
           {add}
         </div>
       ) : (
@@ -35,9 +35,9 @@ export function ExercisesScreen() {
               {e.instruction && <p className={s.instruction}>{e.instruction}</p>}
               <div className={s.bottom}>
                 <button className={`${s.switch} ${e.active ? s.on : ''}`} role="switch" aria-checked={e.active}
-                  aria-label={`${e.name} in sessions`} onClick={() => void save.getState().saveExercise({ ...e, active: !e.active })}>
+                  aria-label={`${e.name} active`} onClick={() => void save.getState().saveExercise({ ...e, active: !e.active })}>
                   <span className={s.track} aria-hidden="true" />
-                  {e.active ? 'In sessions' : 'Paused'}
+                  {e.active ? 'Active' : 'Paused'}
                 </button>
                 <span className={s.moves}>
                   <button className={`${c.btn} ${c.btnWhite} ${c.btnSmall} ${s.square}`} aria-label={`Move ${e.name} up`}

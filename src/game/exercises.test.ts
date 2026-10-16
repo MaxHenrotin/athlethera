@@ -14,8 +14,8 @@ describe('exerciseError', () => {
   it('needs whole numbers in range', () => {
     expect(exerciseError(exercise('a', { sets: 0 }))).toBe('Sets: from 1 to 20.');
     expect(exerciseError(exercise('a', { sets: 2.5 }))).toBe('Sets: from 1 to 20.');
-    expect(exerciseError(exercise('a', { amount: 0 }))).toBe('Reps: from 1 to 999.');
-    expect(exerciseError(exercise('a', { kind: 'time', amount: 1000 }))).toBe('Seconds: from 1 to 999.');
+    expect(exerciseError(exercise('a', { seconds: 0 }))).toBe('Seconds: from 1 to 999.');
+    expect(exerciseError(exercise('a', { seconds: 1000 }))).toBe('Seconds: from 1 to 999.');
     expect(exerciseError(exercise('a', { restSeconds: -1 }))).toBe('Rest: from 0 to 600 seconds.');
   });
 });
@@ -51,15 +51,5 @@ describe('moveExercise', () => {
 describe('removeExercise', () => {
   it('removes it from the list', () => {
     expect(ids(removeExercise(stateWith({ exercises: [exercise('a'), exercise('b')] }), 'a'))).toEqual(['b']);
-  });
-  it('takes it out of a running session, keeping the current exercise', () => {
-    const session = { day: '2026-10-16', queue: ['a', 'b', 'c'], index: 1, setsDone: 2, done: ['a'], skipped: [] };
-    const s = removeExercise(stateWith({ exercises: [exercise('a'), exercise('b'), exercise('c')], session }), 'a');
-    expect(s.session).toEqual({ ...session, queue: ['b', 'c'], index: 0, done: [] });
-  });
-  it('restarts the sets when the current exercise is removed', () => {
-    const session = { day: '2026-10-16', queue: ['a', 'b'], index: 0, setsDone: 2, done: [], skipped: [] };
-    const s = removeExercise(stateWith({ exercises: [exercise('a'), exercise('b')], session }), 'a');
-    expect(s.session).toEqual({ ...session, queue: ['b'], index: 0, setsDone: 0 });
   });
 });

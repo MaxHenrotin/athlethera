@@ -4,10 +4,12 @@ This file describes the app as it is now. Update it whenever a rule, a screen or
 
 ## 1. What it is
 
-Physio exercises only help if you do them every day, and most people stop after a week. Athlethera makes the daily
-session short to start and rewarding to finish: one tap on today's node starts it, the app counts the sets and the
-rest for you, and every finished day extends a visible path and a streak. The reward lives outside the app: finished
-sessions earn chests in Athlepolis, a separate game where players collect real athletes (section 3).
+Physio exercises only help if you do them every day, and most people stop after a week. Athlethera makes each
+exercise easy to start and worth finishing. Every exercise runs on a timer: you start it, the app plays the sets and
+the rests on its own, and you do as many good reps as you can until each set ends. There is no way to skip ahead, so
+the reward only goes to an exercise done to the end. Each day with an exercise done extends a visible path and a
+streak. The reward lives outside the app: exercises earn chests in Athlepolis, a separate game where players collect
+real athletes (section 3).
 
 The MVP is fully local: no backend, no account, no network calls, and one save in the browser's IndexedDB.
 
@@ -25,55 +27,56 @@ streak freezes, sound.
 
 ### Exercises (`exercises.ts`)
 
-- An exercise has a name, a short instruction, a type (`reps` or `time`), a number of sets, an amount per set
-  (reps, or seconds), a rest between sets in seconds, and an `active` flag.
-- Limits: a name is required; sets 1 to 20; amount 1 to 999; rest 0 to 600 s; whole numbers only. Texts are
-  trimmed. New exercises default to 3 sets of 10 reps with 30 s rest (30 s per set for a timed exercise).
-- The list order is the session order. Exercises move one place up or down.
-- A paused exercise (`active: false`) stays in the list but is left out of new sessions.
-- Deleting an exercise also takes it out of a running session. Past days keep their record.
+- An exercise has a name, a short instruction, a number of sets, a length per set in seconds, a rest between sets in
+  seconds, and an `active` flag. Every exercise is timed: the player does as many good reps as they can in each set.
+- Limits: a name is required; sets 1 to 20; seconds per set 1 to 999; rest 0 to 600 s; whole numbers only. Texts are
+  trimmed. New exercises default to 3 sets of 30 s with 30 s rest.
+- The list order is the order of today's list. Exercises move one place up or down.
+- A paused exercise (`active: false`) stays in the list but is left out of today's list.
+- Deleting an exercise leaves past days as they are.
 
-### The session (`session.ts`)
+### A run (`run.ts`)
 
-- Today's session holds every active exercise, in list order, frozen when it starts (`queue`).
-- Each exercise is a series of sets, validated one at a time. A rest countdown runs between two sets of the same
-  exercise (not after the last set, not between exercises), and can be skipped. A timed set has a countdown with
-  start and pause; the set counts as done when it reaches zero.
-- "Skip" moves to the next exercise and marks the current one as skipped. "Previous" goes back one exercise, which
-  is then done again from its first set (it leaves the done and skipped lists). There is no "Previous" on the first
-  exercise.
-- The session ends after the last exercise is done or skipped:
-  - with at least one exercise done, the day is finished: it gets a record (`days[day]`) with the exercises done,
-    the ones skipped, and the chests earned;
-  - with every exercise skipped, nothing is recorded (no streak, no chest) and the player can start again.
-- Closing the app or the session screen keeps the progress (exercise and sets done) in the save. Opening today's
-  node resumes it. Rest and timers start again from the full time on resume.
-- At midnight an unfinished session is dropped: that day counts as missed. A step taken after midnight on
-  yesterday's session drops it instead of finishing it.
-- One session per day: once today is finished, today's node shows the recap again instead of a new session.
+- There is no session. Each day, the player does the active exercises they want, in any order, each one on its own.
+- A run of an exercise is a fixed series of countdowns (`phases`): 3 s to get ready (`READY_SECONDS`), then every
+  set, with a rest between two sets (none when the rest is 0 s). They play back to back. There is no pause, no skip
+  and no going back.
+- A run ends in one of two ways:
+  - the last set reaches zero: the exercise is validated for the day of that moment (`validateExercise`);
+  - the player gives up, or leaves the app (the page is hidden: another app, a locked screen, a closed tab): the run
+    is cancelled and counts for nothing. Exercises validated before stay validated.
+- A run lives only on screen; the save holds no running state. Reloading the page during a run cancels it too.
+- An exercise can be done again the same day. It is already validated, so it earns nothing more.
+- A day's record (`days[day]`) is created by its first validated exercise. It lists the exercises validated that day,
+  each once, and the chests earned.
 
 ### Streak (`streak.ts`)
 
-- The streak is the number of finished days in a row. It is computed from `days`; the save stores no counter.
-- The streak shown today counts up to today when today is finished, otherwise up to yesterday. So it holds all day
-  while today's session is still to do, and drops to 0 once a whole day is missed.
+- The streak is the number of days in a row with at least one exercise validated. It is computed from `days`; the
+  save stores no counter.
+- The streak shown today counts up to today once an exercise is validated today, otherwise up to yesterday. So it
+  holds all day while nothing is validated yet, and drops to 0 once a whole day is missed.
 
 ### Chests (`chests.ts`)
 
-- Finishing the day's session earns chests based on the streak that day reaches:
-  - every 30th day (30, 60, 90...): 3 chests;
-  - every 7th day (7, 14, 21...): 2 chests;
-  - any other day: 1 chest.
-- A day never gives more than 3 chests (`MAX_CHESTS_PER_DAY`), which is also the most Athlepolis accepts per day.
-- The count is decided once, when the day is finished, and stored in that day's record.
+- Each exercise validated for the first time in a day earns 1 chest.
+- The streak bonus comes with the first exercise of the day, based on the streak that day reaches:
+  - every 30th day (30, 60, 90...): +2;
+  - every 7th day (7, 14, 21...): +1.
+- A day never gives more than 3 chests (`MAX_CHESTS_PER_DAY`), which is also the most Athlepolis accepts per day. So
+  a day's chests are `min(exercises validated + bonus, 3)` (`dayChests`): on a 7th day, the first exercise gives 2
+  and the second 1; on a 30th day, the first one gives all 3.
+- The count is updated in the day's record each time an exercise is validated.
+- Today's "earned/max" (`todayChests`): earned is what today's record holds; max is what today would give once every
+  active exercise is validated (plus any exercise validated today and paused since).
 
 ### The path (`path.ts`)
 
 - One node per day, from `firstDay` to 7 days after today (`FUTURE_DAYS`).
 - Statuses: `done` (a record exists), `missed` (a past day without one), `today`, `locked` (days to come).
-- Each node carries a chest count: what a done day earned, and for today and the locked days what they would earn if
-  every session until then is finished. The path shows it when it is more than 1, so upcoming streak bonuses are
-  visible in advance.
+- Each node carries its streak bonus (`bonus`, 0 to 2): the one a done day got, and for today and the locked days the
+  one they would get if every day until then has an exercise validated. The path shows it when there is one, so
+  upcoming bonuses are visible in advance.
 
 ## 3. The Athlepolis contract
 
@@ -90,7 +93,8 @@ Athlepolis promises to do with it. The contract is owned by the project owner: d
   (`.env.development`, `.env.production`).
 - `n` is the **total** number of chests Athlethera gave **today**, an integer from 1 to 3. It is not the number of
   new chests: if today's record says 2 chests, the link says `today=2`.
-- Before today's session is finished, no chest was given yet: the link is just `<ATHLEPOLIS_URL>/`, with no reward.
+- Before today's first exercise is validated, no chest was given yet: the link is just `<ATHLEPOLIS_URL>/`, with no
+  reward.
 - It opens in the same tab: a plain link, never `target="_blank"`.
 - Built by `collectUrl()` in `src/game/chests.ts`, shown by `CollectLink`.
 
@@ -108,39 +112,48 @@ Athlepolis promises to do with it. The contract is owned by the project owner: d
 - Athlethera does not track whether chests were collected. There is no "collected" state in the save.
 - If something fails on the Athlepolis side (lost connection, Google sign-in cancelled), the player taps the same
   button again.
-- The "Chests earned today" button is always in the path's top bar, and on the end screen. It shows the chests
-  earned today out of the most today can give (`0/2` before a 7th day's session, `2/2` after it).
+- The "Chests earned today" button is always in the path's top bar, on today's list and on the done screen. It
+  shows the chests earned today out of the most today can give (`0/3` on a 7th day with two active exercises, `2/3`
+  after the first one).
 
 ## 4. Screens
 
-There is no router. `uiStore` holds the tab (`path` or `exercises`), the overlay (`session`, `end` or none) and the
-exercise being edited. An overlay replaces the tabs and the bottom bar.
+There is no router. `uiStore` holds the tab (`path` or `exercises`), the overlay (`today`, `run` or `done`, with
+their data, or none) and the exercise being edited. An overlay replaces the tabs and the bottom bar.
 
 - **Path** (home tab): a top bar with the streak pill (🔥 and the number) on the left and, on the right, the
   "Chests earned today" button (wooden chest, text, earned/max) that links to Athlepolis. Below it, the
-  vertical path of day nodes, scrolled so today is centred on open. Today's node is the only button; its speech bubble
-  says what a tap does:
-  - START: starts today's session;
-  - RESUME: a session is running;
-  - ADD EXERCISES: no active exercise, so the tap opens the Exercises tab;
-  - no bubble once today is finished: the tap shows the end screen again.
-- **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise: name, summary ("3 sets of
-  10 reps, 30 s rest"), instruction (two lines at most), an "In sessions / Paused" switch, ↑ and ↓ to reorder, ✎ to
-  edit. The empty state explains what to add and has the Add button.
-- **Exercise editor** (modal sheet): name, instruction, a Reps/Time toggle, steppers for sets, reps or seconds per set
-  (steps of 1 or 5) and rest (steps of 5), Save, and Delete for an existing exercise (asks first: "Delete X?", Cancel
-  or "Yes, delete"). Errors show under the fields. Escape or a tap outside closes it.
-- **Session** (overlay): a close button (progress is kept), a progress bar (exercises and sets done), "Exercise 2 of
-  4", the name, the instruction card, one dot per set (done, current, to do) and "Set 2 of 3", then:
-  - reps: the number of reps in large type and a green "Set done" button;
-  - time: a countdown ring and a "Start timer" / "Pause timer" button.
+  vertical path of day nodes, scrolled so today is centred on open. Today's node is the only button. It turns green
+  with a check once an exercise is validated today, and its speech bubble says what is left:
+  - START: nothing validated yet today;
+  - KEEP GOING: some active exercises are still to do today;
+  - ADD EXERCISES: no active exercise and nothing validated, so the tap opens the Exercises tab;
+  - no bubble once every active exercise is validated.
 
-  "← Previous" and "Skip →" sit at the bottom. During a rest the whole screen turns deep green with "Rest", a
-  countdown ring, "Next: set 3 of 3" and "Skip rest". The phone vibrates (where supported) when a timer or a rest ends.
-- **End** (overlay): "Session complete!", the streak pill, the wooden chest dropping in with ×n, "You earned 2 chests"
-  and the bonus reason ("7-day streak bonus"), the "Chests earned today" button, a line explaining that tapping it
-  again is safe, the recap list (✓ done, – skipped), and "Back to path". With every exercise skipped it says "No exercise
-  done" instead, with "Try again" and "Back to path".
+  Otherwise a tap opens today's list.
+- **Today** (overlay): a back button, "Today", the "Chests earned today" button, then a card per active exercise with
+  a round mark (empty, or green with ✓ once validated today), the name, the summary ("3 sets of 30 s, 30 s rest") and
+  a green "Start" button, or a white "Again" once validated. A line under the list explains that a run only counts if
+  the player stays until the end. Without an active exercise it says so, with a button to the Exercises tab. After a
+  run cancelled by leaving the app, an alert at the top says "Bridge was cancelled: you left the app during the
+  exercise."
+- **Run** (overlay): a "Give up" button and a progress bar (countdowns played), the name, the instruction card, one
+  dot per set (done, current, to do), "Get ready" or "Set 2 of 3", a countdown ring, and "As many good reps as you
+  can until the timer ends." During a rest the whole screen turns deep green with "Rest", the ring and "Next: set 3
+  of 3". The phone vibrates (where supported) when a countdown ends. "Give up" asks first ("Give up Bridge? It won't
+  count for today.", "Keep going" or "Yes, give up"); the countdown keeps running behind the question. While a run is
+  on screen, the app asks the browser to keep the screen on (Wake Lock, where supported) and to warn before the tab
+  is closed or reloaded (the browser's own message; mobile browsers often skip it).
+- **Done** (overlay): "Bridge done!", the streak pill, then the wooden chest dropping in with ×n, "You earned 2
+  chests" and the bonus reason ("7-day streak bonus") when the run earned chests, or a line saying why it earned
+  none ("Already done today: no new chest." or "You already have today's 3 chests."). Then the "Chests earned today"
+  button, a line explaining that tapping it again is safe, and "Back to today".
+- **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise: name, summary,
+  instruction (two lines at most), an "Active / Paused" switch, ↑ and ↓ to reorder, ✎ to edit. The empty state
+  explains what to add and has the Add button.
+- **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
+  (steps of 5), Save, and Delete for an existing exercise (asks first: "Delete X?", Cancel or "Yes, delete"). Errors
+  show under the fields. Escape or a tap outside closes it.
 - **Storage error**: shown when the save cannot be read or written, or was written by a newer version; a Reload button.
 
 ## 5. Visual direction
@@ -149,13 +162,13 @@ exercise being edited. An overlay replaces the tabs and the bottom bar.
   and Nunito for text, both bundled with `@fontsource` for offline use. Tokens are in `src/ui/theme.css`, shared
   button and card styles in `src/ui/components/chunky.module.css`.
 - Colours: a mint meadow (`--mint #58c9a8`, also the PWA theme colour) behind the path and the end screen, paper
-  (`--paper`) behind the lists and the session, leaf green (`--leaf`) for done and the "Set done" button, sun yellow
+  (`--paper`) behind the lists and the runs, leaf green (`--leaf`) for done and the "Start" buttons, sun yellow
   (`--sun`) for today and the main buttons, stone grey (`--stone`) for missed days, deep green (`--mint-deep`) for the
   trail and the rest screen.
 - The path is the memorable part. Nodes sit on a wide translucent trail with green dots, swaying left and right in a
   snake. Done days are glossy green with a check, missed days are smaller grey stones with a cross, locked days are
   translucent with a padlock. Today is bigger, yellow, with a pulsing halo and a bobbing speech bubble. Day names sit
-  on the side facing the middle; a bonus chest (×2, ×3) sits on the outer side. A "You started here" tag marks the top.
+  on the side facing the middle; a bonus chest (+1, +2) sits on the outer side. A "You started here" tag marks the top.
 - The wooden chest image (`src/assets/chest-wood.webp`) is the one Athlepolis uses for the chests it opens, so the
   player recognises it there.
 - Layout: portrait phones first, 360 px wide and up; the path column is 300 px and centred, so wider screens just get
@@ -176,18 +189,19 @@ exercise being edited. An overlay replaces the tabs and the bottom bar.
 - Components stay thin: they read the stores through `useSave`, `useUi` and `useToday` (the day key, re-read every
   30 s so the app turns over at midnight) and call store actions.
 
-### Save format (version 1)
+### Save format (version 2)
 
 ```ts
 {
-  version: 1,
-  exercises: Exercise[],               // list order = session order
-  days: Record<'YYYY-MM-DD', { finishedAt, chests, done: string[], skipped: string[] }>,
+  version: 2,
+  exercises: { id, name, instruction, sets, seconds, restSeconds, active }[],  // list order = today's list order
+  days: Record<'YYYY-MM-DD', { done: string[], chests }>,
   firstDay: 'YYYY-MM-DD' | null,       // set on the first load
-  session: { day, queue, index, setsDone, done, skipped } | null,
 }
 ```
 
 `migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save
-if nothing is left). A save with a higher version throws `UnsupportedSaveVersionError` and is never overwritten. A
-format change bumps `STATE_VERSION` and teaches `migrate()` to read the previous version.
+if nothing is left). It also reads version 1, which had exercises counted in reps (dropped), the time per set in
+`amount`, more fields in each day's record, and a running session (dropped). A save with a higher version throws
+`UnsupportedSaveVersionError` and is never overwritten. A format change bumps `STATE_VERSION` and teaches `migrate()`
+to read the previous version.

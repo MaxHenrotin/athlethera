@@ -37,7 +37,7 @@
 .bubble {
   position: absolute; bottom: calc(100% + 9px); white-space: nowrap;
   background: #fff; border: var(--outline); border-radius: 14px; box-shadow: 0 4px 0 var(--ink);
-  padding: 4px 11px; font: 16px var(--font-display); animation: bob 1.8s ease-in-out infinite;
+  padding: 4px 11px; font: 16px var(--font-display); color: var(--ink); animation: bob 1.8s ease-in-out infinite;
 }
 .bubble::after {
   content: ''; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; background: #fff;

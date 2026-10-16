@@ -1,4 +1,4 @@
-import { createInitialState, STATE_VERSION, type DayRecord, type Exercise, type SaveState, type Session } from '../game/state';
+import { createInitialState, STATE_VERSION, type DayRecord, type Exercise, type SaveState } from '../game/state';
 
 /** A save written by a newer app version: never treat it as empty, never overwrite it. */
 export class UnsupportedSaveVersionError extends Error {
@@ -21,24 +21,30 @@ const isStr = (v: unknown): v is string => typeof v === 'string';
 const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every(isStr);
 
 const isExercise = (v: unknown): v is Exercise =>
-  isObj(v) && isStr(v.id) && isStr(v.name) && isStr(v.instruction) && (v.kind === 'reps' || v.kind === 'time')
-  && isNum(v.sets) && isNum(v.amount) && isNum(v.restSeconds) && typeof v.active === 'boolean';
+  isObj(v) && isStr(v.id) && isStr(v.name) && isStr(v.instruction) && isNum(v.sets) && isNum(v.seconds)
+  && isNum(v.restSeconds) && typeof v.active === 'boolean';
 
-const isDayRecord = (v: unknown): v is DayRecord =>
-  isObj(v) && isNum(v.finishedAt) && isNum(v.chests) && isStrList(v.done) && isStrList(v.skipped);
+const isDayRecord = (v: unknown): v is DayRecord => isObj(v) && isStrList(v.done) && isNum(v.chests);
 
-const isSession = (v: unknown): v is Session =>
-  isObj(v) && isStr(v.day) && isStrList(v.queue) && isNum(v.index) && isNum(v.setsDone) && isStrList(v.done) && isStrList(v.skipped);
+/** Version 1 also had exercises counted in reps (dropped) and kept the time per set in `amount`. */
+const fromV1 = (v: unknown): unknown => (isObj(v) && v.kind === 'time' ? { ...v, seconds: v.amount } : null);
 
-/** Validates unknown stored data. Anything unreadable is dropped (a fresh state if nothing is left); a newer version throws. */
+/** Copies only the current fields, so nothing left from an older version stays in the save. */
+const exercise = ({ id, name, instruction, sets, seconds, restSeconds, active }: Exercise): Exercise =>
+  ({ id, name, instruction, sets, seconds, restSeconds, active });
+const dayRecord = ({ done, chests }: DayRecord): DayRecord => ({ done, chests });
+
+/** Validates unknown stored data, from this version or the previous one. Anything unreadable is dropped (a fresh
+ *  state if nothing is left); a newer version throws. */
 export function migrate(raw: unknown): SaveState {
   if (!isObj(raw) || !isNum(raw.version)) return createInitialState();
   if (raw.version > STATE_VERSION) throw new UnsupportedSaveVersionError(raw.version);
+  const exercises = Array.isArray(raw.exercises) ? raw.exercises.map(raw.version === 1 ? fromV1 : (v) => v) : [];
+  const days = isObj(raw.days) ? Object.entries(raw.days) : [];
   return {
     version: STATE_VERSION,
-    exercises: Array.isArray(raw.exercises) ? raw.exercises.filter(isExercise) : [],
-    days: isObj(raw.days) ? Object.fromEntries(Object.entries(raw.days).filter(([, d]) => isDayRecord(d))) as SaveState['days'] : {},
+    exercises: exercises.filter(isExercise).map(exercise),
+    days: Object.fromEntries(days.flatMap(([k, d]) => (isDayRecord(d) ? [[k, dayRecord(d)]] : []))),
     firstDay: isStr(raw.firstDay) ? raw.firstDay : null,
-    session: isSession(raw.session) ? raw.session : null,
   };
 }

@@ -1,0 +1,110 @@
+import { useEffect, useState } from 'react';
+import { phases } from '../../game/run';
+import type { Exercise } from '../../game/state';
+import { useApp, useSave, useToday } from '../../state/StoreProvider';
+import c from '../components/chunky.module.css';
+import sheet from '../components/Sheet.module.css';
+import { formatSeconds } from '../format';
+import { useCountdown } from '../useCountdown';
+import s from './RunScreen.module.css';
+
+function Ring({ seconds, onDone }: { seconds: number; onDone: () => void }) {
+  const left = useCountdown(seconds, onDone);
+  return (
+    <div className={s.target}>
+      <div className={s.ring} style={{ '--p': left / seconds } as React.CSSProperties}>
+        <div className={s.ringInner}>{formatSeconds(left)}</div>
+      </div>
+    </div>
+  );
+}
+
+function SetDots({ exercise, done }: { exercise: Exercise; done: number }) {
+  return (
+    <div className={s.dots} aria-hidden="true">
+      {Array.from({ length: exercise.sets }, (_, i) => (
+        <span key={i} className={`${s.dot} ${i < done ? s.dotDone : i === done ? s.dotNow : ''}`} />
+      ))}
+    </div>
+  );
+}
+
+/**
+ * One run of an exercise: every countdown plays on its own, with no pause and no skip. Giving up, or leaving the app,
+ * cancels the run; only a run that reaches the end is validated.
+ */
+export function RunScreen({ id }: { id: string }) {
+  const { save, ui } = useApp();
+  const exercise = useSave((x) => x.save.exercises.find((e) => e.id === id));
+  const today = useToday();
+  const [steps] = useState(() => (exercise ? phases(exercise) : []));
+  const [at, setAt] = useState(0);
+  const [confirming, setConfirming] = useState(false);
+  const name = exercise?.name;
+
+  useEffect(() => {
+    const onHide = () => document.visibilityState === 'hidden' && ui.getState().setOverlay({ screen: 'today', cancelled: name });
+    const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
+    // Keeps the screen on: a phone locking itself in the middle of a set would cancel the run.
+    const lock = navigator.wakeLock?.request('screen').catch(() => null);
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('beforeunload', onLeave);
+    return () => {
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('beforeunload', onLeave);
+      void lock?.then((l) => l?.release());
+    };
+  }, [ui, name]);
+
+  if (!exercise) return null;
+  const phase = steps[at];
+
+  async function finish() {
+    const before = save.getState().save.days[today];
+    await save.getState().validateExercise(id);
+    const after = save.getState().save.days[today];
+    ui.getState().setOverlay({ screen: 'done', id, chests: (after?.chests ?? 0) - (before?.chests ?? 0), again: !!before?.done.includes(id) });
+  }
+  const next = () => (at + 1 < steps.length ? setAt(at + 1) : void finish());
+  const ring = <Ring key={at} seconds={phase.seconds} onDone={next} />;
+  const setLabel = `set ${phase.set} of ${exercise.sets}`;
+
+  return (
+    <section className={`${s.screen} ${phase.kind === 'rest' ? s.rest : ''}`}>
+      <div className={s.top}>
+        <button className={`${c.btn} ${c.btnWhite} ${c.btnSmall}`} onClick={() => setConfirming(true)}>Give up</button>
+        <div className={s.bar} role="progressbar" aria-label="Progress" aria-valuenow={Math.round((at / steps.length) * 100)}>
+          <div className={s.fill} style={{ width: `${(at / steps.length) * 100}%` }} />
+        </div>
+      </div>
+      {phase.kind === 'rest' ? (
+        <div className={s.body}>
+          <p className={s.restTitle}>Rest</p>
+          {ring}
+          <p className={s.setLabel}>Next: {setLabel}</p>
+        </div>
+      ) : (
+        <div className={s.body}>
+          <h2 className={s.name}>{exercise.name}</h2>
+          {exercise.instruction && <p className={`${c.card} ${s.instruction}`}>{exercise.instruction}</p>}
+          <SetDots exercise={exercise} done={phase.set - 1} />
+          <p className={s.setLabel}>{phase.kind === 'ready' ? 'Get ready' : `Set ${phase.set} of ${exercise.sets}`}</p>
+          {ring}
+          <p className={s.hint}>As many good reps as you can until the timer ends.</p>
+        </div>
+      )}
+      {confirming && (
+        <div className={sheet.backdrop}>
+          <div className={`${sheet.sheet} ${sheet.confirm}`} role="dialog" aria-modal="true" aria-labelledby="give-up-title">
+            <h2 id="give-up-title" className={s.confirmTitle}>Give up {exercise.name}?</h2>
+            <p className={sheet.confirmText}>It won't count for today.</p>
+            <div className={sheet.buttons}>
+              <button className={`${c.btn} ${c.btnWhite}`} onClick={() => setConfirming(false)}>Keep going</button>
+              <button className={c.btn} onClick={() => ui.getState().setOverlay({ screen: 'today' })}>Yes, give up</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

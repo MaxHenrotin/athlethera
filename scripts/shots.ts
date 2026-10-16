@@ -21,20 +21,21 @@ async function seedHistory(page: Page) {
     const pad = (n: number) => String(n).padStart(2, '0');
     const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const ago = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return key(d); };
-    const rec = (chests = 1) => ({ finishedAt: Date.now(), chests, done: ['a', 'b'], skipped: [] });
-    const ex = (id: string, name: string, instruction: string, kind: string, sets: number, amount: number, restSeconds: number, active = true) =>
-      ({ id, name, instruction, kind, sets, amount, restSeconds, active });
-    // 12 days ago to yesterday: one missed day, then 6 days in a row, so today is day 7 (2 chests).
+    const rec = (chests = 2) => ({ done: ['a', 'b'], chests });
+    const ex = (id: string, name: string, instruction: string, sets: number, seconds: number, restSeconds: number, active = true) =>
+      ({ id, name, instruction, sets, seconds, restSeconds, active });
+    // 12 days ago to yesterday: one missed day, then 6 days in a row, so today is day 7 (a bonus chest).
     const days: Record<string, unknown> = {};
     for (const n of [12, 11, 10, 9, 8]) days[ago(n)] = rec();
     for (const n of [6, 5, 4, 3, 2, 1]) days[ago(n)] = rec();
     const state = {
-      version: 1, firstDay: ago(12), session: null, days,
+      version: 2, firstDay: ago(12), days,
+      // Short sets on the last two, so a run reaches its rest and its end quickly.
       exercises: [
-        ex('a', 'Glute bridge', 'Lie on your back, knees bent. Lift your hips and hold for 2 seconds.', 'reps', 3, 12, 30),
-        ex('b', 'Side plank', 'On your forearm, body straight from head to feet.', 'time', 2, 30, 20),
-        ex('c', 'Clamshell', 'Lie on your side, knees bent, open the top knee slowly.', 'reps', 3, 15, 30),
-        ex('d', 'Calf raises on a step', 'Heels off the step, rise up, lower slowly.', 'reps', 2, 10, 0, false),
+        ex('a', 'Glute bridge', 'Lie on your back, knees bent. Lift your hips and hold for 2 seconds.', 3, 30, 30),
+        ex('b', 'Side plank', 'On your forearm, body straight from head to feet.', 2, 5, 20),
+        ex('c', 'Clamshell', 'Lie on your side, knees bent, open the top knee slowly.', 1, 4, 0),
+        ex('d', 'Calf raises on a step', 'Heels off the step, rise up, lower slowly.', 2, 45, 0, false),
       ],
     };
     await new Promise<void>((resolve, reject) => {
@@ -81,26 +82,35 @@ async function main() {
     await seedHistory(page);
     await page.reload();
     await shot('04-path-history');
-    await tap('Exercises');
+    await tap(/^Exercises$/);
     await shot('05-exercises');
-    await tap('Path');
-    await tap("Start today's session");
-    await shot('06-session-reps');
-    await tap('Set done');
-    await shot('07-rest');
-    await tap('Skip rest');
-    await tap('Set done');
-    await tap('Skip rest');
-    await tap('Set done');
-    await shot('08-session-time');
-    await tap('Start timer');
-    await page.waitForTimeout(1600);
-    await shot('09-timer-running');
-    await tap('Skip exercise');
-    await tap('Skip exercise');
-    await shot('10-end');
+    await tap(/^Path$/);
+    await tap("Open today's exercises");
+    await shot('06-today');
+
+    // Runs: the countdowns play on their own (3 s to get ready, then the sets and rests).
+    const giveUp = async () => {
+      await tap('Give up');
+      await tap('Yes, give up');
+    };
+    await tap('Start Glute bridge');
+    await shot('07-run-ready');
+    await page.waitForTimeout(3000);
+    await shot('08-run-set');
+    await tap('Give up');
+    await shot('09-give-up');
+    await tap('Yes, give up');
+    await tap('Start Side plank');
+    await page.waitForTimeout(3000 + 5000 + 500);
+    await shot('10-rest');
+    await giveUp();
+    await tap('Start Clamshell');
+    await page.waitForTimeout(3000 + 4000 + 500);
+    await shot('11-done');
+    await tap('Back to today');
+    await shot('12-today-done');
     await tap('Back to path');
-    await shot('11-path-done');
+    await shot('13-path-done');
     await context.close();
   }
   await browser.close();

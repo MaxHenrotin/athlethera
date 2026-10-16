@@ -1,9 +1,9 @@
 # Athlethera
 
 A mobile-first PWA that helps you do your physio exercises every day. You enter the exercises your physio gave you,
-and each day the app walks you through them one set at a time. Days you finish light up a Duolingo-style path and
-grow a streak. Finishing a day's session also earns chests, which you collect in the game
-[Athlepolis](https://athlepolis.com) through a single link.
+each one as timed sets, and the app runs the timers and the rests for you. Every exercise you see through to the end
+earns a chest, up to 3 a day, which you collect in the game [Athlepolis](https://athlepolis.com) through a single
+link. Days with at least one exercise light up a Duolingo-style path and grow a streak.
 
 - React 19, TypeScript, Vite, Zustand, IndexedDB (through `idb-keyval`). Installable and works offline.
 - Fully local: no backend, no account, no network calls. The save stays in the browser.
@@ -51,11 +51,11 @@ Both files are committed: they hold no secrets. Put personal overrides in `.env.
 src/
   main.tsx          entry: fonts, theme, stores, render <App/>
   app/              App shell (which screen shows), bootstrap (creates the stores)
-  game/             PURE rules, no React or DOM: day keys, streak, chests and the collect link, the session steps,
+  game/             PURE rules, no React or DOM: day keys, streak, chests and the collect link, an exercise's run,
                     the path, the exercise list. Each file has its tests next to it.
   persistence/      SaveRepository interface, migrate(), IndexedDB and in-memory implementations
   state/            Zustand stores (the save, the UI) and the React hooks to read them
-  ui/               screens/ (Path, Exercises, ExerciseSheet, Session, End, StorageError), components/ (buttons,
+  ui/               screens/ (Path, Today, Run, Done, Exercises, ExerciseSheet, StorageError), components/ (buttons,
                     streak pill, collect link, stepper, bottom nav), theme.css (design tokens), formatters, the countdown hook
   assets/           images bundled by Vite (the wooden chest)
   test/             test helpers: fixtures, renderApp (the whole app over an in-memory save)

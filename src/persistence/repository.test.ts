@@ -1,15 +1,14 @@
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { createInitialState, STATE_VERSION } from '../game/state';
-import { exercise, stateWith } from '../test/fixtures';
+import { exercise, rec, stateWith } from '../test/fixtures';
 import { IndexedDbRepository } from './indexedDbRepository';
 import { MemoryRepository } from './memoryRepository';
 import { migrate, UnsupportedSaveVersionError, type SaveRepository } from './repository';
 
 const saved = stateWith({
-  exercises: [exercise('a'), exercise('b', { kind: 'time', amount: 45, active: false })],
-  days: { '2026-10-15': { finishedAt: 1, chests: 2, done: ['a'], skipped: ['b'] } },
-  session: { day: '2026-10-16', queue: ['a'], index: 0, setsDone: 1, done: [], skipped: [] },
+  exercises: [exercise('a'), exercise('b', { seconds: 45, active: false })],
+  days: { '2026-10-15': rec(2, ['a', 'b']) },
 });
 
 describe('migrate', () => {
@@ -26,12 +25,27 @@ describe('migrate', () => {
   it('drops the parts it cannot read', () => {
     const raw = {
       ...saved,
-      exercises: [exercise('a'), { id: 'x', name: 'No kind' }, null],
+      exercises: [exercise('a'), { id: 'x', name: 'No sets' }, null],
       days: { '2026-10-15': saved.days['2026-10-15'], '2026-10-14': { chests: 'two' } },
       firstDay: 42,
-      session: { day: '2026-10-16' },
     };
-    expect(migrate(raw)).toEqual({ ...saved, exercises: [exercise('a')], firstDay: null, session: null });
+    expect(migrate(raw)).toEqual({ ...saved, exercises: [exercise('a')], firstDay: null });
+  });
+  it('reads a version 1 save: keeps the timed exercises and the days, drops the rest', () => {
+    const v1 = {
+      version: 1,
+      firstDay: '2026-10-01',
+      exercises: [
+        { id: 'r', name: 'Bridge', instruction: 'Hold', kind: 'reps', sets: 3, amount: 10, restSeconds: 30, active: true },
+        { id: 't', name: 'Plank', instruction: 'Straight', kind: 'time', sets: 2, amount: 45, restSeconds: 20, active: false },
+      ],
+      days: { '2026-10-15': { finishedAt: 1, chests: 2, done: ['r'], skipped: ['t'] } },
+      session: { day: '2026-10-16', queue: ['r'], index: 0, setsDone: 1, done: [], skipped: [] },
+    };
+    expect(migrate(v1)).toEqual(stateWith({
+      exercises: [{ id: 't', name: 'Plank', instruction: 'Straight', sets: 2, seconds: 45, restSeconds: 20, active: false }],
+      days: { '2026-10-15': { done: ['r'], chests: 2 } },
+    }));
   });
 });
 
