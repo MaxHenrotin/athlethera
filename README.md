@@ -40,7 +40,7 @@ The screenshots use the system Chrome (`/usr/bin/google-chrome`; set `CHROME_PAT
 
 | Variable | Where | Value |
 |---|---|---|
-| `VITE_ATHLEPOLIS_URL` | `.env.development` | `http://localhost:5173` (Athlepolis's own dev server) |
+| `VITE_ATHLEPOLIS_URL` | `.env.development` | `https://athlepolis.com` (the live game, also in development) |
 | | `.env.production` | `https://athlepolis.com` |
 
 Both files are committed: they hold no secrets. Put personal overrides in `.env.development.local` (git-ignored).

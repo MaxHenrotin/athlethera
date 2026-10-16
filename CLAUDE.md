@@ -19,7 +19,8 @@ Read `README.md` (setup, scripts, layout) and `docs/DESIGN.md` (current rules, s
 ## The Athlepolis contract
 - Athlepolis is an external game reached only through `collectUrl()` (`src/game/chests.ts`):
   `<VITE_ATHLEPOLIS_URL>/?reward=athlethera&today=<n>`, n = today's **total** chests (1 to 3), same tab, no
-  `target="_blank"`. DESIGN §3 has the full contract. Do not change it without the owner.
+  `target="_blank"`. With no chest yet today, the link is just `<VITE_ATHLEPOLIS_URL>/`. DESIGN §3 has the full
+  contract. Do not change it without the owner.
 - Athlethera keeps no "collected" state: the link can be opened again safely.
 - Athlepolis's "Back to Athlethera" button points at `http://localhost:5174`, so the dev server keeps that port (`strictPort`).
 

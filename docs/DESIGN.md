@@ -86,10 +86,11 @@ Athlepolis promises to do with it. The contract is owned by the project owner: d
 <ATHLEPOLIS_URL>/?reward=athlethera&today=<n>
 ```
 
-- `ATHLEPOLIS_URL` comes from `VITE_ATHLEPOLIS_URL`: `http://localhost:5173` in development (`.env.development`),
-  `https://athlepolis.com` in production (`.env.production`).
+- `ATHLEPOLIS_URL` comes from `VITE_ATHLEPOLIS_URL`: `https://athlepolis.com` in development and in production
+  (`.env.development`, `.env.production`).
 - `n` is the **total** number of chests Athlethera gave **today**, an integer from 1 to 3. It is not the number of
   new chests: if today's record says 2 chests, the link says `today=2`.
+- Before today's session is finished, no chest was given yet: the link is just `<ATHLEPOLIS_URL>/`, with no reward.
 - It opens in the same tab: a plain link, never `target="_blank"`.
 - Built by `collectUrl()` in `src/game/chests.ts`, shown by `CollectLink`.
 
@@ -107,16 +108,16 @@ Athlepolis promises to do with it. The contract is owned by the project owner: d
 - Athlethera does not track whether chests were collected. There is no "collected" state in the save.
 - If something fails on the Athlepolis side (lost connection, Google sign-in cancelled), the player taps the same
   button again.
-- The "Collect on Athlepolis" button stays visible all day once today's session is finished, both in the path's top
-  bar and on the end screen.
+- The "Chests earned today" button is always in the path's top bar, and on the end screen. It shows the chests
+  earned today out of the most today can give (`0/2` before a 7th day's session, `2/2` after it).
 
 ## 4. Screens
 
 There is no router. `uiStore` holds the tab (`path` or `exercises`), the overlay (`session`, `end` or none) and the
 exercise being edited. An overlay replaces the tabs and the bottom bar.
 
-- **Path** (home tab): a top bar with the streak pill (🔥 and the number) on the left and, on the right, either the
-  "Collect on Athlepolis" button (wooden chest, text, ×n) once today is finished, or the app name. Below it, the
+- **Path** (home tab): a top bar with the streak pill (🔥 and the number) on the left and, on the right, the
+  "Chests earned today" button (wooden chest, text, earned/max) that links to Athlepolis. Below it, the
   vertical path of day nodes, scrolled so today is centred on open. Today's node is the only button; its speech bubble
   says what a tap does:
   - START: starts today's session;
@@ -137,8 +138,8 @@ exercise being edited. An overlay replaces the tabs and the bottom bar.
   "← Previous" and "Skip →" sit at the bottom. During a rest the whole screen turns deep green with "Rest", a
   countdown ring, "Next: set 3 of 3" and "Skip rest". The phone vibrates (where supported) when a timer or a rest ends.
 - **End** (overlay): "Session complete!", the streak pill, the wooden chest dropping in with ×n, "You earned 2 chests"
-  and the bonus reason ("7-day streak bonus"), the Collect button, a line explaining that tapping Collect again is
-  safe, the recap list (✓ done, – skipped), and "Back to path". With every exercise skipped it says "No exercise
+  and the bonus reason ("7-day streak bonus"), the "Chests earned today" button, a line explaining that tapping it
+  again is safe, the recap list (✓ done, – skipped), and "Back to path". With every exercise skipped it says "No exercise
   done" instead, with "Try again" and "Back to path".
 - **Storage error**: shown when the save cannot be read or written, or was written by a newer version; a Reload button.
 

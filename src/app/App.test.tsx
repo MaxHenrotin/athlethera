@@ -29,13 +29,19 @@ describe('the path', () => {
     const days = { '2026-10-15': { finishedAt: 0, chests: 1, done: ['a'], skipped: [] }, '2026-10-16': { finishedAt: 0, chests: 2, done: ['a'], skipped: [] } };
     await renderApp({ initial: stateWith({ exercises: [exercise('a')], days }) });
     expect(screen.getByLabelText('2 day streak')).toBeTruthy();
-    const link = screen.getByRole('link', { name: /Collect on Athlepolis/ });
+    const link = screen.getByRole('link', { name: /Chests earned today/ });
+    expect(within(link).getByText('2/2')).toBeTruthy();
     expect(link.getAttribute('href')).toBe(`${TEST_ATHLEPOLIS_URL}/?reward=athlethera&today=2`);
     expect(link.hasAttribute('target')).toBe(false);
   });
-  it('has no chest button before today\'s session is finished', async () => {
-    await renderApp({ initial: stateWith({ exercises: [exercise('a')] }) });
-    expect(screen.queryByRole('link', { name: /Collect on Athlepolis/ })).toBeNull();
+  it('shows the chests still to earn today, and links to Athlepolis without a reward', async () => {
+    // Six days in a row up to yesterday: today's session would be the 7th, worth 2 chests.
+    const day = { finishedAt: 0, chests: 1, done: ['a'], skipped: [] };
+    const days = Object.fromEntries([10, 11, 12, 13, 14, 15].map((d) => [`2026-10-${d}`, day]));
+    await renderApp({ initial: stateWith({ exercises: [exercise('a')], days }) });
+    const link = screen.getByRole('link', { name: /Chests earned today/ });
+    expect(within(link).getByText('0/2')).toBeTruthy();
+    expect(link.getAttribute('href')).toBe(`${TEST_ATHLEPOLIS_URL}/`);
   });
 });
 
@@ -87,7 +93,8 @@ describe('the session', () => {
     await click(button('Set done'));
     expect(screen.getByRole('heading', { name: 'Session complete!' })).toBeTruthy();
     expect(screen.getByLabelText('1 day streak')).toBeTruthy();
-    const link = screen.getByRole('link', { name: /Collect on Athlepolis/ });
+    const link = screen.getByRole('link', { name: /Chests earned today/ });
+    expect(within(link).getByText('1/1')).toBeTruthy();
     expect(link.getAttribute('href')).toBe(`${TEST_ATHLEPOLIS_URL}/?reward=athlethera&today=1`);
   });
   it('ends the rest on its own', async () => {
@@ -123,7 +130,7 @@ describe('the session', () => {
     await click(button("Start today's session"));
     await click(button('Skip exercise'));
     expect(screen.getByRole('heading', { name: 'No exercise done' })).toBeTruthy();
-    expect(screen.queryByRole('link', { name: /Collect on Athlepolis/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Chests earned today/ })).toBeNull();
     await click(button('Try again'));
     expect(screen.getByRole('heading', { name: 'Bridge' })).toBeTruthy();
   });

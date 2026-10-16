@@ -3,7 +3,6 @@
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: calc(12px + var(--safe-t)) 16px 12px;
 }
-.wordmark { font: 26px var(--font-display); color: #fff; -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; text-shadow: 0 3px 0 var(--ink); }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .column { position: relative; width: 300px; margin: 0 auto; }
 .nodes { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }

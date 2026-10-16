@@ -49,8 +49,8 @@ export function EndScreen() {
         <p className={s.earned}>{record.chests === 1 ? 'You earned a chest' : `You earned ${record.chests} chests`}</p>
         {record.chests > 1 && <p className={s.bonus}>{record.chests === 3 ? '30' : '7'}-day streak bonus</p>}
       </div>
-      <CollectLink chests={record.chests} className={s.collect} />
-      <p className={s.hint}>Your chests open on Athlepolis. If something goes wrong there, tap Collect again: you never get a chest twice.</p>
+      <CollectLink earned={record.chests} max={record.chests} className={s.collect} />
+      <p className={s.hint}>Your chests open on Athlepolis. If something goes wrong there, tap the button again: you never get a chest twice.</p>
       {lines.length > 0 && (
         <ul className={`${c.card} ${s.recap}`} aria-label="Recap">
           {lines.map(([id, how]) => (

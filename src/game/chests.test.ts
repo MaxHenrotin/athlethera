@@ -23,4 +23,7 @@ describe('collectUrl', () => {
   it('accepts a base address with a trailing slash', () => {
     expect(collectUrl('http://localhost:5173/', 1)).toBe('http://localhost:5173/?reward=athlethera&today=1');
   });
+  it('opens Athlepolis without a reward when no chest was given today', () => {
+    expect(collectUrl('https://athlepolis.com', 0)).toBe('https://athlepolis.com/');
+  });
 });

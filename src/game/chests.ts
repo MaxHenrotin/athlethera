@@ -12,9 +12,11 @@ export function chestsForStreak(streak: number): number {
 }
 
 /**
- * The link that hands today's chests to Athlepolis. `today` is the total given today (1 to 3), not the new ones:
+ * The link that hands today's chests to Athlepolis. `today` is the total given today (0 to 3), not the new ones:
  * Athlepolis only opens the ones it has not received yet, so the link can be opened again safely.
+ * With no chest yet, it just opens Athlepolis.
  */
 export function collectUrl(base: string, today: number): string {
-  return `${base.replace(/\/$/, '')}/?reward=athlethera&today=${today}`;
+  const root = `${base.replace(/\/$/, '')}/`;
+  return today > 0 ? `${root}?reward=athlethera&today=${today}` : root;
 }

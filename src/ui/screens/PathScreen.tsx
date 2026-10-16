@@ -66,6 +66,7 @@ export function PathScreen() {
   const nodes = pathNodes(state, today);
   const streak = currentStreak(state.days, today);
   const record = state.days[today];
+  const todayNode = nodes.find((n) => n.isToday)!;
   const running = state.session?.day === today;
   const hasActive = state.exercises.some((e) => e.active);
   const todayRef = useRef<HTMLButtonElement>(null);
@@ -91,7 +92,7 @@ export function PathScreen() {
     <section className={s.screen}>
       <header className={s.hud}>
         <StreakPill streak={streak} />
-        {record ? <CollectLink chests={record.chests} /> : <span className={s.wordmark}>Athlethera</span>}
+        <CollectLink earned={record?.chests ?? 0} max={todayNode.chests} />
       </header>
       <div className={s.scroll}>
         <div className={s.column} style={{ height: TOP + nodes.length * ROW }}>
