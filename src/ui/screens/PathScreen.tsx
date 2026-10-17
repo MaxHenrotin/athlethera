@@ -49,50 +49,42 @@ function trail(count: number): string {
 }
 
 function Bonus({ node, side }: { node: PathNode; side: 'left' | 'right' }) {
-  if (node.chests < 2) return null;
+  if (node.bonus === 0) return null;
   return (
     <span className={`${s.bonus} ${side === 'left' ? s.left : s.right} ${node.status === 'locked' ? s.lockedBonus : ''}`}
-      role="img" aria-label={`${node.chests} chests`}>
+      role="img" aria-label={`${node.bonus} bonus ${node.bonus === 1 ? 'chest' : 'chests'}`}>
       <img src={chestUrl} alt="" />
-      <span className={s.bonusCount} aria-hidden="true">×{node.chests}</span>
+      <span className={s.bonusCount} aria-hidden="true">+{node.bonus}</span>
     </span>
   );
 }
 
 export function PathScreen() {
-  const { save, ui } = useApp();
+  const { ui } = useApp();
   const state = useSave((x) => x.save);
   const today = useToday();
   const nodes = pathNodes(state, today);
   const streak = currentStreak(state.days, today);
   const record = state.days[today];
-  const todayNode = nodes.find((n) => n.isToday)!;
-  const running = state.session?.day === today;
-  const hasActive = state.exercises.some((e) => e.active);
+  const active = state.exercises.filter((e) => e.active);
+  const left = active.filter((e) => !record?.done.includes(e.id)).length;
   const todayRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     todayRef.current?.scrollIntoView?.({ block: 'center' });
   }, []);
 
-  async function openToday() {
-    if (record) return ui.getState().setOverlay('end');
-    if (!hasActive && !running) return ui.getState().setTab('exercises');
-    await save.getState().startSession();
-    ui.getState().setOverlay('session');
-  }
-
-  const [bubble, action] = record
-    ? [null, "See today's session"]
-    : running ? ['RESUME', "Resume today's session"]
-    : hasActive ? ['START', "Start today's session"]
-    : ['ADD EXERCISES', 'Add your exercises'];
+  const toExercises = !record && active.length === 0;
+  const openToday = () => (toExercises ? ui.getState().setTab('exercises') : ui.getState().setOverlay({ screen: 'today' }));
+  const [bubble, action] = toExercises
+    ? ['ADD EXERCISES', 'Add your exercises']
+    : [!record ? 'START' : left ? 'KEEP GOING' : null, "Open today's exercises"];
 
   return (
     <section className={s.screen}>
       <header className={s.hud}>
         <StreakPill streak={streak} />
-        <CollectLink earned={record?.chests ?? 0} max={todayNode.chests} />
+        <CollectLink />
       </header>
       <div className={s.scroll}>
         <div className={s.column} style={{ height: TOP + nodes.length * ROW }}>
@@ -110,7 +102,7 @@ export function PathScreen() {
                 <li key={n.day} className={s.slot} style={{ left: x, top: y }}>
                   {n.isToday ? (
                     <button ref={todayRef} className={`${s.node} ${s.today} ${n.status === 'done' ? s.done : s.toStart}`}
-                      aria-label={action} onClick={() => void openToday()}>
+                      aria-label={action} onClick={openToday}>
                       {bubble && <span className={s.bubble} aria-hidden="true">{bubble}</span>}
                       {n.status === 'done' ? <Check /> : <Play />}
                     </button>

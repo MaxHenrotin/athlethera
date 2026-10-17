@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { exerciseError } from '../../game/exercises';
-import type { Exercise, ExerciseKind } from '../../game/state';
+import type { Exercise } from '../../game/state';
 import { useApp, useSave } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
 import sheet from '../components/Sheet.module.css';
 import { Stepper } from '../components/Stepper';
 import s from './ExerciseSheet.module.css';
 
-const NEW: Exercise = { id: '', name: '', instruction: '', kind: 'reps', sets: 3, amount: 10, restSeconds: 30, active: true };
+const NEW: Exercise = { id: '', name: '', instruction: '', sets: 3, seconds: 30, restSeconds: 30, active: true };
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -18,9 +18,8 @@ export function ExerciseSheet({ id }: { id: string }) {
   const start = existing ?? NEW;
   const [name, setName] = useState(start.name);
   const [instruction, setInstruction] = useState(start.instruction);
-  const [kind, setKind] = useState<ExerciseKind>(start.kind);
   const [sets, setSets] = useState(String(start.sets));
-  const [amount, setAmount] = useState(String(start.amount));
+  const [seconds, setSeconds] = useState(String(start.seconds));
   const [rest, setRest] = useState(String(start.restSeconds));
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -29,19 +28,13 @@ export function ExerciseSheet({ id }: { id: string }) {
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
     const e: Exercise = {
-      ...start, id: existing ? id : newId(), name, instruction, kind,
-      sets: Number(sets), amount: Number(amount), restSeconds: Number(rest),
+      ...start, id: existing ? id : newId(), name, instruction,
+      sets: Number(sets), seconds: Number(seconds), restSeconds: Number(rest),
     };
     const problem = exerciseError(e);
     if (problem) return setError(problem);
     await save.getState().saveExercise(e);
     close();
-  }
-
-  function switchKind(k: ExerciseKind) {
-    if (k === kind) return;
-    setKind(k);
-    setAmount(k === 'time' ? '30' : '10');
   }
 
   async function remove() {
@@ -56,7 +49,7 @@ export function ExerciseSheet({ id }: { id: string }) {
         {confirming && existing ? (
           <div className={sheet.confirm}>
             <h2 id="exercise-sheet-title" className={s.confirmTitle}>Delete {existing.name}?</h2>
-            <p className={sheet.confirmText}>It leaves your sessions. The days you already did stay on your path.</p>
+            <p className={sheet.confirmText}>It leaves your list. The days you already did stay on your path.</p>
             <div className={sheet.buttons}>
               <button className={`${c.btn} ${c.btnWhite}`} onClick={() => setConfirming(false)}>Cancel</button>
               <button className={c.btn} onClick={() => void remove()}>Yes, delete</button>
@@ -74,16 +67,8 @@ export function ExerciseSheet({ id }: { id: string }) {
               <textarea rows={2} value={instruction} maxLength={160} placeholder="How to do it, in a few words"
                 onChange={(e) => setInstruction(e.target.value)} />
             </label>
-            <div className={s.kinds} role="radiogroup" aria-label="Type">
-              {(['reps', 'time'] as const).map((k) => (
-                <button key={k} type="button" role="radio" aria-checked={kind === k} className={`${s.kind} ${kind === k ? s.kindOn : ''}`}
-                  onClick={() => switchKind(k)}>
-                  {k === 'reps' ? 'Reps' : 'Time'}
-                </button>
-              ))}
-            </div>
             <Stepper label="Sets" value={sets} step={1} onChange={setSets} />
-            <Stepper label={kind === 'reps' ? 'Reps per set' : 'Seconds per set'} value={amount} step={kind === 'reps' ? 1 : 5} onChange={setAmount} />
+            <Stepper label="Seconds per set" value={seconds} step={5} onChange={setSeconds} />
             <Stepper label="Rest (seconds)" value={rest} step={5} onChange={setRest} />
             {error && <p className={s.error} role="alert">{error}</p>}
             <button type="submit" className={`${c.btn} ${c.btnGreen}`}>Save</button>

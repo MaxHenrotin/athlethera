@@ -1,14 +1,29 @@
+import type { SaveState } from './state';
+import { todayStreak } from './streak';
+
 /** Chests are collected on Athlepolis, which accepts at most this many from us per day. */
 export const MAX_CHESTS_PER_DAY = 3;
 
 /**
- * Chests earned by finishing the day's session, given the streak that day reaches:
+ * Chests the first exercise of a day earns, given the streak that day reaches:
  * 3 on every 30th day, 2 on every 7th day, otherwise 1.
  */
 export function chestsForStreak(streak: number): number {
   if (streak % 30 === 0) return 3;
   if (streak % 7 === 0) return 2;
   return 1;
+}
+
+/** Chests a day earns: one per exercise validated, plus the streak bonus with the first one, at most 3. */
+export function dayChests(validated: number, streak: number): number {
+  return validated ? Math.min(validated + chestsForStreak(streak) - 1, MAX_CHESTS_PER_DAY) : 0;
+}
+
+/** Today's chests so far, and the most today can give once every active exercise is validated. */
+export function todayChests(state: SaveState, today: string): { earned: number; max: number } {
+  const record = state.days[today];
+  const all = new Set([...(record?.done ?? []), ...state.exercises.filter((e) => e.active).map((e) => e.id)]);
+  return { earned: record?.chests ?? 0, max: dayChests(all.size, todayStreak(state.days, today)) };
 }
 
 /**

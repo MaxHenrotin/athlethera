@@ -4,9 +4,9 @@ export const formatSeconds = (s: number) => `${Math.floor(s / 60)}:${String(s % 
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-/** "3 sets of 10 reps, 30 s rest" */
+/** "3 sets of 45 s, 30 s rest" */
 export function exerciseSummary(e: Exercise): string {
-  const set = `${plural(e.sets, 'set')} of ${e.kind === 'reps' ? plural(e.amount, 'rep') : `${e.amount} s`}`;
+  const set = `${plural(e.sets, 'set')} of ${e.seconds} s`;
   if (e.sets === 1) return set;
   return `${set}, ${e.restSeconds ? `${e.restSeconds} s rest` : 'no rest'}`;
 }

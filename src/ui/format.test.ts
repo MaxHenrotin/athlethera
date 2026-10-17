@@ -11,12 +11,12 @@ describe('formatSeconds', () => {
 });
 
 describe('exerciseSummary', () => {
-  it('describes sets, amount and rest', () => {
-    expect(exerciseSummary(exercise('a'))).toBe('3 sets of 10 reps, 30 s rest');
-    expect(exerciseSummary(exercise('a', { kind: 'time', amount: 45, restSeconds: 0 }))).toBe('3 sets of 45 s, no rest');
+  it('describes sets, length and rest', () => {
+    expect(exerciseSummary(exercise('a'))).toBe('3 sets of 30 s, 30 s rest');
+    expect(exerciseSummary(exercise('a', { seconds: 45, restSeconds: 0 }))).toBe('3 sets of 45 s, no rest');
   });
   it('leaves the rest out of a single set', () => {
-    expect(exerciseSummary(exercise('a', { sets: 1, amount: 1 }))).toBe('1 set of 1 rep');
+    expect(exerciseSummary(exercise('a', { sets: 1, seconds: 90 }))).toBe('1 set of 90 s');
   });
 });
 

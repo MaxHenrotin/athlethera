@@ -3,10 +3,6 @@
 .text input, .text textarea {
   border: var(--outline); border-radius: 14px; background: #fff; padding: 10px 12px; font: 700 16px var(--font-body); resize: none;
 }
-.kinds { display: flex; border: var(--outline); border-radius: 14px; overflow: hidden; background: #fff; }
-.kind { flex: 1; padding: 9px 0; border: 0; background: none; cursor: pointer; font: 18px var(--font-display); color: var(--muted); }
-.kind + .kind { border-left: var(--outline); }
-.kindOn { background: var(--leaf); color: var(--ink); }
 .error { font: 800 14px var(--font-body); color: #d63a3a; }
 .delete { align-self: center; background: none; border: 0; padding: 6px; cursor: pointer; font: 800 15px var(--font-body); color: #d63a3a; text-decoration: underline; }
 .confirmTitle { font: 24px/1.1 var(--font-display); }

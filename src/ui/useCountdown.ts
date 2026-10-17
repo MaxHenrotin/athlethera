@@ -1,18 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Seconds left on a countdown of `seconds`, ticking while `running`; calls `onDone` once at zero. Pausing keeps the
- * time left. Remount the component (React `key`) to start a new countdown.
+ * Seconds left on a countdown of `seconds` that starts at once; calls `onDone` once at zero. Remount the component
+ * (React `key`) to start a new countdown.
  */
-export function useCountdown(seconds: number, running: boolean, onDone: () => void): number {
+export function useCountdown(seconds: number, onDone: () => void): number {
   const [leftMs, setLeftMs] = useState(seconds * 1000);
   const done = useRef(onDone);
   useEffect(() => {
     done.current = onDone;
   });
   useEffect(() => {
-    if (!running || leftMs === 0) return;
-    const endAt = Date.now() + leftMs;
+    const endAt = Date.now() + seconds * 1000;
     const id = setInterval(() => {
       const left = Math.max(0, endAt - Date.now());
       setLeftMs(left);
@@ -23,7 +22,6 @@ export function useCountdown(seconds: number, running: boolean, onDone: () => vo
       }
     }, 200);
     return () => clearInterval(id);
-    // Restarts only on play/pause: `leftMs` is read once, when the countdown (re)starts.
-  }, [running]);
+  }, [seconds]);
   return Math.ceil(leftMs / 1000);
 }

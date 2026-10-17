@@ -40,14 +40,12 @@ describe('saveStore', () => {
     await store.getState().saveExercise(exercise('a'));
     expect(store.getState()).toMatchObject({ status: 'error', error: 'write' });
   });
-  it('runs a session through the repository', async () => {
-    const repo = new MemoryRepository(stateWith({ exercises: [exercise('a', { sets: 1 })] }));
+  it('validates an exercise through the repository', async () => {
+    const repo = new MemoryRepository(stateWith({ exercises: [exercise('a')] }));
     const store = make(repo);
     await store.getState().init();
-    await store.getState().startSession();
-    expect(store.getState().save.session?.queue).toEqual(['a']);
-    await store.getState().completeSet();
-    expect(store.getState().save.days['2026-10-16'].chests).toBe(1);
+    await store.getState().validateExercise('a');
+    expect(store.getState().save.days['2026-10-16']).toEqual({ done: ['a'], chests: 1 });
     expect((await repo.load()).days['2026-10-16']).toBeDefined();
   });
   it('edits the exercise list', async () => {
