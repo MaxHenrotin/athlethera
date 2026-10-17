@@ -30,15 +30,18 @@ export function ExercisesScreen() {
       ) : (
         <ul className={s.list}>
           {list.map(({ exercise: e, plan, newToday }) => (
-            <li key={e.id} className={`${c.card} ${s.item} ${plan.next ? '' : s.paused}`}>
-              <div className={s.top}>
-                <h3 className={s.name}>{e.name}</h3>
-                {newToday && <span className={s.newBadge}>New</span>}
-                <button className={`${c.btn} ${c.btnWhite} ${c.btnSmall} ${s.square}`} aria-label={`Edit ${e.name}`} onClick={() => edit(e.id)}>✎</button>
+            <li key={e.id} className={`${c.card} ${s.item}`}>
+              {/* A paused exercise fades out, but its edit button stays as clear as ever. */}
+              <div className={`${s.content} ${plan.next ? '' : s.paused}`}>
+                <div className={s.top}>
+                  <h3 className={s.name}>{e.name}</h3>
+                  {newToday && <span className={s.newBadge}>New</span>}
+                </div>
+                <p className={s.summary}>{exerciseSummary(e)}</p>
+                {e.instruction && <p className={s.instruction}>{e.instruction}</p>}
+                <p className={`${s.status} ${plan.next ? s.statusOn : ''}`}>{STATUS(plan)}</p>
               </div>
-              <p className={s.summary}>{exerciseSummary(e)}</p>
-              {e.instruction && <p className={s.instruction}>{e.instruction}</p>}
-              <p className={`${s.status} ${plan.next ? s.statusOn : ''}`}>{STATUS(plan)}</p>
+              <button className={`${c.btn} ${c.btnWhite} ${s.edit}`} aria-label={`Edit ${e.name}`} onClick={() => edit(e.id)}>✎</button>
             </li>
           ))}
         </ul>

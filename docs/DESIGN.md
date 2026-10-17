@@ -185,8 +185,8 @@ bar.
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
   first and newest first: name (with a yellow "New" tag when it was put on today today and is not done yet), summary,
   instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green
-  when it is on the next days), ✎ to edit. The empty state says "Add the exercises your physio gave you." with the Add
-  button.
+  when it is on the next days), and a big ✎ button centred on the right to edit. A paused exercise's card fades,
+  except its ✎ button. The empty state says "Add the exercises your physio gave you." with the Add button.
 - **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
   (steps of 5), then a box with the "Today" and "Next days" switches (both on for a new exercise). A "Today" the rules
   lock is simply greyed out. Changed settings on an exercise done today add "Changes start tomorrow." Then Save, and
