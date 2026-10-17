@@ -2,6 +2,7 @@
 import 'fake-indexeddb/auto';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { exercisesOn } from '../game/schedule';
 import { exercise, rec, stateWith } from '../test/fixtures';
 import { renderApp, TEST_ATHLEPOLIS_URL } from '../test/renderApp';
 
@@ -29,9 +30,14 @@ const wait = async (seconds: number) => {
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 const chestLink = () => screen.getByRole('link', { name: /Chests earned today/ });
 
-/** Opens today's exercises from the path, then starts one. */
-const start = async (name: string) => {
-  await click(button("Open today's exercises"));
+const bridge = exercise('a', { name: 'Bridge', sets: 2, seconds: 10, restSeconds: 5 });
+/** Each countdown starts once the previous one has rendered the next phase. */
+const runThrough = async () => {
+  for (const seconds of [3, 10, 5, 10]) await wait(seconds);
+};
+/** Taps an exercise on the path, then the play button of its bubble. */
+const start = async (lily: string, name = 'Bridge') => {
+  await click(button(lily));
   await click(button(`Start ${name}`));
 };
 
@@ -43,7 +49,7 @@ describe('the path', () => {
   });
   it('shows the streak and today\'s chests', async () => {
     const days = { '2026-10-15': rec(), [TODAY]: rec(1, ['a']) };
-    await renderApp({ initial: stateWith({ exercises: [exercise('a')], days }) });
+    await renderApp({ initial: stateWith({ active: [bridge], days }) });
     expect(screen.getByLabelText('2 day streak')).toBeTruthy();
     expect(within(chestLink()).getByText('1/1')).toBeTruthy();
     expect(chestLink().getAttribute('href')).toBe(`${TEST_ATHLEPOLIS_URL}/?reward=athlethera&today=1`);
@@ -52,42 +58,35 @@ describe('the path', () => {
   it('shows the chests still to earn today, and links to Athlepolis without a reward', async () => {
     // Six days in a row up to yesterday: today would be the 7th, with a bonus chest.
     const days = Object.fromEntries([10, 11, 12, 13, 14, 15].map((d) => [`2026-10-${d}`, rec()]));
-    await renderApp({ initial: stateWith({ exercises: [exercise('a'), exercise('b')], days }) });
+    await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], days }) });
     expect(within(chestLink()).getByText('0/3')).toBeTruthy();
     expect(chestLink().getAttribute('href')).toBe(`${TEST_ATHLEPOLIS_URL}/`);
   });
-});
-
-describe('today\'s exercises', () => {
-  it('lists the active exercises, done or to do', async () => {
-    const exercises = [exercise('a', { name: 'Bridge' }), exercise('b', { name: 'Plank' }), exercise('p', { name: 'Paused', active: false })];
-    await renderApp({ initial: stateWith({ exercises, days: { [TODAY]: rec(1, ['a']) } }) });
-    await click(button("Open today's exercises"));
-    expect(button('Do Bridge again')).toBeTruthy();
-    expect(button('Start Plank')).toBeTruthy();
-    expect(screen.queryByText('Paused')).toBeNull();
+  it('shows every exercise of every day, done, missed, to do or locked', async () => {
+    const days = { '2026-10-14': rec(1, ['a']) };
+    await renderApp({ initial: stateWith({ active: [bridge], firstDay: '2026-10-14', days }) });
+    expect(button('Bridge, Wed 14: done')).toBeTruthy();
+    expect(button('Bridge, Thu 15: missed')).toBeTruthy();
+    expect(button('Bridge, today: to do')).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Bridge, Sat 17: locked' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Thu 15: missed' })).toBeTruthy();
   });
-  it('sends the player to their exercises when none is active', async () => {
-    const days = { [TODAY]: rec(1, ['a']) };
-    await renderApp({ initial: stateWith({ exercises: [exercise('a', { active: false })], days }) });
-    await click(button("Open today's exercises"));
-    await click(button('Go to my exercises'));
-    expect(screen.getByRole('heading', { name: 'My exercises' })).toBeTruthy();
+  it('opens a bubble on an exercise, closed by a tap elsewhere', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('Bridge, today: to do'));
+    const bubble = screen.getByRole('dialog', { name: 'Bridge' });
+    expect(within(bubble).getByText('2 sets of 10 s, 5 s rest')).toBeTruthy();
+    await click(screen.getByLabelText('Your path'));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 
 describe('a run', () => {
-  const bridge = exercise('a', { name: 'Bridge', sets: 2, seconds: 10, restSeconds: 5 });
-  /** Each countdown starts once the previous one has rendered the next phase. */
-  const runThrough = async () => {
-    for (const seconds of [3, 10, 5, 10]) await wait(seconds);
-  };
-
   it('plays every countdown on its own, with no way to skip, then gives the chest', async () => {
-    const { repo } = await renderApp({ initial: stateWith({ exercises: [bridge] }) });
-    await start('Bridge');
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
     expect(screen.getByText('Get ready')).toBeTruthy();
-    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Give up']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Give up']);
     await wait(3);
     expect(screen.getByText('Set 1 of 2')).toBeTruthy();
     await wait(10);
@@ -99,47 +98,54 @@ describe('a run', () => {
     expect(screen.getByText('You earned a chest')).toBeTruthy();
     expect(within(chestLink()).getByText('1/1')).toBeTruthy();
     expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], chests: 1 });
-    await click(button('Back to today'));
-    expect(button('Do Bridge again')).toBeTruthy();
+    await click(button('Back to path'));
+    expect(button('Bridge, today: done')).toBeTruthy();
   });
   it('gives nothing more for an exercise already done today', async () => {
-    await renderApp({ initial: stateWith({ exercises: [bridge], days: { [TODAY]: rec(1, ['a']) } }) });
-    await click(button("Open today's exercises"));
-    await click(button('Do Bridge again'));
+    await renderApp({ initial: stateWith({ active: [bridge], days: { [TODAY]: rec(1, ['a']) } }) });
+    await start('Bridge, today: done');
     await runThrough();
     expect(screen.getByText('Already done today: no new chest.')).toBeTruthy();
   });
+  it('changes nothing when done from another day', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge], firstDay: '2026-10-15' }) });
+    await start('Bridge, Thu 15: missed');
+    await runThrough();
+    expect(screen.getByText("Only today's exercises count: no chest.")).toBeTruthy();
+    expect((await repo.load()).days).toEqual({});
+  });
   it('says when today\'s 3 chests are already earned', async () => {
-    const exercises = [exercise('x'), exercise('y'), exercise('z'), bridge];
-    await renderApp({ initial: stateWith({ exercises, days: { [TODAY]: rec(3, ['x', 'y', 'z']) } }) });
-    await start('Bridge');
+    const active = [exercise('x'), exercise('y'), exercise('z'), bridge];
+    await renderApp({ initial: stateWith({ active, days: { [TODAY]: rec(3, ['x', 'y', 'z']) } }) });
+    await start('Bridge, today: to do');
     await runThrough();
     expect(screen.getByText("You already have today's 3 chests.")).toBeTruthy();
   });
   it('can be given up, and then counts for nothing', async () => {
-    const { repo } = await renderApp({ initial: stateWith({ exercises: [bridge] }) });
-    await start('Bridge');
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
     await wait(5);
     await click(button('Give up'));
     await click(button('Yes, give up'));
-    expect(button('Start Bridge')).toBeTruthy();
+    expect(button('Bridge, today: to do')).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
   });
-  it('is cancelled when the player leaves the app', async () => {
-    const { repo } = await renderApp({ initial: stateWith({ exercises: [bridge] }) });
-    await start('Bridge');
+  it('is cancelled when the player leaves the app, with a notice until the next tap', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
     await wait(5);
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
     await act(async () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     expect(screen.getByRole('alert').textContent).toBe('Bridge was cancelled: you left the app during the exercise.');
-    expect(button('Start Bridge')).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
+    await click(screen.getByLabelText('Your path'));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
   it('asks the browser to warn before the page is closed', async () => {
-    await renderApp({ initial: stateWith({ exercises: [bridge] }) });
-    await start('Bridge');
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
     const leave = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(leave);
     expect(leave.defaultPrevented).toBe(true);
@@ -147,39 +153,79 @@ describe('a run', () => {
 });
 
 describe('my exercises', () => {
-  it('adds a timed exercise', async () => {
-    await renderApp();
+  const add = async (name: string) => {
     await click(button('Exercises'));
     await click(button('Add an exercise'));
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Glute bridge' } });
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: name } });
+  };
+  it('adds a timed exercise to today', async () => {
+    await renderApp();
+    await add('Glute bridge');
     fireEvent.change(screen.getByLabelText('Instruction'), { target: { value: 'Lift your hips, hold 2 s.' } });
     await click(button('Save'));
     expect(screen.getByText('Glute bridge')).toBeTruthy();
     expect(screen.getByText('3 sets of 30 s, 30 s rest')).toBeTruthy();
+    await click(button('Path'));
+    expect(button('Glute bridge, today: to do')).toBeTruthy();
+  });
+  it('adds an exercise from tomorrow on', async () => {
+    const { stores } = await renderApp();
+    await add('Plank');
+    await click(screen.getByRole('switch', { name: 'Apply today' }));
+    await click(button('Save'));
+    const { schedule } = stores.save.getState().save;
+    expect(exercisesOn(schedule, TODAY)).toEqual([]);
+    expect(exercisesOn(schedule, '2026-10-17')).toHaveLength(1);
   });
   it('explains why an exercise cannot be saved', async () => {
     await renderApp();
-    await click(button('Exercises'));
-    await click(button('Add an exercise'));
+    await add('');
     await click(button('Save'));
     expect(screen.getByRole('alert').textContent).toBe('Give the exercise a name.');
   });
-  it('edits, moves and deletes exercises', async () => {
-    await renderApp({ initial: stateWith({ exercises: [exercise('a', { name: 'Bridge' }), exercise('b', { name: 'Plank' })] }) });
+  it('allows 7 active exercises at most', async () => {
+    await renderApp({ initial: stateWith({ active: 'abcdefg'.split('').map((id) => exercise(id)) }) });
+    await add('Eighth');
+    await click(button('Save'));
+    expect(screen.getByRole('alert').textContent).toBe('7 active exercises at most.');
+  });
+  it('saves an edit as a new exercise, leaving the past days as they were', async () => {
+    const days = { '2026-10-15': rec(1, ['a']) };
+    await renderApp({ initial: stateWith({ active: [bridge], firstDay: '2026-10-15', days }) });
     await click(button('Exercises'));
-    await click(button('Move Plank up'));
-    const names = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-    expect(names()).toEqual(['Plank', 'Bridge']);
+    await click(button('Edit Bridge'));
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Glute bridge' } });
+    await click(button('Save'));
+    await click(button('Path'));
+    expect(button('Bridge, Thu 15: done')).toBeTruthy();
+    expect(button('Glute bridge, today: to do')).toBeTruthy();
+  });
+  it('keeps an edit for tomorrow when the exercise is already done today', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge], days: { [TODAY]: rec(1, ['a']) } }) });
+    await click(button('Exercises'));
+    await click(button('Edit Bridge'));
+    const apply = screen.getByRole('switch', { name: 'Apply today' }) as HTMLButtonElement;
+    expect(apply.disabled).toBe(true);
+    expect(apply.getAttribute('aria-checked')).toBe('false');
+  });
+  it('pauses an exercise from tomorrow on', async () => {
+    const { stores } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('Exercises'));
+    await click(screen.getByRole('switch', { name: 'Bridge active' }));
+    expect(screen.getByText('Paused from tomorrow')).toBeTruthy();
+    const { schedule } = stores.save.getState().save;
+    expect(exercisesOn(schedule, TODAY)).toEqual(['a']);
+    expect(exercisesOn(schedule, '2026-10-17')).toEqual([]);
+  });
+  it('deletes an exercise from the list, leaving it in today\'s', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge, exercise('b', { name: 'Plank' })] }) });
+    await click(button('Exercises'));
     await click(button('Edit Bridge'));
     await click(button('Delete'));
     await click(button('Yes, delete'));
-    expect(names()).toEqual(['Plank']);
-  });
-  it('pauses an exercise', async () => {
-    const { stores } = await renderApp({ initial: stateWith({ exercises: [exercise('a', { name: 'Bridge' })] }) });
-    await click(button('Exercises'));
-    await click(screen.getByRole('switch', { name: 'Bridge active' }));
-    expect(stores.save.getState().save.exercises[0].active).toBe(false);
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Plank']);
+    await click(button('Path'));
+    expect(button('Bridge, today: to do')).toBeTruthy();
   });
 });
 

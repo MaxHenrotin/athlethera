@@ -1,6 +1,9 @@
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
-/** A timed exercise: each set lasts `seconds`, and the player does as many good reps as they can in that time. */
+/**
+ * One version of a timed exercise: each set lasts `seconds`, and the player does as many good reps as they can in that
+ * time. A version never changes: editing an exercise saves a new version, so past days keep the one they had.
+ */
 export interface Exercise {
   id: string;
   name: string;
@@ -11,8 +14,8 @@ export interface Exercise {
   seconds: number;
   /** Rest between two sets, in seconds. */
   restSeconds: number;
-  /** Paused exercises stay in the list but are left out of today's exercises. */
-  active: boolean;
+  /** When the exercise was first added; its later versions keep it. The list is sorted on it. */
+  addedAt: number;
 }
 
 /** A day with at least one exercise validated. */
@@ -25,11 +28,17 @@ export interface DayRecord {
 
 export interface SaveState {
   version: typeof STATE_VERSION;
+  /** Every version ever saved, deleted and replaced ones included: past days still show them. */
   exercises: Exercise[];
+  /** The exercises of the Exercises tab, active or paused (their current versions). */
+  list: string[];
+  /** The exercises of each day: a day gets the entry with the latest key on or before it. */
+  schedule: Record<string, string[]>;
   /** Days with an exercise validated, by day key ("YYYY-MM-DD"). */
   days: Record<string, DayRecord>;
   /** The day the app was first opened: the path starts there. */
   firstDay: string | null;
 }
 
-export const createInitialState = (): SaveState => ({ version: STATE_VERSION, exercises: [], days: {}, firstDay: null });
+export const createInitialState = (): SaveState =>
+  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null });

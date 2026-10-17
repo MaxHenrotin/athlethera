@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { exercise, rec, stateWith } from '../test/fixtures';
-import { phases, READY_SECONDS, validateExercise } from './run';
+import { phases, READY_SECONDS, runOutcome, validateExercise } from './run';
 
 const at = (d: number, h = 18) => new Date(2026, 9, d, h).getTime(); // October 2026, local time
 const TODAY = '2026-10-16';
-const base = stateWith({ exercises: [exercise('a'), exercise('b'), exercise('c'), exercise('d')] });
+const base = stateWith({ active: [exercise('a'), exercise('b'), exercise('c'), exercise('d')], exercises: [exercise('a'), exercise('b'), exercise('c'), exercise('d'), exercise('old')] });
 const validate = (s: typeof base, ...ids: string[]) => ids.reduce((acc, id) => validateExercise(acc, id, at(16)), s);
 
 describe('phases', () => {
@@ -40,5 +40,20 @@ describe('validateExercise', () => {
   });
   it('counts on the day it is validated', () => {
     expect(Object.keys(validateExercise(base, 'a', at(17, 0)).days)).toEqual(['2026-10-17']);
+  });
+  it('ignores an exercise that is not one of today\'s', () => {
+    expect(validateExercise(base, 'old', at(16))).toBe(base);
+  });
+});
+
+describe('runOutcome', () => {
+  const s = validate(base, 'a');
+  it('says whether a run counts, was already done today, or is not one of today\'s exercises', () => {
+    expect(runOutcome(s, 'b', TODAY, TODAY)).toBe('counts');
+    expect(runOutcome(s, 'a', TODAY, TODAY)).toBe('again');
+    expect(runOutcome(s, 'old', TODAY, TODAY)).toBe('otherDay');
+  });
+  it('never counts a run started from another day, even of an exercise also on today', () => {
+    expect(runOutcome(s, 'b', '2026-10-15', TODAY)).toBe('otherDay');
   });
 });

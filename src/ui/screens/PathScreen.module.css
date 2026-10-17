@@ -3,56 +3,94 @@
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: calc(12px + var(--safe-t)) 16px 12px;
 }
+.notice {
+  flex: none; margin: 0 16px 8px; padding: 10px 14px; border: var(--outline); border-radius: 14px; background: #ffe1d1;
+  box-shadow: 0 4px 0 var(--ink); font: 800 14px/1.4 var(--font-body);
+}
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .column { position: relative; width: 300px; margin: 0 auto; }
-.nodes { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
-.trail { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.days { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
+.trail {
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 190px), transparent); mask-image: linear-gradient(#000 calc(100% - 190px), transparent);
+}
 .band { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 26; stroke-linecap: round; }
 .dots { fill: none; stroke: var(--mint-deep); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.1 14; }
-
-.slot { position: absolute; display: flex; transform: translate(-50%, -50%); }
-.node {
-  width: 68px; height: 68px; border-radius: 50%; border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink);
-  display: grid; place-items: center; padding: 0;
-}
-.node svg { width: 34px; height: 34px; }
-.done { background: radial-gradient(circle at 35% 30%, #a8f08a, var(--leaf) 60%, var(--leaf-deep)); color: #fff; }
-.missed { background: var(--stone); color: var(--muted); width: 56px; height: 56px; box-shadow: 0 4px 0 var(--ink); }
-.missed svg { width: 24px; height: 24px; }
-.locked { background: rgba(255, 255, 255, .55); border-color: rgba(42, 35, 64, .45); box-shadow: 0 6px 0 rgba(42, 35, 64, .35); color: rgba(42, 35, 64, .45); }
-.locked svg { width: 26px; height: 26px; }
-.today { width: 88px; height: 88px; cursor: pointer; transition: transform .08s, box-shadow .08s; }
-.today:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
-.today svg { width: 40px; height: 40px; }
-.toStart { background: radial-gradient(circle at 35% 30%, #fff3a8, #ffc629 60%, #e8a000); color: var(--ink); animation: pulse 1.6s ease-in-out infinite; }
-@keyframes pulse {
-  0%, 100% { box-shadow: 0 6px 0 var(--ink), 0 0 0 0 rgba(255, 255, 255, .8); }
-  50% { box-shadow: 0 6px 0 var(--ink), 0 0 0 14px rgba(255, 255, 255, 0); }
+.start {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+  font: 800 13px var(--font-body); color: #fff; background: var(--mint-deep); border: var(--outline); border-radius: 12px; padding: 3px 10px;
 }
 
-.label { position: absolute; top: 50%; transform: translateY(-50%); font: 800 14px var(--font-body); color: var(--ink); white-space: nowrap; }
-.left { right: calc(100% + 10px); }
-.right { left: calc(100% + 10px); }
-.todayLabel { font: 18px var(--font-display); }
-.bubble {
-  position: absolute; bottom: calc(100% + 9px); white-space: nowrap;
-  background: #fff; border: var(--outline); border-radius: 14px; box-shadow: 0 4px 0 var(--ink);
-  padding: 4px 11px; font: 16px var(--font-display); color: var(--ink); animation: bob 1.8s ease-in-out infinite;
+/* A day: its pond, with the date on top and the streak bonus on the rim. */
+.slot { position: absolute; width: 184px; height: 184px; transform: translate(-50%, -50%); }
+.dayLabel {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: #fff; border: var(--outline); border-radius: 12px; padding: 2px 10px; font: 800 14px var(--font-body);
 }
-.bubble::after {
-  content: ''; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; background: #fff;
-  border-right: var(--outline); border-bottom: var(--outline); transform: translateX(-50%) rotate(45deg);
+.todayLabel { background: var(--sun); font: 18px var(--font-display); padding: 2px 14px; }
+.pond {
+  position: relative; width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink);
+  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, .6), transparent 55%), var(--water);
 }
-@keyframes bob { 50% { transform: translateY(-5px); } }
+.today { --water: #ffe680; }
+.done { --water: #b8eea0; }
+.missed { --water: #ffb3a8; }
+.locked { --water: #a3e3cc; border-color: rgba(42, 35, 64, .35); box-shadow: 0 6px 0 rgba(42, 35, 64, .2); }
+.lock {
+  position: absolute; right: 8px; bottom: 4px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: #fff; border: 3px solid rgba(42, 35, 64, .45); color: rgba(42, 35, 64, .6);
+}
+.lock svg { width: 18px; height: 18px; }
 
-.bonus { position: absolute; top: 50%; width: 44px; height: 44px; transform: translateY(-50%); }
+/* An exercise: a lily pad floating in the pond. Its icon stays upright while the pad turns. */
+.lily {
+  position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); padding: 0; border: 0; background: none;
+  display: grid; place-items: center; cursor: pointer; --pad: #fff;
+}
+.lily > svg:not(.pad) { position: relative; width: 20px; height: 20px; }
+.pad { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 0 var(--ink)); }
+.pad path { fill: var(--pad); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+.lily:active .pad { filter: drop-shadow(0 1px 0 var(--ink)); }
+.lily_todo { --pad: #ffc629; color: var(--ink); }
+.lily_todo .pad { animation: blink 1.4s ease-in-out infinite; }
+.lily_done { --pad: var(--leaf); }
+.lily_missed { --pad: var(--coral); }
+.lilyLocked { cursor: default; --pad: rgba(255, 255, 255, .7); }
+.lilyLocked .pad { filter: none; }
+.lilyLocked .pad path { stroke: rgba(42, 35, 64, .35); }
+@keyframes blink { 50% { scale: 1.14; } }
+.add { width: 56px; height: 56px; }
+.plus { position: relative; font: 30px/1 var(--font-display); }
+.speech {
+  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  background: #fff; border: var(--outline); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); padding: 4px 11px; font: 16px var(--font-display);
+}
+
+.bonus { position: absolute; left: -10px; bottom: -6px; width: 46px; height: 46px; }
 .bonus img { width: 100%; height: 100%; filter: drop-shadow(0 3px 0 rgba(42, 35, 64, .35)); }
 .lockedBonus img { opacity: .75; }
 .bonusCount {
   position: absolute; right: -6px; bottom: -4px; background: var(--ink); color: #fff;
   border-radius: 9px; padding: 2px 6px 1px; font: 13px var(--font-display);
 }
-.start {
-  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap;
-  font: 800 13px var(--font-body); color: #fff; background: var(--mint-deep); border: var(--outline); border-radius: 12px; padding: 3px 10px;
+
+/* The bubble over a tapped lily: what the exercise is, and the button that starts it. */
+.bubble {
+  position: absolute; z-index: 2; width: 224px; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 10px;
+  background: #fff; border: var(--outline); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 10px 10px 10px 14px;
+  animation: pop .18s ease-out;
 }
+.bubble::after {
+  content: ''; position: absolute; left: calc(50% + var(--arrow)); bottom: -9px; width: 14px; height: 14px; background: #fff;
+  border-right: var(--outline); border-bottom: var(--outline); transform: translateX(-50%) rotate(45deg);
+}
+@keyframes pop { from { transform: translate(-50%, -100%) scale(.85); opacity: 0; } }
+.bubbleText { flex: 1; min-width: 0; text-align: left; }
+.bubbleName { font: 19px/1.1 var(--font-display); overflow-wrap: anywhere; }
+.bubbleSummary { font: 800 13px/1.3 var(--font-body); color: var(--mint-deep); }
+.play {
+  width: 52px; height: 52px; flex: none; border-radius: 50%; border: var(--outline); box-shadow: 0 4px 0 var(--ink); padding: 0;
+  background: linear-gradient(#8ee66a, var(--leaf)); color: #fff; display: grid; place-items: center; cursor: pointer;
+}
+.play svg { width: 26px; height: 26px; margin-left: 3px; }
+.play:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }

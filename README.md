@@ -3,7 +3,8 @@
 A mobile-first PWA that helps you do your physio exercises every day. You enter the exercises your physio gave you,
 each one as timed sets, and the app runs the timers and the rests for you. Every exercise you see through to the end
 earns a chest, up to 3 a day, which you collect in the game [Athlepolis](https://athlepolis.com) through a single
-link. Days with at least one exercise light up a Duolingo-style path and grow a streak.
+link. Each day is a pond on a Duolingo-style path, with a lily pad per exercise; days with at least one exercise
+turn green and grow a streak.
 
 - React 19, TypeScript, Vite, Zustand, IndexedDB (through `idb-keyval`). Installable and works offline.
 - Fully local: no backend, no account, no network calls. The save stays in the browser.
@@ -55,8 +56,9 @@ src/
                     the path, the exercise list. Each file has its tests next to it.
   persistence/      SaveRepository interface, migrate(), IndexedDB and in-memory implementations
   state/            Zustand stores (the save, the UI) and the React hooks to read them
-  ui/               screens/ (Path, Today, Run, Done, Exercises, ExerciseSheet, StorageError), components/ (buttons,
-                    streak pill, collect link, stepper, bottom nav), theme.css (design tokens), formatters, the countdown hook
+  ui/               screens/ (Path, Run, Done, Exercises, ExerciseSheet, StorageError), components/ (buttons,
+                    streak pill, collect link, stepper, switch, bottom nav), pond.ts (where the lilies float),
+                    theme.css (design tokens), formatters, the countdown hook
   assets/           images bundled by Vite (the wooden chest)
   test/             test helpers: fixtures, renderApp (the whole app over an in-memory save)
 public/             icon.svg (the logo) and the generated PWA icons

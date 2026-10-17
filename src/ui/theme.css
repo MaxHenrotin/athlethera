@@ -6,7 +6,8 @@
   --mint-deep: #2f9e80;  /* the trail, rest screen */
   --leaf: #6ad04a;       /* done */
   --leaf-deep: #3f9e2a;
-  --stone: #d6d1e2;      /* missed */
+  --stone: #d6d1e2;      /* switches off */
+  --coral: #ff6b5e;      /* missed */
   --sun: linear-gradient(#ffdf4d, #ffb81c); /* today, main buttons */
   --outline: 3px solid var(--ink);
   --font-display: 'Lilita One', system-ui, sans-serif;

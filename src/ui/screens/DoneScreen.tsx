@@ -7,8 +7,14 @@ import { CollectLink } from '../components/CollectLink';
 import { StreakPill } from '../components/StreakPill';
 import s from './DoneScreen.module.css';
 
+const NO_CHEST = {
+  counts: "You already have today's 3 chests.",
+  again: 'Already done today: no new chest.',
+  otherDay: "Only today's exercises count: no chest.",
+};
+
 /** The end of a run: the chests it earned, or why it earned none. */
-export function DoneScreen({ id, chests, again }: { id: string; chests: number; again: boolean }) {
+export function DoneScreen({ id, chests, outcome }: { id: string; chests: number; outcome: 'counts' | 'again' | 'otherDay' }) {
   const { ui } = useApp();
   const state = useSave((x) => x.save);
   const streak = currentStreak(state.days, useToday());
@@ -29,12 +35,12 @@ export function DoneScreen({ id, chests, again }: { id: string; chests: number; 
           </div>
         </>
       ) : (
-        <p className={s.text}>{again ? 'Already done today: no new chest.' : "You already have today's 3 chests."}</p>
+        <p className={s.text}>{NO_CHEST[outcome]}</p>
       )}
       <CollectLink className={s.collect} />
       <p className={s.hint}>Your chests open on Athlepolis. If something goes wrong there, tap the button again: you never get a chest twice.</p>
       <div className={s.actions}>
-        <button className={`${c.btn} ${c.btnWhite}`} onClick={() => ui.getState().setOverlay({ screen: 'today' })}>Back to today</button>
+        <button className={`${c.btn} ${c.btnWhite}`} onClick={() => ui.getState().setOverlay(null)}>Back to path</button>
       </div>
     </section>
   );

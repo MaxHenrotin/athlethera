@@ -6,7 +6,6 @@ import { ExercisesScreen } from '../ui/screens/ExercisesScreen';
 import { PathScreen } from '../ui/screens/PathScreen';
 import { RunScreen } from '../ui/screens/RunScreen';
 import { StorageErrorScreen } from '../ui/screens/StorageErrorScreen';
-import { TodayScreen } from '../ui/screens/TodayScreen';
 import s from './App.module.css';
 
 export function App() {
@@ -17,9 +16,8 @@ export function App() {
   return (
     <main className={s.app}>
       {status === 'error' && error ? <StorageErrorScreen error={error} />
-        : overlay?.screen === 'today' ? <TodayScreen cancelled={overlay.cancelled} />
-        : overlay?.screen === 'run' ? <RunScreen id={overlay.id} />
-        : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} chests={overlay.chests} again={overlay.again} />
+        : overlay?.screen === 'run' ? <RunScreen id={overlay.id} day={overlay.day} />
+        : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} chests={overlay.chests} outcome={overlay.outcome} />
         : (
           <>
             {tab === 'path' ? <PathScreen /> : <ExercisesScreen />}

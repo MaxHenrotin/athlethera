@@ -1,6 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { dayKey, type Clock } from '../game/clock';
-import { moveExercise, removeExercise, saveExercise } from '../game/exercises';
+import { removeExercise, saveExercise, setActive } from '../game/exercises';
 import { validateExercise } from '../game/run';
 import { createInitialState, type Exercise, type SaveState } from '../game/state';
 import { UnsupportedSaveVersionError, type SaveRepository } from '../persistence/repository';
@@ -13,9 +13,10 @@ export type SaveStoreState = {
   error: StorageError | null;
   save: SaveState;
   init(): Promise<void>;
-  saveExercise(e: Exercise): Promise<void>;
+  /** Saves a new exercise, or a new version of `replaces`, for today or from tomorrow. */
+  saveExercise(e: Exercise, replaces: string | null, applyToday: boolean): Promise<void>;
+  setActive(id: string, active: boolean): Promise<void>;
   removeExercise(id: string): Promise<void>;
-  moveExercise(id: string, delta: -1 | 1): Promise<void>;
   /** Records a finished run of the exercise today. */
   validateExercise(id: string): Promise<void>;
 };
@@ -34,6 +35,8 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
     }
   }
 
+  const today = () => dayKey(clock.now());
+
   const store = createStore<SaveStoreState>()(() => ({
     status: 'loading',
     error: null,
@@ -45,11 +48,11 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
         fail(e, 'read');
         return;
       }
-      await change((s) => (s.firstDay ? null : { ...s, firstDay: dayKey(clock.now()) }));
+      await change((s) => (s.firstDay ? null : { ...s, firstDay: today() }));
     },
-    saveExercise: (e) => change((s) => saveExercise(s, e)),
-    removeExercise: (id) => change((s) => removeExercise(s, id)),
-    moveExercise: (id, delta) => change((s) => moveExercise(s, id, delta)),
+    saveExercise: (e, replaces, applyToday) => change((s) => saveExercise(s, e, replaces, today(), applyToday)),
+    setActive: (id, active) => change((s) => setActive(s, id, active, today())),
+    removeExercise: (id) => change((s) => removeExercise(s, id, today())),
     validateExercise: (id) => change((s) => validateExercise(s, id, clock.now())),
   }));
   return store;
