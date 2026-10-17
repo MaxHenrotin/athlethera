@@ -140,10 +140,11 @@ There is no router. `uiStore` holds the tab (`path` or `exercises`), the overlay
 or none), the exercise being edited and the notice shown over the path. An overlay replaces the tabs and the bottom
 bar.
 
-- **Path** (home tab): a top bar with the streak pill (🔥 and the number) on the left and, on the right, the
-  "Chests earned today" button (wooden chest, text, earned/max) that links to Athlepolis. Below it, under a light blue
-  sky, the path: one floating voxel island per day on a dashed white trail, scrolled so today is centred on open, with
-  the date on a tag above each island ("Today" in yellow on ink) and the bonus chest (+1, +2) beside it.
+- **Path** (home tab): a top bar with the streak pill (🔥 and the number) on the left and, on the right, the "Chests
+  earned today" button (wooden chest, text, earned/max) that links to Athlepolis. The top bar floats over the path,
+  which scrolls under the whole screen, so the islands pass under it. Under a light blue sky, the path is one floating
+  voxel island per day on a dashed white trail, scrolled so today is centred on open, with the date on a tag above
+  each island ("Today" in yellow on ink) and the bonus chest (+1, +2) beside it.
   - An island is drawn from its day (`src/ui/island.ts`): a lumpy, random shape that never changes for that day, made
     of 16 px voxels with a side and rock showing at its lower edge. It grows with the exercises of the day, so they
     always fit (7 at most).

@@ -1,13 +1,15 @@
-.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(var(--sky), var(--sky-pale) 55%, #f2fbff); }
+/* The path scrolls under the whole screen; the top bar floats over it, so islands pass under it. */
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: linear-gradient(var(--sky), var(--sky-pale) 55%, #f2fbff); }
 .hud {
-  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  padding: calc(12px + var(--safe-t)) 16px 12px;
+  position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: calc(12px + var(--safe-t)) 16px 12px; pointer-events: none;
 }
+.hud > * { pointer-events: auto; }
 .notice {
-  flex: none; margin: 0 16px 8px; padding: 10px 14px; border: var(--outline); border-radius: 14px; background: #ffe1d1;
-  box-shadow: 0 4px 0 var(--ink); font: 800 14px/1.4 var(--font-body);
+  position: absolute; top: calc(80px + var(--safe-t)); left: 16px; right: 16px; z-index: 4; margin: 0; padding: 10px 14px;
+  border: var(--outline); border-radius: 14px; background: #ffe1d1; box-shadow: 0 4px 0 var(--ink); font: 800 14px/1.4 var(--font-body);
 }
-.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-top: calc(80px + var(--safe-t)); }
 .column { position: relative; width: 360px; margin: 0 auto; }
 .trail {
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
