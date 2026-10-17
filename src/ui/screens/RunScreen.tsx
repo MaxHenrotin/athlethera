@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { phases } from '../../game/run';
+import { phases, runOutcome } from '../../game/run';
 import type { Exercise } from '../../game/state';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
@@ -31,9 +31,9 @@ function SetDots({ exercise, done }: { exercise: Exercise; done: number }) {
 
 /**
  * One run of an exercise: every countdown plays on its own, with no pause and no skip. Giving up, or leaving the app,
- * cancels the run; only a run that reaches the end is validated.
+ * cancels the run; only a run of today's island that reaches the end can validate the exercise.
  */
-export function RunScreen({ id }: { id: string }) {
+export function RunScreen({ id, day }: { id: string; day: string }) {
   const { save, ui } = useApp();
   const exercise = useSave((x) => x.save.exercises.find((e) => e.id === id));
   const today = useToday();
@@ -43,7 +43,11 @@ export function RunScreen({ id }: { id: string }) {
   const name = exercise?.name;
 
   useEffect(() => {
-    const onHide = () => document.visibilityState === 'hidden' && ui.getState().setOverlay({ screen: 'today', cancelled: name });
+    function onHide() {
+      if (document.visibilityState !== 'hidden') return;
+      ui.getState().setNotice(`${name} was cancelled: you left the app during the exercise.`);
+      ui.getState().setOverlay(null);
+    }
     const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
     // Keeps the screen on: a phone locking itself in the middle of a set would cancel the run.
     const lock = navigator.wakeLock?.request('screen').catch(() => null);
@@ -60,10 +64,14 @@ export function RunScreen({ id }: { id: string }) {
   const phase = steps[at];
 
   async function finish() {
-    const before = save.getState().save.days[today];
-    await save.getState().validateExercise(id);
-    const after = save.getState().save.days[today];
-    ui.getState().setOverlay({ screen: 'done', id, chests: (after?.chests ?? 0) - (before?.chests ?? 0), again: !!before?.done.includes(id) });
+    const before = save.getState().save;
+    const outcome = runOutcome(before, id, day, today);
+    if (outcome === 'counts') {
+      await save.getState().validateExercise(id);
+      ui.getState().setGrowth({ day: today, id, first: !before.days[today] });
+    }
+    const chests = (save.getState().save.days[today]?.chests ?? 0) - (before.days[today]?.chests ?? 0);
+    ui.getState().setOverlay({ screen: 'done', id, chests, outcome });
   }
   const next = () => (at + 1 < steps.length ? setAt(at + 1) : void finish());
   const ring = <Ring key={at} seconds={phase.seconds} onDone={next} />;
@@ -100,7 +108,7 @@ export function RunScreen({ id }: { id: string }) {
             <p className={sheet.confirmText}>It won't count for today.</p>
             <div className={sheet.buttons}>
               <button className={`${c.btn} ${c.btnWhite}`} onClick={() => setConfirming(false)}>Keep going</button>
-              <button className={c.btn} onClick={() => ui.getState().setOverlay({ screen: 'today' })}>Yes, give up</button>
+              <button className={c.btn} onClick={() => ui.getState().setOverlay(null)}>Yes, give up</button>
             </div>
           </div>
         </div>

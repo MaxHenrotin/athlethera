@@ -1,3 +1,5 @@
+import { addDays } from './clock';
+import { addFrom, exercisesOn, MAX_ACTIVE_EXERCISES, removeFrom, replaceFrom, tooManyActive } from './schedule';
 import type { Exercise, SaveState } from './state';
 
 const inRange = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
@@ -11,27 +13,52 @@ export function exerciseError(e: Exercise): string | null {
   return null;
 }
 
-/** Adds the exercise at the end, or replaces the one with the same id. */
-export function saveExercise(state: SaveState, e: Exercise): SaveState {
+/** Why a changed list cannot be saved (too many exercises today or on a day to come), or null when it can. */
+export const limitError = (changed: SaveState, today: string): string | null =>
+  tooManyActive(changed, today) ? `${MAX_ACTIVE_EXERCISES} active exercises at most.` : null;
+
+/**
+ * Saves a new exercise, or a new version of `replaces`. It joins today's exercises when `applyToday` is set, otherwise
+ * tomorrow's. An exercise already done today is never replaced today, so editing it cannot earn a second chest.
+ */
+export function saveExercise(state: SaveState, e: Exercise, replaces: string | null, today: string, applyToday: boolean): SaveState {
   const clean = { ...e, name: e.name.trim(), instruction: e.instruction.trim() };
-  const exists = state.exercises.some((x) => x.id === e.id);
+  const doneToday = !!replaces && !!state.days[today]?.done.includes(replaces);
+  const from = applyToday && !doneToday ? today : addDays(today, 1);
   return {
     ...state,
-    exercises: exists ? state.exercises.map((x) => (x.id === e.id ? clean : x)) : [...state.exercises, clean],
+    exercises: [...state.exercises, clean],
+    list: replaces ? state.list.map((x) => (x === replaces ? e.id : x)) : [...state.list, e.id],
+    schedule: replaces ? replaceFrom(state.schedule, from, replaces, e.id) : addFrom(state.schedule, from, e.id),
   };
 }
 
-/** Moves an exercise one place up (-1) or down (+1). */
-export function moveExercise(state: SaveState, id: string, delta: -1 | 1): SaveState {
-  const from = state.exercises.findIndex((x) => x.id === id);
-  const to = from + delta;
-  if (from < 0 || to < 0 || to >= state.exercises.length) return state;
-  const exercises = [...state.exercises];
-  [exercises[from], exercises[to]] = [exercises[to], exercises[from]];
-  return { ...state, exercises };
+/** Pausing takes effect tomorrow, so today keeps its exercises; bringing an exercise back takes effect today. */
+export function setActive(state: SaveState, id: string, active: boolean, today: string): SaveState {
+  const schedule = active ? addFrom(state.schedule, today, id) : removeFrom(state.schedule, addDays(today, 1), id);
+  return { ...state, schedule };
 }
 
-/** Deletes an exercise. Past days keep their record. */
-export function removeExercise(state: SaveState, id: string): SaveState {
-  return { ...state, exercises: state.exercises.filter((x) => x.id !== id) };
+/** Takes the exercise out of the list and of the days from tomorrow on. Past days and today keep it. */
+export function removeExercise(state: SaveState, id: string, today: string): SaveState {
+  return { ...state, list: state.list.filter((x) => x !== id), schedule: removeFrom(state.schedule, addDays(today, 1), id) };
+}
+
+export interface ListedExercise {
+  exercise: Exercise;
+  /** In tomorrow's exercises: a paused exercise leaves them first. */
+  active: boolean;
+  /** Paused, but still in today's exercises. */
+  pausedFromTomorrow: boolean;
+}
+
+/** The Exercises tab: the active exercises, newest first, then the paused ones. */
+export function exerciseList(state: SaveState, today: string): ListedExercise[] {
+  const now = exercisesOn(state.schedule, today);
+  const next = exercisesOn(state.schedule, addDays(today, 1));
+  return state.list
+    .map((id) => state.exercises.find((e) => e.id === id))
+    .filter((e): e is Exercise => !!e)
+    .map((exercise) => ({ exercise, active: next.includes(exercise.id), pausedFromTomorrow: !next.includes(exercise.id) && now.includes(exercise.id) }))
+    .sort((x, y) => Number(y.active) - Number(x.active) || y.exercise.addedAt - x.exercise.addedAt);
 }

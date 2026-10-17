@@ -1,5 +1,5 @@
 .screen {
-  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: linear-gradient(#7fdcc0, var(--mint) 45%);
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: linear-gradient(var(--sky), var(--sky-pale) 60%);
   display: flex; flex-direction: column; align-items: center; gap: 16px; padding: calc(28px + var(--safe-t)) 16px calc(24px + var(--safe-b)); text-align: center;
 }
 .title { font: 36px/1.05 var(--font-display); color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }

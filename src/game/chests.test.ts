@@ -37,20 +37,20 @@ describe('dayChests', () => {
 });
 
 describe('todayChests', () => {
-  const two = [exercise('a'), exercise('b'), exercise('p', { active: false })];
-  it('counts what every active exercise would give', () => {
-    expect(todayChests(stateWith({ exercises: two }), TODAY)).toEqual({ earned: 0, max: 2 });
+  const two = [exercise('a'), exercise('b')];
+  it('counts what every exercise of today would give', () => {
+    expect(todayChests(stateWith({ active: two }), TODAY)).toEqual({ earned: 0, max: 2 });
   });
   it('includes the streak bonus', () => {
-    expect(todayChests(stateWith({ exercises: two, days: sixDays }), TODAY)).toEqual({ earned: 0, max: 3 });
-    expect(todayChests(stateWith({ exercises: [exercise('a')], days: sixDays }), TODAY)).toEqual({ earned: 0, max: 2 });
+    expect(todayChests(stateWith({ active: two, days: sixDays }), TODAY)).toEqual({ earned: 0, max: 3 });
+    expect(todayChests(stateWith({ active: [exercise('a')], days: sixDays }), TODAY)).toEqual({ earned: 0, max: 2 });
   });
   it('reads what today already earned', () => {
-    expect(todayChests(stateWith({ exercises: two, days: { [TODAY]: rec(1, ['a']) } }), TODAY)).toEqual({ earned: 1, max: 2 });
+    expect(todayChests(stateWith({ active: two, days: { [TODAY]: rec(1, ['a']) } }), TODAY)).toEqual({ earned: 1, max: 2 });
   });
-  it('still counts an exercise validated today and paused since', () => {
-    const days = { [TODAY]: rec(2, ['a', 'p']) };
-    expect(todayChests(stateWith({ exercises: two, days }), TODAY)).toEqual({ earned: 2, max: 3 });
+  it('also counts an exercise validated today that is not in today\'s list', () => {
+    const days = { [TODAY]: rec(2, ['a', 'x']) };
+    expect(todayChests(stateWith({ active: two, days }), TODAY)).toEqual({ earned: 2, max: 3 });
   });
   it('is 0/0 without an exercise', () => {
     expect(todayChests(stateWith(), TODAY)).toEqual({ earned: 0, max: 0 });

@@ -1,3 +1,4 @@
+import { MAX_ACTIVE_EXERCISES } from '../game/schedule';
 import { createInitialState, STATE_VERSION, type DayRecord, type Exercise, type SaveState } from '../game/state';
 
 /** A save written by a newer app version: never treat it as empty, never overwrite it. */
@@ -22,29 +23,50 @@ const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every(isS
 
 const isExercise = (v: unknown): v is Exercise =>
   isObj(v) && isStr(v.id) && isStr(v.name) && isStr(v.instruction) && isNum(v.sets) && isNum(v.seconds)
-  && isNum(v.restSeconds) && typeof v.active === 'boolean';
+  && isNum(v.restSeconds) && isNum(v.addedAt);
 
 const isDayRecord = (v: unknown): v is DayRecord => isObj(v) && isStrList(v.done) && isNum(v.chests);
 
-/** Version 1 also had exercises counted in reps (dropped) and kept the time per set in `amount`. */
-const fromV1 = (v: unknown): unknown => (isObj(v) && v.kind === 'time' ? { ...v, seconds: v.amount } : null);
+const objects = (v: unknown) => (Array.isArray(v) ? v.filter(isObj) : []);
+
+/** Version 1 to 2: exercises counted in reps are dropped, the time per set moves from `amount` to `seconds`. */
+const fromV1 = (raw: Record<string, unknown>) =>
+  ({ ...raw, exercises: objects(raw.exercises).filter((e) => e.kind === 'time').map((e) => ({ ...e, seconds: e.amount })) });
+
+/** Version 2 to 3: every exercise is in the list, and the active ones (7 at most) are on every day since the first one. */
+function fromV2(raw: Record<string, unknown>) {
+  const exercises = objects(raw.exercises);
+  const active = exercises.filter((e) => e.active === true).map((e) => e.id).slice(0, MAX_ACTIVE_EXERCISES);
+  return {
+    ...raw,
+    exercises: exercises.map((e, i) => ({ ...e, addedAt: i })),
+    list: exercises.map((e) => e.id),
+    schedule: isStr(raw.firstDay) && active.length ? { [raw.firstDay]: active } : {},
+  };
+}
 
 /** Copies only the current fields, so nothing left from an older version stays in the save. */
-const exercise = ({ id, name, instruction, sets, seconds, restSeconds, active }: Exercise): Exercise =>
-  ({ id, name, instruction, sets, seconds, restSeconds, active });
+const exercise = ({ id, name, instruction, sets, seconds, restSeconds, addedAt }: Exercise): Exercise =>
+  ({ id, name, instruction, sets, seconds, restSeconds, addedAt });
 const dayRecord = ({ done, chests }: DayRecord): DayRecord => ({ done, chests });
 
-/** Validates unknown stored data, from this version or the previous one. Anything unreadable is dropped (a fresh
- *  state if nothing is left); a newer version throws. */
-export function migrate(raw: unknown): SaveState {
-  if (!isObj(raw) || !isNum(raw.version)) return createInitialState();
-  if (raw.version > STATE_VERSION) throw new UnsupportedSaveVersionError(raw.version);
-  const exercises = Array.isArray(raw.exercises) ? raw.exercises.map(raw.version === 1 ? fromV1 : (v) => v) : [];
-  const days = isObj(raw.days) ? Object.entries(raw.days) : [];
+/** Validates unknown stored data, from this version or an older one. Anything unreadable is dropped (a fresh state if
+ *  nothing is left); a newer version throws. */
+export function migrate(stored: unknown): SaveState {
+  if (!isObj(stored) || !isNum(stored.version)) return createInitialState();
+  if (stored.version > STATE_VERSION) throw new UnsupportedSaveVersionError(stored.version);
+  let raw = stored;
+  if (stored.version === 1) raw = fromV1(raw);
+  if (stored.version <= 2) raw = fromV2(raw);
+  const exercises = (Array.isArray(raw.exercises) ? raw.exercises : []).filter(isExercise).map(exercise);
+  const known = (ids: string[]) => ids.filter((id) => exercises.some((e) => e.id === id));
+  const entries = (v: unknown) => (isObj(v) ? Object.entries(v) : []);
   return {
     version: STATE_VERSION,
-    exercises: exercises.filter(isExercise).map(exercise),
-    days: Object.fromEntries(days.flatMap(([k, d]) => (isDayRecord(d) ? [[k, dayRecord(d)]] : []))),
+    exercises,
+    list: Array.isArray(raw.list) ? known(raw.list.filter(isStr)) : [],
+    schedule: Object.fromEntries(entries(raw.schedule).flatMap(([k, ids]) => (isStrList(ids) ? [[k, known(ids)]] : []))),
+    days: Object.fromEntries(entries(raw.days).flatMap(([k, d]) => (isDayRecord(d) ? [[k, dayRecord(d)]] : []))),
     firstDay: isStr(raw.firstDay) ? raw.firstDay : null,
   };
 }

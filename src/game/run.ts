@@ -1,5 +1,6 @@
 import { dayChests } from './chests';
 import { dayKey } from './clock';
+import { exercisesOn } from './schedule';
 import type { Exercise, SaveState } from './state';
 import { todayStreak } from './streak';
 
@@ -23,11 +24,20 @@ export function phases(e: Exercise): Phase[] {
   return list;
 }
 
-/** Records a finished run on the day of `now`. An exercise already validated that day earns nothing more. */
+/**
+ * What a finished run of `id`, started from `day`'s island, does: it counts, or changes nothing because the exercise is
+ * already done today or the run belongs to another day (even for an exercise that is also on today).
+ */
+export function runOutcome(state: SaveState, id: string, day: string, today: string): 'counts' | 'again' | 'otherDay' {
+  if (day !== today || !exercisesOn(state.schedule, today).includes(id)) return 'otherDay';
+  return state.days[today]?.done.includes(id) ? 'again' : 'counts';
+}
+
+/** Records a finished run on the day of `now`. Only an exercise of that day, not yet validated, earns anything. */
 export function validateExercise(state: SaveState, id: string, now: number): SaveState {
   const day = dayKey(now);
+  if (runOutcome(state, id, day, day) !== 'counts') return state;
   const done = state.days[day]?.done ?? [];
-  if (done.includes(id)) return state;
   const record = { done: [...done, id], chests: dayChests(done.length + 1, todayStreak(state.days, day)) };
   return { ...state, days: { ...state.days, [day]: record } };
 }

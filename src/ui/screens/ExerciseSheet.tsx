@@ -1,21 +1,26 @@
 import { useState } from 'react';
-import { exerciseError } from '../../game/exercises';
+import { exerciseError, limitError, saveExercise } from '../../game/exercises';
 import type { Exercise } from '../../game/state';
-import { useApp, useSave } from '../../state/StoreProvider';
+import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
 import sheet from '../components/Sheet.module.css';
 import { Stepper } from '../components/Stepper';
+import { Switch } from '../components/Switch';
 import s from './ExerciseSheet.module.css';
 
-const NEW: Exercise = { id: '', name: '', instruction: '', sets: 3, seconds: 30, restSeconds: 30, active: true };
+const NEW: Exercise = { id: '', name: '', instruction: '', sets: 3, seconds: 30, restSeconds: 30, addedAt: 0 };
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
-/** Creates or edits an exercise (`id` = 'new' for a new one). */
+/** Creates an exercise (`id` = 'new'), or saves a new version of one: past days keep the version they had. */
 export function ExerciseSheet({ id }: { id: string }) {
-  const { save, ui } = useApp();
-  const existing = useSave((x) => x.save.exercises.find((e) => e.id === id));
+  const { save, ui, clock } = useApp();
+  const state = useSave((x) => x.save);
+  const today = useToday();
+  const existing = state.exercises.find((e) => e.id === id);
   const start = existing ?? NEW;
+  const doneToday = !!state.days[today]?.done.includes(id);
+  const [applyToday, setApplyToday] = useState(!doneToday);
   const [name, setName] = useState(start.name);
   const [instruction, setInstruction] = useState(start.instruction);
   const [sets, setSets] = useState(String(start.sets));
@@ -28,12 +33,13 @@ export function ExerciseSheet({ id }: { id: string }) {
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
     const e: Exercise = {
-      ...start, id: existing ? id : newId(), name, instruction,
-      sets: Number(sets), seconds: Number(seconds), restSeconds: Number(rest),
+      id: newId(), name, instruction, sets: Number(sets), seconds: Number(seconds), restSeconds: Number(rest),
+      addedAt: existing?.addedAt ?? clock.now(),
     };
-    const problem = exerciseError(e);
+    const replaces = existing ? id : null;
+    const problem = exerciseError(e) ?? limitError(saveExercise(state, e, replaces, today, applyToday), today);
     if (problem) return setError(problem);
-    await save.getState().saveExercise(e);
+    await save.getState().saveExercise(e, replaces, applyToday);
     close();
   }
 
@@ -49,7 +55,7 @@ export function ExerciseSheet({ id }: { id: string }) {
         {confirming && existing ? (
           <div className={sheet.confirm}>
             <h2 id="exercise-sheet-title" className={s.confirmTitle}>Delete {existing.name}?</h2>
-            <p className={sheet.confirmText}>It leaves your list. The days you already did stay on your path.</p>
+            <p className={sheet.confirmText}>It leaves your list and your days from tomorrow on. Past days keep it.</p>
             <div className={sheet.buttons}>
               <button className={`${c.btn} ${c.btnWhite}`} onClick={() => setConfirming(false)}>Cancel</button>
               <button className={c.btn} onClick={() => void remove()}>Yes, delete</button>
@@ -70,6 +76,14 @@ export function ExerciseSheet({ id }: { id: string }) {
             <Stepper label="Sets" value={sets} step={1} onChange={setSets} />
             <Stepper label="Seconds per set" value={seconds} step={5} onChange={setSeconds} />
             <Stepper label="Rest (seconds)" value={rest} step={5} onChange={setRest} />
+            <div className={s.apply}>
+              <Switch checked={applyToday} disabled={doneToday} onChange={() => setApplyToday(!applyToday)}>Apply today</Switch>
+              <p className={s.hint}>
+                {doneToday ? 'Already done today: this change starts tomorrow.'
+                  : applyToday ? 'It joins today\'s exercises.' : 'It starts tomorrow.'}
+                {existing && ' Past days keep the version they had.'}
+              </p>
+            </div>
             {error && <p className={s.error} role="alert">{error}</p>}
             <button type="submit" className={`${c.btn} ${c.btnGreen}`}>Save</button>
             {existing && <button type="button" className={s.delete} onClick={() => setConfirming(true)}>Delete</button>}

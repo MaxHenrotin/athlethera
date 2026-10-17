@@ -37,23 +37,25 @@ describe('saveStore', () => {
   });
   it('shows an error when a change cannot be written', async () => {
     const store = make(failing('update'));
-    await store.getState().saveExercise(exercise('a'));
+    await store.getState().saveExercise(exercise('a'), null, true);
     expect(store.getState()).toMatchObject({ status: 'error', error: 'write' });
   });
   it('validates an exercise through the repository', async () => {
-    const repo = new MemoryRepository(stateWith({ exercises: [exercise('a')] }));
+    const repo = new MemoryRepository(stateWith({ active: [exercise('a')] }));
     const store = make(repo);
     await store.getState().init();
     await store.getState().validateExercise('a');
     expect(store.getState().save.days['2026-10-16']).toEqual({ done: ['a'], chests: 1 });
     expect((await repo.load()).days['2026-10-16']).toBeDefined();
   });
-  it('edits the exercise list', async () => {
+  it('edits the exercise list, from today or tomorrow', async () => {
     const store = make();
-    await store.getState().saveExercise(exercise('a'));
-    await store.getState().saveExercise(exercise('b'));
-    await store.getState().moveExercise('b', -1);
-    await store.getState().removeExercise('a');
-    expect(store.getState().save.exercises.map((e) => e.id)).toEqual(['b']);
+    await store.getState().saveExercise(exercise('a'), null, true);
+    await store.getState().saveExercise(exercise('b'), null, false);
+    await store.getState().setActive('a', false);
+    await store.getState().removeExercise('b');
+    const { list, schedule } = store.getState().save;
+    expect(list).toEqual(['a']);
+    expect(schedule).toEqual({ '2026-10-16': ['a'], '2026-10-17': [] });
   });
 });

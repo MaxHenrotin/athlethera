@@ -21,22 +21,23 @@ async function seedHistory(page: Page) {
     const pad = (n: number) => String(n).padStart(2, '0');
     const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     const ago = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return key(d); };
-    const rec = (chests = 2) => ({ done: ['a', 'b'], chests });
-    const ex = (id: string, name: string, instruction: string, sets: number, seconds: number, restSeconds: number, active = true) =>
-      ({ id, name, instruction, sets, seconds, restSeconds, active });
+    const ex = (id: string, name: string, instruction: string, sets: number, seconds: number, restSeconds: number, addedAt: number) =>
+      ({ id, name, instruction, sets, seconds, restSeconds, addedAt });
     // 12 days ago to yesterday: one missed day, then 6 days in a row, so today is day 7 (a bonus chest).
     const days: Record<string, unknown> = {};
-    for (const n of [12, 11, 10, 9, 8]) days[ago(n)] = rec();
-    for (const n of [6, 5, 4, 3, 2, 1]) days[ago(n)] = rec();
+    for (const n of [12, 11, 10, 9, 8]) days[ago(n)] = { done: ['a', 'b'], chests: 2 };
+    for (const n of [6, 5, 4, 3, 2, 1]) days[ago(n)] = { done: n % 2 ? ['a'] : ['a', 'b', 'c'], chests: n % 2 ? 1 : 3 };
     const state = {
-      version: 2, firstDay: ago(12), days,
+      version: 3, firstDay: ago(12), days,
       // Short sets on the last two, so a run reaches its rest and its end quickly.
       exercises: [
-        ex('a', 'Glute bridge', 'Lie on your back, knees bent. Lift your hips and hold for 2 seconds.', 3, 30, 30),
-        ex('b', 'Side plank', 'On your forearm, body straight from head to feet.', 2, 5, 20),
-        ex('c', 'Clamshell', 'Lie on your side, knees bent, open the top knee slowly.', 1, 4, 0),
-        ex('d', 'Calf raises on a step', 'Heels off the step, rise up, lower slowly.', 2, 45, 0, false),
+        ex('a', 'Glute bridge', 'Lie on your back, knees bent. Lift your hips and hold for 2 seconds.', 3, 30, 30, 1),
+        ex('b', 'Side plank', 'On your forearm, body straight from head to feet.', 2, 5, 20, 2),
+        ex('c', 'Clamshell', 'Lie on your side, knees bent, open the top knee slowly.', 1, 4, 0, 3),
+        ex('d', 'Calf raises on a step', 'Heels off the step, rise up, lower slowly.', 2, 45, 0, 4),
       ],
+      list: ['a', 'b', 'c', 'd'],
+      schedule: { [ago(12)]: ['a', 'b', 'c', 'd'], [ago(3)]: ['a', 'b', 'c'] },
     };
     await new Promise<void>((resolve, reject) => {
       const open = indexedDB.open('athlethera');
@@ -56,7 +57,8 @@ async function main() {
   mkdirSync('shots', { recursive: true });
   const browser = await chromium.launch({ executablePath });
   for (const [name, width, height] of PHONES) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true });
+    // Reduced motion stills the animations, so screenshots are steady and moving buttons can be tapped.
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce' });
     // tsx compiles named functions with an `__name` helper that pages lack: page.evaluate callbacks need it there.
     await context.addInitScript('window.__name = (f) => f');
     const page = await context.newPage();
@@ -82,11 +84,13 @@ async function main() {
     await seedHistory(page);
     await page.reload();
     await shot('04-path-history');
+    await page.getByLabel('Your path').evaluate((el) => el.scrollBy(0, -2350));
+    await shot('04b-path-past');
     await tap(/^Exercises$/);
     await shot('05-exercises');
     await tap(/^Path$/);
-    await tap("Open today's exercises");
-    await shot('06-today');
+    await tap('Glute bridge, today: to do');
+    await shot('06-bubble');
 
     // Runs: the countdowns play on their own (3 s to get ready, then the sets and rests).
     const giveUp = async () => {
@@ -100,17 +104,19 @@ async function main() {
     await tap('Give up');
     await shot('09-give-up');
     await tap('Yes, give up');
+    await tap('Side plank, today: to do');
     await tap('Start Side plank');
     await page.waitForTimeout(3000 + 5000 + 500);
     await shot('10-rest');
     await giveUp();
+    await tap('Clamshell, today: to do');
     await tap('Start Clamshell');
     await page.waitForTimeout(3000 + 4000 + 500);
     await shot('11-done');
-    await tap('Back to today');
-    await shot('12-today-done');
     await tap('Back to path');
-    await shot('13-path-done');
+    await shot('12-path-done');
+    await page.getByLabel('Your path').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await shot('13-path-end');
     await context.close();
   }
   await browser.close();

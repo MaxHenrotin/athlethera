@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { BOX, island, islandLayout, islandRadius, MAX_LUMP, PATH_WIDTH, SQUASH, VOXEL } from './island';
+
+const DAYS = ['2026-10-16', '2026-11-02', '2027-01-01', '2026-12-31', '2026-03-29'];
+const ids = (n: number) => Array.from({ length: n }, (_, i) => `e${i}`);
+type Spot = { x: number; y: number };
+const box = (kind: keyof typeof BOX, p: Spot) => {
+  const [w, h, below] = BOX[kind];
+  return [p.x - w / 2, p.y - h, p.x + w / 2, p.y + below];
+};
+const apart = (a: number[], b: number[]) => a[2] <= b[0] || a[0] >= b[2] || a[3] <= b[1] || a[1] >= b[3];
+const inside = (p: Spot, r: number) => Math.hypot(p.x, p.y / SQUASH) <= r * 0.9;
+
+describe('islandRadius', () => {
+  it('grows with the exercises of the day', () => {
+    expect(islandRadius(1)).toBeLessThan(islandRadius(4));
+    expect(islandRadius(0)).toBe(islandRadius(1));
+  });
+});
+
+describe('island', () => {
+  it('is the same island for the same day', () => {
+    expect(island('2026-10-16', 4, 'alive', ['e1'])).toEqual(island('2026-10-16', 4, 'alive', ['e1']));
+    expect(island('2026-10-16', 4, 'alive', [])).not.toEqual(island('2026-10-17', 4, 'alive', []));
+  });
+  it('is made of whole voxels around its centre', () => {
+    const { cells } = island('2026-10-16', 3, 'neutral', []);
+    expect(cells.length).toBeGreaterThan(20);
+    for (const c of cells) expect([c.x / VOXEL, c.y / VOXEL].every(Number.isInteger)).toBe(true);
+  });
+  it('keeps up to 7 exercise cubes inside and apart, and grows a plant per exercise done without hiding them', () => {
+    for (const day of DAYS) {
+      for (let n = 1; n <= 7; n++) {
+        const r = islandRadius(n);
+        const { cubes, plants } = island(day, n, 'alive', ids(n));
+        expect(cubes).toHaveLength(n);
+        expect(plants).toHaveLength(n);
+        for (const p of [...cubes, ...plants]) expect(inside(p, r)).toBe(true);
+        const cubeBoxes = cubes.map((c) => box('cube', c));
+        cubeBoxes.forEach((a, i) => cubeBoxes.forEach((b, j) => i !== j && expect(apart(a, b)).toBe(true)));
+        for (const p of plants) for (const c of cubeBoxes) expect(apart(box(p.kind, p), c)).toBe(true);
+      }
+    }
+  });
+  it('keeps each plant and flower where it grew when more exercises are done', () => {
+    const one = island('2026-10-16', 4, 'alive', ['e2']);
+    const three = island('2026-10-16', 4, 'alive', ['e2', 'e0', 'e3']);
+    expect(three.plants[0]).toEqual(one.plants[0]);
+    expect(three.flowers.slice(0, 3)).toEqual(one.flowers);
+  });
+  it('blooms a few flowers with each exercise done, around the cubes', () => {
+    for (const day of DAYS) {
+      const { cubes, flowers } = island(day, 5, 'alive', ['e0', 'e3']);
+      expect(flowers.map((f) => f.id)).toEqual(['e0', 'e0', 'e0', 'e3', 'e3', 'e3']);
+      for (const f of flowers) {
+        expect(inside(f, islandRadius(5))).toBe(true);
+        for (const c of cubes) expect(apart(box('flower', f), box('cube', c))).toBe(true);
+      }
+    }
+    expect(island('2026-10-16', 3, 'dead', []).flowers).toEqual([]);
+  });
+  it('grows a tree or a bush for each exercise done, the same one every time', () => {
+    const { plants } = island('2026-10-16', 7, 'alive', ids(7));
+    expect(plants.map((p) => p.id)).toEqual(ids(7));
+    const kinds = plants.map((p) => p.kind);
+    expect(new Set(kinds)).toEqual(new Set(['tree', 'bush']));
+  });
+  it('grows nothing on a missed day, only dead trees and dry grass', () => {
+    const dead = island('2026-10-16', 3, 'dead', []);
+    expect(dead.plants).toEqual([]);
+    expect(dead.flowers).toEqual([]);
+    expect(new Set(dead.decor.map((d) => d.kind))).toEqual(new Set(['deadTree', 'tuft']));
+  });
+  it('leaves today bare until an exercise is done, and the days to come bare too', () => {
+    expect(island('2026-10-16', 3, 'neutral', []).decor).toEqual([]);
+    expect(island('2026-10-16', 3, 'cloud', []).decor).toEqual([]);
+  });
+});
+
+describe('islandLayout', () => {
+  it('stacks the islands down the path, each below the last', () => {
+    const layout = islandLayout([1, 4, 7, 2]);
+    layout.slice(1).forEach((l, i) => expect(l.top).toBe(layout[i].top + layout[i].height));
+    expect(layout[2].r).toBe(islandRadius(7));
+  });
+  it('keeps every island within the path\'s width', () => {
+    for (const l of islandLayout([1, 2, 3, 4, 5, 6, 7, 7, 1])) {
+      expect(l.cx - l.r * MAX_LUMP).toBeGreaterThanOrEqual(8);
+      expect(l.cx + l.r * MAX_LUMP).toBeLessThanOrEqual(PATH_WIDTH - 8);
+    }
+  });
+});

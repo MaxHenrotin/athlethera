@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { exercise, stateWith } from '../test/fixtures';
-import { exerciseError, moveExercise, removeExercise, saveExercise } from './exercises';
+import { exercise, rec, stateWith } from '../test/fixtures';
+import { exerciseError, exerciseList, removeExercise, saveExercise, setActive } from './exercises';
+import { exercisesOn } from './schedule';
+import type { SaveState } from './state';
 
-const ids = (s: { exercises: { id: string }[] }) => s.exercises.map((e) => e.id);
+const TODAY = '2026-10-16';
+const on = (s: SaveState, day: string) => exercisesOn(s.schedule, day);
+const base = stateWith({ active: [exercise('a'), exercise('b')] });
 
 describe('exerciseError', () => {
   it('accepts a complete exercise', () => {
@@ -21,35 +25,72 @@ describe('exerciseError', () => {
 });
 
 describe('saveExercise', () => {
-  it('adds a new exercise at the end', () => {
-    const s = saveExercise(stateWith({ exercises: [exercise('a')] }), exercise('b'));
-    expect(ids(s)).toEqual(['a', 'b']);
-  });
-  it('replaces an existing one in place', () => {
-    const s = saveExercise(stateWith({ exercises: [exercise('a'), exercise('b')] }), exercise('a', { name: 'Bridge' }));
-    expect(ids(s)).toEqual(['a', 'b']);
-    expect(s.exercises[0].name).toBe('Bridge');
+  it('adds a new exercise to today, or from tomorrow', () => {
+    const now = saveExercise(base, exercise('c'), null, TODAY, true);
+    expect(now.list).toEqual(['a', 'b', 'c']);
+    expect(on(now, TODAY)).toEqual(['a', 'b', 'c']);
+    const later = saveExercise(base, exercise('c'), null, TODAY, false);
+    expect(on(later, TODAY)).toEqual(['a', 'b']);
+    expect(on(later, '2026-10-17')).toEqual(['a', 'b', 'c']);
   });
   it('trims the texts', () => {
-    const s = saveExercise(stateWith(), exercise('a', { name: ' Bridge ', instruction: ' Hold it \n' }));
-    expect(s.exercises[0]).toMatchObject({ name: 'Bridge', instruction: 'Hold it' });
+    const s = saveExercise(base, exercise('c', { name: ' Bridge ', instruction: ' Hold it \n' }), null, TODAY, true);
+    expect(s.exercises.at(-1)).toMatchObject({ name: 'Bridge', instruction: 'Hold it' });
+  });
+  it('saves an edit as a new version, leaving the past days with the old one', () => {
+    const s = saveExercise(base, exercise('a2'), 'a', TODAY, true);
+    expect(s.list).toEqual(['a2', 'b']);
+    expect(s.exercises.map((e) => e.id)).toEqual(['a', 'b', 'a2']);
+    expect(on(s, TODAY)).toEqual(['a2', 'b']);
+    expect(on(s, '2026-10-15')).toEqual(['a', 'b']);
+  });
+  it('keeps today\'s version until tomorrow when asked', () => {
+    const s = saveExercise(base, exercise('a2'), 'a', TODAY, false);
+    expect(on(s, TODAY)).toEqual(['a', 'b']);
+    expect(on(s, '2026-10-17')).toEqual(['a2', 'b']);
+  });
+  it('never applies today an edit of an exercise already done today', () => {
+    const s = saveExercise({ ...base, days: { [TODAY]: rec(1, ['a']) } }, exercise('a2'), 'a', TODAY, true);
+    expect(on(s, TODAY)).toEqual(['a', 'b']);
+    expect(on(s, '2026-10-17')).toEqual(['a2', 'b']);
+  });
+  it('keeps a paused exercise paused', () => {
+    const paused = setActive(base, 'a', false, TODAY);
+    expect(on(saveExercise(paused, exercise('a2'), 'a', TODAY, false), '2026-10-17')).toEqual(['b']);
   });
 });
 
-describe('moveExercise', () => {
-  const s = stateWith({ exercises: [exercise('a'), exercise('b'), exercise('c')] });
-  it('moves an exercise up or down', () => {
-    expect(ids(moveExercise(s, 'b', -1))).toEqual(['b', 'a', 'c']);
-    expect(ids(moveExercise(s, 'b', 1))).toEqual(['a', 'c', 'b']);
+describe('setActive', () => {
+  it('pauses an exercise from tomorrow on', () => {
+    const s = setActive(base, 'a', false, TODAY);
+    expect(on(s, TODAY)).toEqual(['a', 'b']);
+    expect(on(s, '2026-10-17')).toEqual(['b']);
+    expect(s.list).toEqual(['a', 'b']);
   });
-  it('leaves the list alone at either end', () => {
-    expect(ids(moveExercise(s, 'a', -1))).toEqual(['a', 'b', 'c']);
-    expect(ids(moveExercise(s, 'c', 1))).toEqual(['a', 'b', 'c']);
+  it('brings it back from today on', () => {
+    const later = setActive(setActive(base, 'a', false, '2026-10-10'), 'a', true, TODAY);
+    expect(on(later, '2026-10-12')).toEqual(['b']);
+    expect(on(later, TODAY)).toEqual(['b', 'a']);
   });
 });
 
 describe('removeExercise', () => {
-  it('removes it from the list', () => {
-    expect(ids(removeExercise(stateWith({ exercises: [exercise('a'), exercise('b')] }), 'a'))).toEqual(['b']);
+  it('takes it out of the list and of the days from tomorrow on', () => {
+    const s = removeExercise(base, 'a', TODAY);
+    expect(s.list).toEqual(['b']);
+    expect(on(s, TODAY)).toEqual(['a', 'b']);
+    expect(on(s, '2026-10-17')).toEqual(['b']);
+    expect(s.exercises.map((e) => e.id)).toEqual(['a', 'b']);
+  });
+});
+
+describe('exerciseList', () => {
+  it('shows the newest first and the paused ones last', () => {
+    const s = setActive(stateWith({ active: [exercise('a', { addedAt: 1 }), exercise('b', { addedAt: 2 }), exercise('c', { addedAt: 3 })] }), 'c', false, '2026-10-10');
+    expect(exerciseList(s, TODAY).map((x) => [x.exercise.id, x.active])).toEqual([['b', true], ['a', true], ['c', false]]);
+  });
+  it('tells which paused exercises are still in today\'s list', () => {
+    const s = setActive(base, 'a', false, TODAY);
+    expect(exerciseList(s, TODAY).find((x) => x.exercise.id === 'a')).toMatchObject({ active: false, pausedFromTomorrow: true });
   });
 });

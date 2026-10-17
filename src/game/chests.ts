@@ -1,3 +1,4 @@
+import { exercisesOn } from './schedule';
 import type { SaveState } from './state';
 import { todayStreak } from './streak';
 
@@ -19,10 +20,10 @@ export function dayChests(validated: number, streak: number): number {
   return validated ? Math.min(validated + chestsForStreak(streak) - 1, MAX_CHESTS_PER_DAY) : 0;
 }
 
-/** Today's chests so far, and the most today can give once every active exercise is validated. */
+/** Today's chests so far, and the most today can give once every exercise of today is validated. */
 export function todayChests(state: SaveState, today: string): { earned: number; max: number } {
   const record = state.days[today];
-  const all = new Set([...(record?.done ?? []), ...state.exercises.filter((e) => e.active).map((e) => e.id)]);
+  const all = new Set([...exercisesOn(state.schedule, today), ...(record?.done ?? [])]);
   return { earned: record?.chests ?? 0, max: dayChests(all.size, todayStreak(state.days, today)) };
 }
 
