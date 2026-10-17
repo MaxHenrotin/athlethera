@@ -60,7 +60,7 @@ export interface ListedExercise {
   active: boolean;
   /** Paused, but still in today's exercises. */
   pausedFromTomorrow: boolean;
-  /** First added today: deleting it takes it out of today too. */
+  /** First added today and not done yet: deleting it takes it out of today too. */
   newToday: boolean;
 }
 
@@ -75,7 +75,7 @@ export function exerciseList(state: SaveState, today: string): ListedExercise[] 
       exercise,
       active: next.includes(exercise.id),
       pausedFromTomorrow: !next.includes(exercise.id) && now.includes(exercise.id),
-      newToday: dayKey(exercise.addedAt) === today,
+      newToday: dayKey(exercise.addedAt) === today && !state.days[today]?.done.includes(exercise.id),
     }))
     .sort((x, y) => Number(y.active) - Number(x.active) || y.exercise.addedAt - x.exercise.addedAt);
 }

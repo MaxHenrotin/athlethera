@@ -164,7 +164,7 @@ bar.
     button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, today's island shows what changed: the new plant and its flowers spring
     up, and after the day's first exercise the grass turns from yellow to green. It plays once (`uiStore.growth`).
-  - An exercise first added today wears a small yellow "New" tag on its cube.
+  - An exercise first added today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - After a run cancelled by leaving the app, a notice above the path says "Bridge was cancelled: you left the app
     during the exercise." until the next tap.
@@ -182,10 +182,10 @@ bar.
   3 chests."). Then the "Chests earned today" button, a line explaining that tapping it again is safe, and "Back to
   path".
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, active ones first and
-  newest first: name (with a yellow "New" tag when it was first added today), summary, instruction (two lines at
-  most), an "Active / Paused" switch ("Paused from tomorrow" while the exercise is still on today), ✎ to edit.
-  Bringing an exercise back over the limit shows "7 active exercises at most." The empty state explains what to add
-  and has the Add button.
+  newest first: name (with a yellow "New" tag when it was first added today and is not done yet), summary, instruction
+  (two lines at most), an "Active / Paused" switch ("Paused from tomorrow" while the exercise is still on today), ✎ to
+  edit. Bringing an exercise back over the limit shows "7 active exercises at most." The empty state explains what to
+  add and has the Add button.
 - **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
   (steps of 5), an "Apply today" switch with a line saying when the exercise starts (off and locked for an exercise
   already done today; an edit also says that past days keep the version they had), Save, and Delete for an existing

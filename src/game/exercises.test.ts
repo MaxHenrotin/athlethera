@@ -102,9 +102,11 @@ describe('exerciseList', () => {
     const s = setActive(stateWith({ active: [exercise('a', { addedAt: 1 }), exercise('b', { addedAt: 2 }), exercise('c', { addedAt: 3 })] }), 'c', false, '2026-10-10');
     expect(exerciseList(s, TODAY).map((x) => [x.exercise.id, x.active])).toEqual([['b', true], ['a', true], ['c', false]]);
   });
-  it('tells which exercises were added today', () => {
+  it('tells which exercises were added today and are not done yet', () => {
     const s = saveExercise(base, exercise('n', { addedAt: ADDED_TODAY }), null, TODAY, true);
     expect(exerciseList(s, TODAY).map((x) => [x.exercise.id, x.newToday])).toEqual([['n', true], ['a', false], ['b', false]]);
+    const done = { ...s, days: { [TODAY]: rec(1, ['n']) } };
+    expect(exerciseList(done, TODAY).find((x) => x.exercise.id === 'n')?.newToday).toBe(false);
   });
   it('tells which paused exercises are still in today\'s list', () => {
     const s = setActive(base, 'a', false, TODAY);

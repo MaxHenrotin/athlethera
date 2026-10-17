@@ -17,7 +17,8 @@ export interface PathDay {
   isToday: boolean;
   /** Streak bonus chests: earned (done), or to earn if every day until then gets an exercise (today, locked). */
   bonus: number;
-  /** The exercises of the day, then any validated that day without being one of them; `fresh` when first added today. */
+  /** The exercises of the day, then any validated that day without being one of them; `fresh` when first added today
+   *  and still to do. */
   exercises: { id: string; status: ExerciseStatus; fresh: boolean }[];
 }
 
@@ -33,7 +34,7 @@ export function pathDays(state: SaveState, today: string): PathDay[] {
     const done = days[day]?.done ?? [];
     const ids = [...new Set([...exercisesOn(schedule, day), ...done])];
     const missing: ExerciseStatus = day < today ? 'missed' : isToday ? 'todo' : 'locked';
-    const exercises = ids.map((id) => ({ id, status: done.includes(id) ? 'done' as const : missing, fresh: isToday && addedOn(id, today) }));
+    const exercises = ids.map((id) => ({ id, status: done.includes(id) ? 'done' as const : missing, fresh: isToday && !done.includes(id) && addedOn(id, today) }));
     if (days[day]) list.push({ day, status: 'done', isToday, bonus: chestsForStreak(streakOn(days, day)) - 1, exercises });
     else if (day < today) list.push({ day, status: 'missed', isToday, bonus: 0, exercises });
     else list.push({ day, status: isToday ? 'today' : 'locked', isToday, bonus: chestsForStreak(streak + ahead) - 1, exercises });

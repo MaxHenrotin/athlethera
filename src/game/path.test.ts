@@ -34,6 +34,8 @@ describe('pathDays', () => {
     expect(pathDays(fresh, TODAY)[2].exercises).toEqual([
       { id: 'a', status: 'todo', fresh: false }, { id: 'b', status: 'todo', fresh: false }, { id: 'n', status: 'todo', fresh: true },
     ]);
+    const done = pathDays({ ...fresh, days: { [TODAY]: rec(1, ['n']) } }, TODAY)[2].exercises;
+    expect(done.find((e) => e.id === 'n')).toEqual({ id: 'n', status: 'done', fresh: false });
   });
   it('locks the days to come, with the exercises they will have', () => {
     const days = pathDays(setActive(ab, 'a', false, TODAY), TODAY);
