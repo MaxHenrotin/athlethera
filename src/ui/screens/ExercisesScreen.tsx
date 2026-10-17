@@ -24,7 +24,7 @@ export function ExercisesScreen() {
       {list.length === 0 ? (
         <div className={`${c.card} ${s.empty}`}>
           <p className={s.emptyTitle}>No exercises yet</p>
-          <p className={s.emptyText}>Add the exercises your physio gave you. Each one runs on a timer: do as many good reps as you can until it ends.</p>
+          <p className={s.emptyText}>Add the exercises your physio gave you.</p>
           {add}
         </div>
       ) : (

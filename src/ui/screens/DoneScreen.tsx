@@ -9,8 +9,8 @@ import s from './DoneScreen.module.css';
 
 const NO_CHEST = {
   counts: "You already have today's 3 chests.",
-  again: 'Already done today: no new chest.',
-  otherDay: "Only today's exercises count: no chest.",
+  again: 'Already done today.',
+  otherDay: "Only today's exercises earn chests.",
 };
 
 /** The end of a run: the chests it earned, or why it earned none. */
@@ -38,7 +38,7 @@ export function DoneScreen({ id, chests, outcome }: { id: string; chests: number
         <p className={s.text}>{NO_CHEST[outcome]}</p>
       )}
       <CollectLink className={s.collect} />
-      <p className={s.hint}>Your chests open on Athlepolis. If something goes wrong there, tap the button again: you never get a chest twice.</p>
+      <p className={s.hint}>Your chests open on Athlepolis.</p>
       <div className={s.actions}>
         <button className={`${c.btn} ${c.btnWhite}`} onClick={() => ui.getState().setOverlay(null)}>Back to path</button>
       </div>

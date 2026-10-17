@@ -8,5 +8,4 @@
 .confirmTitle { font: 24px/1.1 var(--font-display); }
 .plan { display: flex; flex-direction: column; gap: 4px; border: var(--outline); border-radius: 14px; background: #fff; padding: 10px 12px; }
 .switches { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.summary { font: 800 14px var(--font-body); }
 .hint { font: 700 13px/1.35 var(--font-body); color: var(--muted); }

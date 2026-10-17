@@ -13,7 +13,6 @@
   border: var(--outline); background: #fff; box-shadow: 0 3px 0 var(--ink); font: 18px var(--font-display); cursor: pointer;
 }
 .confirm { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.confirmText { font: 700 14px/1.4 var(--font-body); color: var(--muted); }
 .buttons { display: flex; gap: 10px; width: 100%; margin-top: 6px; }
 .buttons > * { flex: 1; }
 @keyframes fade { from { opacity: 0; } }

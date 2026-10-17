@@ -44,7 +44,7 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
 
   /** Leaving the app in any way cancels the run, like giving up. */
   function cancel() {
-    ui.getState().setNotice(`${name} was cancelled: you left the app during the exercise.`);
+    ui.getState().setNotice(`${name} cancelled: you left the app.`);
     ui.getState().setOverlay(null);
   }
 
@@ -103,14 +103,13 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
           <SetDots exercise={exercise} done={phase.set - 1} />
           <p className={s.setLabel}>{phase.kind === 'ready' ? 'Get ready' : `Set ${phase.set} of ${exercise.sets}`}</p>
           {ring}
-          <p className={s.hint}>As many good reps as you can until the timer ends.</p>
+          <p className={s.hint}>As many good reps as you can.</p>
         </div>
       )}
       {confirming && (
         <div className={sheet.backdrop}>
           <div className={`${sheet.sheet} ${sheet.confirm}`} role="dialog" aria-modal="true" aria-labelledby="give-up-title">
             <h2 id="give-up-title" className={s.confirmTitle}>Give up {exercise.name}?</h2>
-            <p className={sheet.confirmText}>It won't count for today.</p>
             <div className={sheet.buttons}>
               <button className={`${c.btn} ${c.btnWhite}`} onClick={() => setConfirming(false)}>Keep going</button>
               <button className={c.btn} onClick={() => ui.getState().setOverlay(null)}>Yes, give up</button>

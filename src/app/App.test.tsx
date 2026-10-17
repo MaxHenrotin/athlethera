@@ -116,13 +116,13 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active: [bridge], days: { [TODAY]: rec(1, ['a']) } }) });
     await start('Bridge, today: done');
     await runThrough();
-    expect(screen.getByText('Already done today: no new chest.')).toBeTruthy();
+    expect(screen.getByText('Already done today.')).toBeTruthy();
   });
   it('changes nothing when done from another day', async () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge], firstDay: '2026-10-15' }) });
     await start('Bridge, Thu 15: missed');
     await runThrough();
-    expect(screen.getByText("Only today's exercises count: no chest.")).toBeTruthy();
+    expect(screen.getByText("Only today's exercises earn chests.")).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
   });
   it('runs a past exercise again, done or missed, without changing anything', async () => {
@@ -130,7 +130,7 @@ describe('a run', () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge], firstDay: '2026-10-14', days }) });
     await start('Bridge, Wed 14: done');
     await runThrough();
-    expect(screen.getByText("Only today's exercises count: no chest.")).toBeTruthy();
+    expect(screen.getByText("Only today's exercises earn chests.")).toBeTruthy();
     expect((await repo.load()).days).toEqual(days);
   });
   it('says when today\'s 3 chests are already earned', async () => {
@@ -157,7 +157,7 @@ describe('a run', () => {
     await act(async () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
-    expect(screen.getByRole('alert').textContent).toBe('Bridge was cancelled: you left the app during the exercise.');
+    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app.');
     expect((await repo.load()).days).toEqual({});
     await click(screen.getByLabelText('Your path'));
     expect(screen.queryByRole('alert')).toBeNull();
@@ -169,7 +169,7 @@ describe('a run', () => {
     await act(async () => {
       window.dispatchEvent(new Event('blur'));
     });
-    expect(screen.getByRole('alert').textContent).toBe('Bridge was cancelled: you left the app during the exercise.');
+    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app.');
     expect(button('Bridge, today: to do')).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
   });
@@ -180,7 +180,7 @@ describe('a run', () => {
     // The system froze the page for a minute (no visibility or focus event), long enough for every countdown to end.
     vi.setSystemTime(Date.now() + 60_000);
     await wait(0);
-    expect(screen.getByRole('alert').textContent).toBe('Bridge was cancelled: you left the app during the exercise.');
+    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app.');
     expect((await repo.load()).days).toEqual({});
   });
   it('asks the browser to warn before the page is closed', async () => {
@@ -212,7 +212,6 @@ describe('my exercises', () => {
     const { stores } = await renderApp();
     await add('Plank');
     await click(screen.getByRole('switch', { name: 'Today' }));
-    expect(screen.getByText('From tomorrow on.')).toBeTruthy();
     await click(button('Save'));
     expect(screen.getByText('From tomorrow')).toBeTruthy();
     const { schedule } = stores.save.getState().save;
@@ -248,18 +247,15 @@ describe('my exercises', () => {
     await click(button('Edit Bridge'));
     const todaySwitch = screen.getByRole('switch', { name: 'Today' }) as HTMLButtonElement;
     expect([todaySwitch.disabled, todaySwitch.getAttribute('aria-checked')]).toEqual([true, 'true']);
-    expect(screen.getByText("Done today: it stays on today's island.")).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Glute bridge' } });
-    expect(screen.getByText('Done today: the changes start tomorrow.')).toBeTruthy();
+    expect(screen.getByText('Changes start tomorrow.')).toBeTruthy();
   });
   it('keeps on today an exercise planned before today, and pauses it from tomorrow on', async () => {
     const { stores } = await renderApp({ initial: stateWith({ active: [bridge] }) });
     await click(button('Exercises'));
     await click(button('Edit Bridge'));
     expect((screen.getByRole('switch', { name: 'Today' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText("Planned before today: it stays on today's island.")).toBeTruthy();
     await click(screen.getByRole('switch', { name: 'Next days' }));
-    expect(screen.getByText('Today only, paused from tomorrow.')).toBeTruthy();
     await click(button('Save'));
     expect(screen.getByText('Paused from tomorrow')).toBeTruthy();
     const { exercises, schedule } = stores.save.getState().save;
@@ -289,7 +285,6 @@ describe('my exercises', () => {
     await click(button('Exercises'));
     await click(button('Edit Plank'));
     await click(button('Delete now'));
-    expect(screen.getByText("It leaves your list and today's island.")).toBeTruthy();
     await click(button('Yes, delete'));
     await click(button('Path'));
     expect(screen.queryByRole('button', { name: /Plank/ })).toBeNull();

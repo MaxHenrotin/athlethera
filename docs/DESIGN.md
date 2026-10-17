@@ -166,40 +166,40 @@ bar.
     button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, today's island shows what changed: the new plant and its flowers spring
     up, and after the day's first exercise the grass turns from yellow to green. It plays once (`uiStore.growth`).
-  - An exercise first added today wears a small yellow "New" tag on its cube until it is done.
+  - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
-  - After a run cancelled by leaving the app, a notice above the path says "Bridge was cancelled: you left the app
-    during the exercise." until the next tap.
+  - After a run cancelled by leaving the app, a notice above the path says "Bridge cancelled: you left the app." until
+    the next tap.
   - Below the last island, the trail fades out.
 - **Run** (overlay): a "Give up" button and a progress bar (countdowns played), the name, the instruction card, one
   dot per set (done, current, to do), "Get ready" or "Set 2 of 3", a countdown ring, and "As many good reps as you
-  can until the timer ends." During a rest the whole screen turns deep green with "Rest", the ring and "Next: set 3
-  of 3". The phone vibrates (where supported) when a countdown ends. "Give up" asks first ("Give up Bridge? It won't
-  count for today.", "Keep going" or "Yes, give up"); the countdown keeps running behind the question. While a run is
-  on screen, the app asks the browser to keep the screen on (Wake Lock, where supported) and to warn before the tab
-  is closed or reloaded (the browser's own message; mobile browsers often skip it).
+  can." During a rest the whole screen turns deep green with "Rest", the ring and "Next: set 3 of 3". The phone
+  vibrates (where supported) when a countdown ends. "Give up" asks first ("Give up Bridge?", "Keep going" or "Yes,
+  give up"); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
+  keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
+  message; mobile browsers often skip it).
 - **Done** (overlay): "Bridge done!", the streak pill, then the wooden chest dropping in with ×n, "You earned 2
-  chests" and the bonus reason ("7-day streak bonus") when the run earned chests, or a line saying why it earned
-  none ("Already done today: no new chest.", "Only today's exercises count: no chest." or "You already have today's
-  3 chests."). Then the "Chests earned today" button, a line explaining that tapping it again is safe, and "Back to
-  path".
+  chests" and the bonus reason ("7-day streak bonus") when the run earned chests, or a line saying why it earned none
+  ("Already done today.", "Only today's exercises earn chests." or "You already have today's 3 chests."). Then the
+  "Chests earned today" button, "Your chests open on Athlepolis." and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
   first and newest first: name (with a yellow "New" tag when it was put on today today and is not done yet), summary,
   instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green
-  when it is on the next days), ✎ to edit. The empty state explains what to add and has the Add button.
+  when it is on the next days), ✎ to edit. The empty state says "Add the exercises your physio gave you." with the Add
+  button.
 - **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
-  (steps of 5), then a box with the "Today" and "Next days" switches (both on for a new exercise) and a line saying
-  what they mean ("On today and the next days.", "From tomorrow on.", "Today only, paused from tomorrow." or
-  "Paused."). A locked "Today" says why ("Planned before today: it stays on today's island.", "Done today: it stays on
-  today's island."). Changed settings add "Past days keep the version they had." or, for an exercise done today,
-  "Done today: the changes start tomorrow." Then Save, and for an existing exercise "Delete now" (when it may leave
-  today) or "Delete from tomorrow", which asks first ("Delete X?", then "It leaves your list and today's island." or
-  "It leaves your list and your days from tomorrow on. Past days keep it.", Cancel or "Yes, delete"). Errors show
-  under the fields; "7 active exercises at most." when the switches go over the limit. Escape or a tap outside
-  closes it.
-- **Storage error**: shown when the save cannot be read or written, or was written by a newer version; a Reload button.
+  (steps of 5), then a box with the "Today" and "Next days" switches (both on for a new exercise). A "Today" the rules
+  lock is simply greyed out. Changed settings on an exercise done today add "Changes start tomorrow." Then Save, and
+  for an existing exercise "Delete now" (when it may leave today) or "Delete from tomorrow", which asks first ("Delete
+  X?", Cancel or "Yes, delete"). Errors show under the fields; "7 active exercises at most." when the switches go over
+  the limit. Escape or a tap outside closes it.
+- **Storage error**: shown when the save cannot be read or written, or was written by a newer version: a title
+  ("Your progress can't be loaded", "Your progress can't be saved", "Athlethera was updated") and a Reload button.
 
 ## 5. Visual direction
+
+- Copy is as short as it can be while staying clear. A control that is greyed out explains itself, with no sentence
+  saying why.
 
 - Chunky game UI: 3 px ink outlines (`--ink`), solid bottom shadows that press down on tap, Lilita One for titles
   and Nunito for text, both bundled with `@fontsource` for offline use. Tokens are in `src/ui/theme.css`, shared
