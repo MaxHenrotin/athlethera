@@ -114,6 +114,14 @@ describe('a run', () => {
     expect(screen.getByText("Only today's exercises count: no chest.")).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
   });
+  it('runs a past exercise again, done or missed, without changing anything', async () => {
+    const days = { '2026-10-14': rec(1, ['a']) };
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge], firstDay: '2026-10-14', days }) });
+    await start('Bridge, Wed 14: done');
+    await runThrough();
+    expect(screen.getByText("Only today's exercises count: no chest.")).toBeTruthy();
+    expect((await repo.load()).days).toEqual(days);
+  });
   it('says when today\'s 3 chests are already earned', async () => {
     const active = [exercise('x'), exercise('y'), exercise('z'), bridge];
     await renderApp({ initial: stateWith({ active, days: { [TODAY]: rec(3, ['x', 'y', 'z']) } }) });
