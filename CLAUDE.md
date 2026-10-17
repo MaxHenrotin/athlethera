@@ -14,7 +14,8 @@ Read `README.md` (setup, scripts, layout) and `docs/DESIGN.md` (current rules, s
 - Changing the save format: bump `STATE_VERSION` and make `migrate()` read the old version, with a test.
 - Keep `docs/DESIGN.md` in sync when a rule, a screen or a visual changes (it describes the current app only).
 - Code, comments, UI copy and commits in English. The owner speaks French (answer in French).
-- Git: local branches, commits and merges into `main` are fine. There is no remote: never add one or push without asking.
+- Git: local branches, commits and merges into `main` are fine. The remote is `origin`, a private GitHub repo
+  (MaxHenrotin/athlethera): never push without asking.
 
 ## The Athlepolis contract
 - Athlepolis is an external game reached only through `collectUrl()` (`src/game/chests.ts`):
