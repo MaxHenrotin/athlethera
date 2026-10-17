@@ -31,7 +31,7 @@ function SetDots({ exercise, done }: { exercise: Exercise; done: number }) {
 
 /**
  * One run of an exercise: every countdown plays on its own, with no pause and no skip. Giving up, or leaving the app,
- * cancels the run; only a run of today's pond that reaches the end can validate the exercise.
+ * cancels the run; only a run of today's island that reaches the end can validate the exercise.
  */
 export function RunScreen({ id, day }: { id: string; day: string }) {
   const { save, ui } = useApp();
@@ -66,7 +66,10 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
   async function finish() {
     const before = save.getState().save;
     const outcome = runOutcome(before, id, day, today);
-    if (outcome === 'counts') await save.getState().validateExercise(id);
+    if (outcome === 'counts') {
+      await save.getState().validateExercise(id);
+      ui.getState().setGrowth({ day: today, id, first: !before.days[today] });
+    }
     const chests = (save.getState().save.days[today]?.chests ?? 0) - (before.days[today]?.chests ?? 0);
     ui.getState().setOverlay({ screen: 'done', id, chests, outcome });
   }

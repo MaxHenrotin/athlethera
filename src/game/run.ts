@@ -25,7 +25,7 @@ export function phases(e: Exercise): Phase[] {
 }
 
 /**
- * What a finished run of `id`, started from `day`'s pond, does: it counts, or changes nothing because the exercise is
+ * What a finished run of `id`, started from `day`'s island, does: it counts, or changes nothing because the exercise is
  * already done today or the run belongs to another day (even for an exercise that is also on today).
  */
 export function runOutcome(state: SaveState, id: string, day: string, today: string): 'counts' | 'again' | 'otherDay' {

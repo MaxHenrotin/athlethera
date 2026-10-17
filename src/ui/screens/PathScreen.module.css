@@ -1,4 +1,4 @@
-.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(#7fdcc0, var(--mint) 40%); }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: linear-gradient(var(--sky), var(--sky-pale) 55%, #f2fbff); }
 .hud {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: calc(12px + var(--safe-t)) 16px 12px;
@@ -8,75 +8,69 @@
   box-shadow: 0 4px 0 var(--ink); font: 800 14px/1.4 var(--font-body);
 }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; }
-.column { position: relative; width: 300px; margin: 0 auto; }
-.days { position: absolute; inset: 0; list-style: none; margin: 0; padding: 0; }
+.column { position: relative; width: 360px; margin: 0 auto; }
 .trail {
-  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 190px), transparent); mask-image: linear-gradient(#000 calc(100% - 190px), transparent);
+  position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 200px), transparent); mask-image: linear-gradient(#000 calc(100% - 200px), transparent);
 }
-.band { fill: none; stroke: rgba(255, 255, 255, .35); stroke-width: 26; stroke-linecap: round; }
-.dots { fill: none; stroke: var(--mint-deep); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 0.1 14; }
-.start {
-  position: absolute; top: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap;
-  font: 800 13px var(--font-body); color: #fff; background: var(--mint-deep); border: var(--outline); border-radius: 12px; padding: 3px 10px;
-}
+.trail path { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: 8; stroke-dasharray: 8 10; }
+.anchor { position: absolute; width: 1px; height: 1px; }
 
-/* A day: its pond, with the date on top and the streak bonus on the rim. */
-.slot { position: absolute; width: 184px; height: 184px; transform: translate(-50%, -50%); }
-.dayLabel {
-  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap;
-  background: #fff; border: var(--outline); border-radius: 12px; padding: 2px 10px; font: 800 14px var(--font-body);
+/* A day: its island of voxels, the date above it, and what stands on it. */
+.day { position: absolute; left: 0; width: 100%; }
+.voxels { position: absolute; width: 0; height: 0; }
+.greening { animation: greening 1.2s ease-in .3s forwards; }
+@keyframes greening { to { opacity: 0; } }
+.label {
+  position: absolute; transform: translateX(-50%); white-space: nowrap; z-index: 2;
+  background: #fff; border: var(--outline); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); padding: 1px 10px; font: 800 13px var(--font-body);
 }
-.todayLabel { background: var(--sun); font: 18px var(--font-display); padding: 2px 14px; }
-.pond {
-  position: relative; width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--ink); box-shadow: 0 6px 0 var(--ink);
-  background: radial-gradient(circle at 50% 35%, rgba(255, 255, 255, .6), transparent 55%), var(--water);
-}
-.today { --water: #ffe680; }
-.done { --water: #b8eea0; }
-.missed { --water: #ffb3a8; }
-.locked { --water: #a3e3cc; border-color: rgba(42, 35, 64, .35); box-shadow: 0 6px 0 rgba(42, 35, 64, .2); }
-.lock {
-  position: absolute; right: 8px; bottom: 4px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
-  background: #fff; border: 3px solid rgba(42, 35, 64, .45); color: rgba(42, 35, 64, .6);
-}
-.lock svg { width: 18px; height: 18px; }
+.todayLabel { background: var(--ink); color: #ffd23f; font: 17px var(--font-display); padding: 1px 14px; }
+.lockedLabel { background: rgba(255, 255, 255, .75); border-color: rgba(42, 35, 64, .3); box-shadow: none; color: #7d8a9c; }
 
-/* An exercise: a lily pad floating in the pond. Its icon stays upright while the pad turns. */
-.lily {
-  position: absolute; width: 44px; height: 44px; transform: translate(-50%, -50%); padding: 0; border: 0; background: none;
-  display: grid; place-items: center; cursor: pointer; --pad: #fff;
+/* An exercise: a cube standing on the island, its foot at its spot. */
+.cube {
+  position: absolute; width: 42px; height: 38px; transform: translate(-50%, -100%); z-index: 1;
+  border: var(--outline); border-radius: 6px; padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--face); box-shadow: 0 9px 0 var(--edge), 0 9px 0 3px var(--ink);
 }
-.lily > svg:not(.pad) { position: relative; width: 20px; height: 20px; }
-.pad { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 0 var(--ink)); }
-.pad path { fill: var(--pad); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
-.lily:active .pad { filter: drop-shadow(0 1px 0 var(--ink)); }
-.lily_todo { --pad: #ffc629; color: var(--ink); }
-.lily_todo .pad { animation: blink 1.4s ease-in-out infinite; }
-.lily_done { --pad: var(--leaf); }
-.lily_missed { --pad: var(--coral); }
-.lilyLocked { cursor: default; --pad: rgba(255, 255, 255, .7); }
-.lilyLocked .pad { filter: none; }
-.lilyLocked .pad path { stroke: rgba(42, 35, 64, .35); }
-@keyframes blink { 50% { scale: 1.14; } }
-.add { width: 56px; height: 56px; }
-.plus { position: relative; font: 30px/1 var(--font-display); }
+.cube svg { width: 22px; height: 22px; }
+.cube_todo { --face: #fff; --edge: #c9d6e6; color: #3b78d8; animation: hop 1.2s ease-in-out infinite; }
+@keyframes hop { 50% { translate: 0 -8px; } }
+.cube_done { --face: #2f9e44; --edge: #1f6f2f; }
+.cube_missed { --face: #d63d2b; --edge: #8f2619; }
+.cube_locked { --face: rgba(255, 255, 255, .6); --edge: rgba(200, 214, 230, .6); border: 2px dashed rgba(42, 35, 64, .3); box-shadow: none; cursor: default; width: 28px; height: 26px; }
+.add { font: 30px/1 var(--font-display); color: var(--ink); width: 48px; height: 44px; }
 .speech {
-  position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); white-space: nowrap;
+  position: absolute; top: calc(100% + 20px); left: 50%; transform: translateX(-50%); white-space: nowrap;
   background: #fff; border: var(--outline); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); padding: 4px 11px; font: 16px var(--font-display);
 }
 
-.bonus { position: absolute; left: -10px; bottom: -6px; width: 46px; height: 46px; }
+/* What grows on a living island, and what is left on a dead one. Each stands on its foot. */
+.tree, .bush, .deadTree, .tuft { position: absolute; transform: translate(-50%, -100%); }
+.tree { width: 8px; height: 14px; background: #7a4a24; }
+.tree::before { content: ''; position: absolute; left: -10px; bottom: 12px; width: 28px; height: 20px; background: #3fa34a; box-shadow: inset 0 -6px 0 #2f8a3b; }
+.tree::after { content: ''; position: absolute; left: -5px; bottom: 30px; width: 18px; height: 14px; background: #5cc463; box-shadow: inset 0 -4px 0 #3fa34a; }
+.bush { width: 24px; height: 14px; background: #49b553; box-shadow: inset 0 -5px 0 #2f8a3b; }
+.bush::after { content: ''; position: absolute; left: 6px; top: -6px; width: 12px; height: 6px; background: #5cc463; }
+.deadTree { width: 6px; height: 32px; background: #3d3431; }
+.deadTree::before { content: ''; position: absolute; left: -11px; top: 6px; width: 14px; height: 4px; background: #3d3431; transform: rotate(-35deg); }
+.deadTree::after { content: ''; position: absolute; left: 4px; top: 12px; width: 12px; height: 4px; background: #3d3431; transform: rotate(30deg); }
+.tuft { width: 3px; height: 9px; background: #b9a36a; box-shadow: 4px 2px 0 #a8935c, -4px 3px 0 #c4ae74; }
+.sprout { transform-origin: 50% 100%; animation: sprout .9s cubic-bezier(.3, 1.6, .5, 1) .5s backwards; }
+@keyframes sprout { from { scale: 0; } }
+
+.bonus { position: absolute; width: 46px; height: 46px; transform: translate(-50%, -50%); z-index: 1; }
 .bonus img { width: 100%; height: 100%; filter: drop-shadow(0 3px 0 rgba(42, 35, 64, .35)); }
 .lockedBonus img { opacity: .75; }
 .bonusCount {
-  position: absolute; right: -6px; bottom: -4px; background: var(--ink); color: #fff;
+  position: absolute; right: -6px; bottom: -4px; background: var(--ink); color: #ffd23f;
   border-radius: 9px; padding: 2px 6px 1px; font: 13px var(--font-display);
 }
 
-/* The bubble over a tapped lily: what the exercise is, and the button that starts it. */
+/* The bubble over a tapped cube: what the exercise is, and the button that starts it. */
 .bubble {
-  position: absolute; z-index: 2; width: 224px; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 10px;
+  position: absolute; z-index: 3; width: 240px; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 10px;
   background: #fff; border: var(--outline); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 10px 10px 10px 14px;
   animation: pop .18s ease-out;
 }
@@ -87,10 +81,10 @@
 @keyframes pop { from { transform: translate(-50%, -100%) scale(.85); opacity: 0; } }
 .bubbleText { flex: 1; min-width: 0; text-align: left; }
 .bubbleName { font: 19px/1.1 var(--font-display); overflow-wrap: anywhere; }
-.bubbleSummary { font: 800 13px/1.3 var(--font-body); color: var(--mint-deep); }
+.bubbleSummary { font: 800 13px/1.3 var(--font-body); color: #3b78d8; }
 .play {
-  width: 52px; height: 52px; flex: none; border-radius: 50%; border: var(--outline); box-shadow: 0 4px 0 var(--ink); padding: 0;
-  background: linear-gradient(#8ee66a, var(--leaf)); color: #fff; display: grid; place-items: center; cursor: pointer;
+  width: 54px; height: 54px; flex: none; border-radius: 16px; border: var(--outline); box-shadow: 0 4px 0 var(--ink); padding: 0;
+  background: var(--teal); color: #fff; display: grid; place-items: center; cursor: pointer;
 }
 .play svg { width: 26px; height: 26px; margin-left: 3px; }
 .play:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }

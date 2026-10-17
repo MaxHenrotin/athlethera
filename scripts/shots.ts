@@ -57,7 +57,8 @@ async function main() {
   mkdirSync('shots', { recursive: true });
   const browser = await chromium.launch({ executablePath });
   for (const [name, width, height] of PHONES) {
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true });
+    // Reduced motion stills the animations, so screenshots are steady and moving buttons can be tapped.
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce' });
     // tsx compiles named functions with an `__name` helper that pages lack: page.evaluate callbacks need it there.
     await context.addInitScript('window.__name = (f) => f');
     const page = await context.newPage();
@@ -83,6 +84,8 @@ async function main() {
     await seedHistory(page);
     await page.reload();
     await shot('04-path-history');
+    await page.getByLabel('Your path').evaluate((el) => el.scrollBy(0, -2350));
+    await shot('04b-path-past');
     await tap(/^Exercises$/);
     await shot('05-exercises');
     await tap(/^Path$/);

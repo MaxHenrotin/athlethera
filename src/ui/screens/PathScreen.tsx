@@ -7,116 +7,127 @@ import { useApp, useSave, useToday, useUi } from '../../state/StoreProvider';
 import { CollectLink } from '../components/CollectLink';
 import { StreakPill } from '../components/StreakPill';
 import { dayLabel, exerciseSummary } from '../format';
-import { LILY, lilies, POND } from '../pond';
+import { island, islandLayout, PATH_WIDTH, SQUASH, VOXEL, type Island, type IslandMode, type IslandPlace } from '../island';
 import s from './PathScreen.module.css';
 
-const ROW = 270;
-const TOP = 210;
-/** The trail winds left and right like a snake (offsets from the middle, in px). */
-const SWAY = [0, 34, 48, 34, 0, -34, -48, -34];
-const CENTER = 150;
-/** Room under the last pond, where the trail fades out: the path goes on, but no further than three weeks ahead. */
-const TAIL = 190;
-const BUBBLE_HALF = 112;
-
-const point = (i: number) => ({ x: CENTER + SWAY[i % SWAY.length], y: TOP + i * ROW });
+/** Room under the last island, where the trail fades out: the path goes on, but no further than three weeks ahead. */
+const TAIL = 200;
+/** Half the bubble's width, plus a margin from the edge of the path. */
+const BUBBLE_HALF = 128;
+/** How long the path shows today's island growing after a run. */
+const GROWTH_MS = 2500;
 
 const STATUS: Record<ExerciseStatus, string> = { done: 'done', missed: 'missed', todo: 'to do', locked: 'locked' };
 const DAY_STATUS: Record<PathDay['status'], string> = { done: 'done', missed: 'missed', today: 'to do', locked: 'locked' };
+const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'dead', today: 'neutral', locked: 'cloud' };
+
+/** Each island is three layers of voxels: the top, then the side and the rock below, showing at its lower edge. */
+const PALETTE: Record<IslandMode, { top: [string, string]; side: string; base: string }> = {
+  alive: { top: ['#7ed957', '#77d351'], side: '#8b5a2b', base: '#5d6470' },
+  neutral: { top: ['#dcd59b', '#d7d095'], side: '#a88b62', base: '#8a8f99' },
+  dead: { top: ['#6e655e', '#776a58'], side: '#3e332c', base: '#26222a' },
+  cloud: { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6' },
+};
+
+/** One layer as box shadows of a zero-size element: each shadow, spread to a voxel, is one cell. */
+const layer = (cells: Island['cells'], dy: number, color: (alt: boolean) => string) =>
+  cells.map((c) => `${c.x + VOXEL / 2}px ${c.y + VOXEL / 2 + dy}px 0 ${VOXEL / 2}px ${color(c.alt)}`).join(',');
 
 const Play = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" />
+    <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
   </svg>
 );
 const Check = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="var(--ink)" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
 const Cross = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M7 7l10 10M17 7L7 17" stroke="var(--ink)" strokeWidth="7" strokeLinecap="round" />
-    <path d="M7 7l10 10M17 7L7 17" stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />
-  </svg>
-);
-const Lock = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
-    <path d="M7 10V8a5 5 0 0110 0v2h1a1 1 0 011 1v9a1 1 0 01-1 1H6a1 1 0 01-1-1v-9a1 1 0 011-1h1zm3 0h4V8a2 2 0 00-4 0v2z" />
+    <path d="M7 7l10 10M17 7L7 17" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
   </svg>
 );
 const ICONS = { todo: Play, done: Check, missed: Cross, locked: () => null };
 
-/** A lily pad: a disc with a slit, turned its own way. The slit stops short of the icon in the middle. */
-const Pad = ({ turn }: { turn: number }) => (
-  <svg className={s.pad} viewBox="0 0 44 44" style={{ transform: `rotate(${turn}deg)` }} aria-hidden="true">
-    <path d="M33 22L41.2 27.5A20 20 0 1 1 41.2 16.5Z" />
-  </svg>
-);
-
-/** The trail through every pond, and one step further, where it fades out. */
-function trail(count: number): string {
-  let d = `M${point(0).x} ${point(0).y}`;
-  for (let i = 1; i <= count; i++) {
-    const a = point(i - 1), b = point(i);
-    d += ` C${a.x} ${a.y + ROW / 2} ${b.x} ${b.y - ROW / 2} ${b.x} ${b.y}`;
+/** The trail through every island, and one step further, where it fades out. */
+function trail(places: IslandPlace[]): string {
+  const at = places.map((p) => ({ x: p.cx, y: p.top + p.cy }));
+  const last = places[places.length - 1];
+  at.push({ x: last.cx, y: last.top + last.height + TAIL });
+  let d = `M${at[0].x} ${at[0].y}`;
+  for (let i = 1; i < at.length; i++) {
+    const mid = (at[i - 1].y + at[i].y) / 2;
+    d += ` C${at[i - 1].x} ${mid} ${at[i].x} ${mid} ${at[i].x} ${at[i].y}`;
   }
   return d;
 }
 
 type Open = { id: string; day: string; x: number; y: number };
 
-function DayPond({ day, at, exercises, onOpen, onAdd }: {
-  day: PathDay; at: { x: number; y: number }; exercises: Exercise[];
+function DayIsland({ day, done, place, exercises, growth, onOpen, onAdd }: {
+  day: PathDay; done: string[]; place: IslandPlace; exercises: Exercise[]; growth: { id: string; first: boolean } | null;
   onOpen: (open: Open) => void; onAdd: (() => void) | null;
 }) {
   const label = day.isToday ? 'Today' : dayLabel(day.day);
-  const spots = lilies(day.day, day.exercises.length);
+  const mode = MODE[day.status];
+  const { cells, cubes, plants, decor } = island(day.day, day.exercises.length, mode, done);
+  const colors = PALETTE[mode];
+  const { cx, cy, r } = place;
+  const at = (p: { x: number; y: number }) => ({ left: cx + p.x, top: cy + p.y });
+  const things = [
+    ...plants.map((p, k) => ({ ...p, key: `p${k}`, sprout: growth?.id === done[k] })),
+    ...decor.map((p, k) => ({ ...p, key: `d${k}`, sprout: false })),
+  ].sort((a, b) => a.y - b.y);
   return (
-    <>
-      <span className={`${s.dayLabel} ${day.isToday ? s.todayLabel : ''}`} aria-hidden="true">{label}</span>
-      <div className={`${s.pond} ${s[day.status]}`} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
-        {day.exercises.map(({ id, status }, k) => {
-          const { x, y, turn } = spots[k];
-          const name = exercises.find((e) => e.id === id)?.name ?? 'Exercise';
-          const text = `${name}, ${day.isToday ? 'today' : dayLabel(day.day)}: ${STATUS[status]}`;
-          const Icon = ICONS[status];
-          const style = { left: POND / 2 + x, top: POND / 2 + y };
-          return status === 'locked' ? (
-            <span key={id} className={`${s.lily} ${s.lilyLocked}`} style={style} role="img" aria-label={text}><Pad turn={turn} /></span>
-          ) : (
-            <button key={id} className={`${s.lily} ${s[`lily_${status}`]}`} style={style} aria-label={text}
-              onClick={(ev) => {
-                ev.stopPropagation();
-                onOpen({ id, day: day.day, x: at.x + x, y: at.y + y });
-              }}>
-              <Pad turn={turn} />
-              <Icon />
-            </button>
-          );
-        })}
-        {onAdd && (
-          <button className={`${s.lily} ${s.lily_todo} ${s.add}`} style={{ left: POND / 2, top: POND / 2 }} aria-label="Add your exercises"
+    <div className={s.day} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
+      <span className={s.voxels} style={{ left: cx, top: cy, boxShadow: layer(cells, 16, () => colors.base) }} />
+      <span className={s.voxels} style={{ left: cx, top: cy, boxShadow: layer(cells, 8, () => colors.side) }} />
+      <span className={s.voxels} style={{ left: cx, top: cy, boxShadow: layer(cells, 0, (alt) => colors.top[alt ? 1 : 0]) }} />
+      {growth?.first && (
+        <span className={`${s.voxels} ${s.greening}`}
+          style={{ left: cx, top: cy, boxShadow: layer(cells, 0, (alt) => PALETTE.neutral.top[alt ? 1 : 0]) }} />
+      )}
+      {things.map(({ key, kind, sprout, ...p }) => (
+        <span key={key} className={`${s[kind]} ${sprout ? s.sprout : ''}`} style={at(p)} aria-hidden="true" />
+      ))}
+      <span className={`${s.label} ${day.isToday ? s.todayLabel : ''} ${day.status === 'locked' ? s.lockedLabel : ''}`}
+        style={{ left: cx, top: cy - Math.round(r * SQUASH) - 34 }} aria-hidden="true">{label}</span>
+      {day.exercises.map(({ id, status }, k) => {
+        const name = exercises.find((e) => e.id === id)?.name ?? 'Exercise';
+        const text = `${name}, ${day.isToday ? 'today' : dayLabel(day.day)}: ${STATUS[status]}`;
+        const Icon = ICONS[status];
+        return status === 'locked' ? (
+          <span key={id} className={`${s.cube} ${s.cube_locked}`} style={at(cubes[k])} role="img" aria-label={text} />
+        ) : (
+          <button key={id} className={`${s.cube} ${s[`cube_${status}`]}`} style={at(cubes[k])} aria-label={text}
             onClick={(ev) => {
               ev.stopPropagation();
-              onAdd();
+              onOpen({ id, day: day.day, x: cx + cubes[k].x, y: place.top + cy + cubes[k].y });
             }}>
-            <Pad turn={300} />
-            <span className={s.plus} aria-hidden="true">+</span>
-            <span className={s.speech} aria-hidden="true">ADD EXERCISES</span>
+            <Icon />
           </button>
-        )}
-        {day.status === 'locked' && <span className={s.lock}><Lock /></span>}
-      </div>
+        );
+      })}
+      {onAdd && (
+        <button className={`${s.cube} ${s.cube_todo} ${s.add}`} style={{ left: cx, top: cy + 20 }} aria-label="Add your exercises"
+          onClick={(ev) => {
+            ev.stopPropagation();
+            onAdd();
+          }}>
+          <span aria-hidden="true">+</span>
+          <span className={s.speech} aria-hidden="true">ADD EXERCISES</span>
+        </button>
+      )}
       {day.bonus > 0 && (
         <span className={`${s.bonus} ${day.status === 'locked' ? s.lockedBonus : ''}`} role="img"
+          style={{ left: Math.min(PATH_WIDTH - 28, Math.max(28, cx + (cx > PATH_WIDTH / 2 ? -1 : 1) * Math.round(r * 0.95))), top: cy + Math.round(r * SQUASH * 0.5) }}
           aria-label={`${day.bonus} bonus ${day.bonus === 1 ? 'chest' : 'chests'}`}>
           <img src={chestUrl} alt="" />
           <span className={s.bonusCount} aria-hidden="true">+{day.bonus}</span>
         </span>
       )}
-    </>
+    </div>
   );
 }
 
@@ -124,15 +135,23 @@ export function PathScreen() {
   const { ui } = useApp();
   const state = useSave((x) => x.save);
   const notice = useUi((u) => u.notice);
+  const growth = useUi((u) => u.growth);
   const today = useToday();
   const days = pathDays(state, today);
+  const places = islandLayout(days.map((d) => d.exercises.length));
   const streak = currentStreak(state.days, today);
   const [open, setOpen] = useState<Open | null>(null);
-  const todayRef = useRef<HTMLLIElement>(null);
+  const todayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     todayRef.current?.scrollIntoView?.({ block: 'center' });
   }, []);
+
+  useEffect(() => {
+    if (!growth) return;
+    const id = setTimeout(() => ui.getState().setGrowth(null), GROWTH_MS);
+    return () => clearTimeout(id);
+  }, [growth, ui]);
 
   function dismiss() {
     setOpen(null);
@@ -140,7 +159,8 @@ export function PathScreen() {
   }
 
   const opened = open && state.exercises.find((e) => e.id === open.id);
-  const left = open ? Math.min(Math.max(open.x, BUBBLE_HALF), 2 * CENTER - BUBBLE_HALF) : 0;
+  const left = open ? Math.min(Math.max(open.x, BUBBLE_HALF), PATH_WIDTH - BUBBLE_HALF) : 0;
+  const last = places[places.length - 1];
 
   return (
     <section className={s.screen}>
@@ -150,27 +170,22 @@ export function PathScreen() {
       </header>
       {notice && <p className={s.notice} role="alert" onClick={dismiss}>{notice}</p>}
       <div className={s.scroll} aria-label="Your path" onClick={dismiss}>
-        <div className={s.column} style={{ height: TOP + (days.length - 1) * ROW + POND / 2 + TAIL }}>
+        <div className={s.column} style={{ height: last.top + last.height + TAIL }}>
           <svg className={s.trail} aria-hidden="true">
-            <path className={s.band} d={trail(days.length)} />
-            <path className={s.dots} d={trail(days.length)} />
+            <path d={trail(places)} />
           </svg>
-          <span className={s.start}>You started here</span>
-          <ol className={s.days}>
-            {days.map((day, i) => {
-              const at = point(i);
-              const empty = day.isToday && day.status === 'today' && day.exercises.length === 0;
-              return (
-                <li key={day.day} ref={day.isToday ? todayRef : undefined} className={s.slot} style={{ left: at.x, top: at.y }}>
-                  <DayPond day={day} at={at} exercises={state.exercises} onOpen={setOpen}
-                    onAdd={empty ? () => ui.getState().setTab('exercises') : null} />
-                </li>
-              );
-            })}
-          </ol>
+          {days.map((day, i) => (
+            <div key={day.day} ref={day.isToday ? todayRef : undefined} className={s.anchor}
+              style={{ top: places[i].top + places[i].cy, left: places[i].cx }} />
+          ))}
+          {days.map((day, i) => (
+            <DayIsland key={day.day} day={day} done={state.days[day.day]?.done ?? []} place={places[i]} exercises={state.exercises}
+              growth={growth?.day === day.day ? growth : null} onOpen={setOpen}
+              onAdd={day.isToday && day.status === 'today' && day.exercises.length === 0 ? () => ui.getState().setTab('exercises') : null} />
+          ))}
           {opened && open && (
             <div className={s.bubble} role="dialog" aria-label={opened.name} onClick={(ev) => ev.stopPropagation()}
-              style={{ left, top: open.y - LILY / 2 - 12, '--arrow': `${open.x - left}px` } as React.CSSProperties}>
+              style={{ left, top: open.y - 52, '--arrow': `${open.x - left}px` } as React.CSSProperties}>
               <div className={s.bubbleText}>
                 <h3 className={s.bubbleName}>{opened.name}</h3>
                 <p className={s.bubbleSummary}>{exerciseSummary(opened)}</p>

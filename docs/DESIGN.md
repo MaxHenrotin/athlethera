@@ -58,7 +58,7 @@ streak freezes, sound.
   - the last set reaches zero (see below for what it does);
   - the player gives up, or leaves the app (the page is hidden: another app, a locked screen, a closed tab): the run
     is cancelled and counts for nothing. Exercises validated before stay validated.
-- A finished run counts only when it was started from today's pond on an exercise of today not yet validated
+- A finished run counts only when it was started from today's island on an exercise of today not yet validated
   (`runOutcome`): the exercise is validated for today (`validateExercise`). Any other run (an exercise already done
   today, or one from another day, even if the same exercise is also on today) can be done but changes nothing.
 - A run lives only on screen; the save holds no running state. Reloading the page during a run cancels it too.
@@ -87,7 +87,7 @@ streak freezes, sound.
 
 ### The path (`path.ts`)
 
-- One day per pond, from `firstDay` to 21 days after today (`FUTURE_DAYS`). The path cannot be scrolled further.
+- One island per day, from `firstDay` to 21 days after today (`FUTURE_DAYS`). The path cannot be scrolled further.
 - Day statuses: `done` (an exercise validated that day, today included), `missed` (a past day without one), `today`
   (nothing validated yet), `locked` (days to come).
 - Each day lists its exercises (those of its schedule entry, then any validated that day without being in it), each
@@ -141,21 +141,28 @@ or none), the exercise being edited and the notice shown over the path. An overl
 bar.
 
 - **Path** (home tab): a top bar with the streak pill (🔥 and the number) on the left and, on the right, the
-  "Chests earned today" button (wooden chest, text, earned/max) that links to Athlepolis. Below it, the path: one pond
-  per day on a winding trail, scrolled so today is centred on open, with the date on a tag above each pond ("Today" in
-  yellow) and the bonus chest (+1, +2) on its rim.
-  - The pond's colour is the day's status: pale yellow today, green once an exercise is done that day, red for a
-    past day without one, pale mint with a padlock for the days to come.
-  - Each exercise of the day is a lily pad in the pond, at a spot drawn at random but fixed for that day
-    (`src/ui/pond.ts`): yellow with ▶ and gently blinking when it is still to do today, green with ✓ once done, red
-    with ✗ when a past day missed it, plain and not tappable on the days to come.
-  - A tap on a lily opens a bubble above it with the name, the summary ("3 sets of 30 s, 30 s rest") and a green ▶
-    button that starts the run. A tap anywhere else closes it. Every lily of today and of past days can be started.
-  - With no exercise today and nothing done, today's pond holds a single "+" lily with an "ADD EXERCISES" bubble,
+  "Chests earned today" button (wooden chest, text, earned/max) that links to Athlepolis. Below it, under a light blue
+  sky, the path: one floating voxel island per day on a dashed white trail, scrolled so today is centred on open, with
+  the date on a tag above each island ("Today" in yellow on ink) and the bonus chest (+1, +2) beside it.
+  - An island is drawn from its day (`src/ui/island.ts`): a lumpy, random shape that never changes for that day, made
+    of 16 px voxels with a side and rock showing at its lower edge. It grows with the exercises of the day, so they
+    always fit (7 at most).
+  - Its look is the day's status. Today, before anything is done: pale, yellowish grass and nothing growing. Once an
+    exercise is done that day: green grass, and a tree or a bush (drawn from the day and the exercise) for each
+    exercise done, so the island fills up as the day goes. A past day without any: a dead island, grey-brown ash with
+    dead trees and dry grass. The days to come: white clouds.
+  - Each exercise of the day is a cube standing on the island: white with a blue ▶ and hopping when it is still to do
+    today, green with ✓ once done, red with ✗ when a past day missed it, a dashed outline on the days to come. Cubes
+    sit on staggered spots drawn at random, so they never touch; plants never hide them.
+  - A tap on a cube opens a bubble above it with the name, the summary ("3 sets of 30 s, 30 s rest") and a teal ▶
+    button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
+  - Back on the path after a run that counted, today's island shows what changed: the new plant springs up, and after
+    the day's first exercise the grass turns from yellow to green. It plays once (`uiStore.growth`).
+  - With no exercise today and nothing done, today's island holds a single "+" cube with an "ADD EXERCISES" bubble,
     which opens the Exercises tab.
   - After a run cancelled by leaving the app, a notice above the path says "Bridge was cancelled: you left the app
     during the exercise." until the next tap.
-  - Below the last pond, the trail fades out.
+  - Below the last island, the trail fades out.
 - **Run** (overlay): a "Give up" button and a progress bar (countdowns played), the name, the instruction card, one
   dot per set (done, current, to do), "Get ready" or "Set 2 of 3", a countdown ring, and "As many good reps as you
   can until the timer ends." During a rest the whole screen turns deep green with "Rest", the ring and "Next: set 3
@@ -184,20 +191,22 @@ bar.
 - Chunky game UI: 3 px ink outlines (`--ink`), solid bottom shadows that press down on tap, Lilita One for titles
   and Nunito for text, both bundled with `@fontsource` for offline use. Tokens are in `src/ui/theme.css`, shared
   button and card styles in `src/ui/components/chunky.module.css`.
-- Colours: a coral red (`--coral`) for what a past day missed, a mint meadow (`--mint #58c9a8`, also the PWA theme colour) behind the path and the end screen, paper
-  (`--paper`) behind the lists and the runs, leaf green (`--leaf`) for done and the "Start" buttons, sun yellow
-  (`--sun`) for today and the main buttons, stone grey (`--stone`) for missed days, deep green (`--mint-deep`) for the
-  trail and the rest screen.
-- The path is the memorable part: a chain of ponds on a wide translucent trail with green dots, swaying left and right
-  in a snake. Each exercise floats in its day's pond as a lily pad, a disc with a slit, turned its own way, with an
-  upright icon in the middle. A "You started here" tag marks the top.
+- Colours follow Athlepolis: a light blue sky (`--sky`, also the PWA theme colour) behind the path and the end screen,
+  a teal gradient (`--teal`) for the play buttons, a white bottom bar with a cream active tab. Paper (`--paper`) sits
+  behind the lists and the runs, leaf green (`--leaf`) for done and the "Start" buttons, sun yellow (`--sun`) for the
+  main buttons, stone grey (`--stone`) for switches that are off, deep green (`--mint-deep`) for the rest screen and
+  the exercise summaries. The islands' grass, earth, ash and cloud colours live in `PathScreen.tsx` (`PALETTE`).
+- The path is the memorable part: a chain of floating voxel islands, like the world of Athlepolis, that come to life
+  as exercises are done and die when a day is missed. Each island is three box-shadow layers (top, side, rock) on a
+  zero-size element, so even a long path stays light.
 - The wooden chest image (`src/assets/chest-wood.webp`) is the one Athlepolis uses for the chests it opens, so the
   player recognises it there.
-- Layout: portrait phones first, 360 px wide and up; the path column is 300 px and centred, so wider screens just get
-  more meadow. Safe areas (notch, home bar) are respected. Motion is limited to today's node, the chest drop and
-  button presses, and `prefers-reduced-motion` turns it off.
+- Layout: portrait phones first, 360 px wide and up; the path is laid out on 360 px (`PATH_WIDTH`) and centred, so
+  wider screens just get more sky. Safe areas (notch, home bar) are respected. Motion is limited to the cubes still
+  to do, the island growing after a run, the chest drop and button presses, and `prefers-reduced-motion` turns it off
+  (delays included).
 - Every visual change is checked with `npm run shots` (360×640, 375×667, 390×844, 430×932), which also fails on
-  horizontal scroll.
+  horizontal scroll. It runs with reduced motion, so the screenshots are steady and the hopping cubes can be tapped.
 
 ## 6. Architecture
 

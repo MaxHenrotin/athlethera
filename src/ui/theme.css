@@ -2,12 +2,13 @@
   --ink: #2a2340;
   --paper: #fff8e6;
   --muted: #8a86a0;
-  --mint: #58c9a8;       /* the path's meadow, page background, theme colour */
-  --mint-deep: #2f9e80;  /* the trail, rest screen */
+  --sky: #8fd6ff;        /* the path's sky, page background, theme colour (as on Athlepolis) */
+  --sky-pale: #d9f2ff;
+  --teal: linear-gradient(#4fdcae, #2bb787); /* the play buttons, like Athlepolis's main button */
+  --mint-deep: #2f9e80;  /* rest screen, exercise summaries */
   --leaf: #6ad04a;       /* done */
   --leaf-deep: #3f9e2a;
   --stone: #d6d1e2;      /* switches off */
-  --coral: #ff6b5e;      /* missed */
   --sun: linear-gradient(#ffdf4d, #ffb81c); /* today, main buttons */
   --outline: 3px solid var(--ink);
   --font-display: 'Lilita One', system-ui, sans-serif;
@@ -23,7 +24,7 @@ html, body, #root { height: 100%; margin: 0; }
 body {
   font-family: var(--font-body);
   color: var(--ink);
-  background: var(--mint);
+  background: var(--sky);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
@@ -31,5 +32,5 @@ button, input, textarea { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
 button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

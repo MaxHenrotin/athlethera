@@ -35,9 +35,9 @@ const bridge = exercise('a', { name: 'Bridge', sets: 2, seconds: 10, restSeconds
 const runThrough = async () => {
   for (const seconds of [3, 10, 5, 10]) await wait(seconds);
 };
-/** Taps an exercise on the path, then the play button of its bubble. */
-const start = async (lily: string, name = 'Bridge') => {
-  await click(button(lily));
+/** Taps an exercise's cube on the path, then the play button of its bubble. */
+const start = async (cube: string, name = 'Bridge') => {
+  await click(button(cube));
   await click(button(`Start ${name}`));
 };
 
@@ -100,6 +100,16 @@ describe('a run', () => {
     expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], chests: 1 });
     await click(button('Back to path'));
     expect(button('Bridge, today: done')).toBeTruthy();
+  });
+  it('grows the new plant on today\'s island once, back on the path', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
+    await runThrough();
+    await click(button('Back to path'));
+    expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(1);
+    expect(document.querySelectorAll('[class*="greening"]')).toHaveLength(1);
+    await wait(3);
+    expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(0);
   });
   it('gives nothing more for an exercise already done today', async () => {
     await renderApp({ initial: stateWith({ active: [bridge], days: { [TODAY]: rec(1, ['a']) } }) });
