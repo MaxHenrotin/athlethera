@@ -192,10 +192,11 @@ bar.
   and Nunito for text, both bundled with `@fontsource` for offline use. Tokens are in `src/ui/theme.css`, shared
   button and card styles in `src/ui/components/chunky.module.css`.
 - Colours follow Athlepolis: a light blue sky (`--sky`, also the PWA theme colour) behind the path and the end screen,
-  a teal gradient (`--teal`) for the play buttons, a white bottom bar with a cream active tab. Paper (`--paper`) sits
-  behind the lists and the runs, leaf green (`--leaf`) for done and the "Start" buttons, sun yellow (`--sun`) for the
-  main buttons, stone grey (`--stone`) for switches that are off, deep green (`--mint-deep`) for the rest screen and
-  the exercise summaries. The islands' grass, earth, ash and cloud colours live in `PathScreen.tsx` (`PALETTE`).
+  a teal gradient (`--teal`) for the play buttons. The bottom bar is paper, the active tab a raised white button.
+  Paper (`--paper`) sits behind the lists and the runs, leaf green (`--leaf`) for done and the "Start" buttons, sun
+  yellow (`--sun`) for the main buttons, stone grey (`--stone`) for switches that are off, deep green (`--mint-deep`)
+  for the rest screen and the exercise summaries. The islands' grass, earth, ash and cloud colours live in
+  `PathScreen.tsx` (`PALETTE`).
 - The path is the memorable part: a chain of floating voxel islands, like the world of Athlepolis, that come to life
   as exercises are done and die when a day is missed. Each island is three box-shadow layers (top, side, rock) on a
   zero-size element, so even a long path stays light.
