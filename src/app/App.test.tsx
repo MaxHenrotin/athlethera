@@ -42,8 +42,9 @@ const start = async (cube: string, name = 'Bridge') => {
 };
 
 describe('the path', () => {
-  it('sends a new player to add exercises', async () => {
+  it('sends a new player to add exercises with a plain + button', async () => {
     await renderApp();
+    expect(screen.queryByText('ADD EXERCISES')).toBeNull();
     await click(button('Add your exercises'));
     expect(screen.getByRole('heading', { name: 'My exercises' })).toBeTruthy();
   });
@@ -255,6 +256,22 @@ describe('my exercises', () => {
     const { schedule } = stores.save.getState().save;
     expect(exercisesOn(schedule, TODAY)).toEqual(['a']);
     expect(exercisesOn(schedule, '2026-10-17')).toEqual([]);
+  });
+  it('marks an exercise added today as new, and deleting it takes it off today\'s island', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await add('Plank');
+    await click(button('Save'));
+    const card = screen.getByRole('heading', { name: 'Plank' }).closest('li') as HTMLElement;
+    expect(within(card).getByText('New')).toBeTruthy();
+    await click(button('Path'));
+    expect(within(button('Plank, today: to do')).getByText('New')).toBeTruthy();
+    await click(button('Exercises'));
+    await click(button('Edit Plank'));
+    await click(button('Delete'));
+    expect(screen.getByText("It leaves your list and today's island.")).toBeTruthy();
+    await click(button('Yes, delete'));
+    await click(button('Path'));
+    expect(screen.queryByRole('button', { name: /Plank/ })).toBeNull();
   });
   it('deletes an exercise from the list, leaving it in today\'s', async () => {
     await renderApp({ initial: stateWith({ active: [bridge, exercise('b', { name: 'Plank' })] }) });

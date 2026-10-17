@@ -74,7 +74,20 @@ describe('setActive', () => {
   });
 });
 
+const ADDED_TODAY = new Date(2026, 9, 16, 9).getTime();
+
 describe('removeExercise', () => {
+  it('takes an exercise added today out of today too', () => {
+    const s = removeExercise(saveExercise(base, exercise('n', { addedAt: ADDED_TODAY }), null, TODAY, true), 'n', TODAY);
+    expect(on(s, TODAY)).toEqual(['a', 'b']);
+    expect(s.list).toEqual(['a', 'b']);
+  });
+  it('leaves today an exercise added today but already done today', () => {
+    const added = saveExercise(base, exercise('n', { addedAt: ADDED_TODAY }), null, TODAY, true);
+    const s = removeExercise({ ...added, days: { [TODAY]: rec(1, ['n']) } }, 'n', TODAY);
+    expect(on(s, TODAY)).toEqual(['a', 'b', 'n']);
+    expect(on(s, '2026-10-17')).toEqual(['a', 'b']);
+  });
   it('takes it out of the list and of the days from tomorrow on', () => {
     const s = removeExercise(base, 'a', TODAY);
     expect(s.list).toEqual(['b']);
@@ -88,6 +101,10 @@ describe('exerciseList', () => {
   it('shows the newest first and the paused ones last', () => {
     const s = setActive(stateWith({ active: [exercise('a', { addedAt: 1 }), exercise('b', { addedAt: 2 }), exercise('c', { addedAt: 3 })] }), 'c', false, '2026-10-10');
     expect(exerciseList(s, TODAY).map((x) => [x.exercise.id, x.active])).toEqual([['b', true], ['a', true], ['c', false]]);
+  });
+  it('tells which exercises were added today', () => {
+    const s = saveExercise(base, exercise('n', { addedAt: ADDED_TODAY }), null, TODAY, true);
+    expect(exerciseList(s, TODAY).map((x) => [x.exercise.id, x.newToday])).toEqual([['n', true], ['a', false], ['b', false]]);
   });
   it('tells which paused exercises are still in today\'s list', () => {
     const s = setActive(base, 'a', false, TODAY);

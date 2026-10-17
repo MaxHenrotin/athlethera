@@ -18,3 +18,7 @@
 .emptyText { font: 700 15px/1.4 var(--font-body); color: var(--muted); }
 
 .error { margin: 0 16px; font: 800 14px var(--font-body); color: #d63a3a; }
+.newBadge {
+  flex: none; align-self: center; background: #ffd23f; border: 2px solid var(--ink); border-radius: 8px;
+  padding: 1px 6px 0; font: 12px/1.3 var(--font-display);
+}

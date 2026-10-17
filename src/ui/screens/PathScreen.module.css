@@ -43,9 +43,9 @@
 .cube_missed { --face: #d63d2b; --edge: #8f2619; }
 .cube_locked { --face: rgba(255, 255, 255, .6); --edge: rgba(200, 214, 230, .6); border: 2px dashed rgba(42, 35, 64, .3); box-shadow: none; cursor: default; width: 28px; height: 26px; }
 .add { font: 30px/1 var(--font-display); color: var(--ink); width: 48px; height: 44px; }
-.speech {
-  position: absolute; top: calc(100% + 20px); left: 50%; transform: translateX(-50%); white-space: nowrap;
-  background: #fff; border: var(--outline); border-radius: 14px; box-shadow: 0 4px 0 var(--ink); padding: 4px 11px; font: 16px var(--font-display);
+.newBadge {
+  position: absolute; top: -12px; right: -14px; background: #ffd23f; color: var(--ink); border: 2px solid var(--ink);
+  border-radius: 8px; padding: 1px 5px 0; font: 11px/1.2 var(--font-display); transform: rotate(8deg);
 }
 
 /* What grows on a living island, and what is left on a dead one. Each stands on its foot. */

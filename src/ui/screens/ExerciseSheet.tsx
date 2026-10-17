@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { exerciseError, limitError, saveExercise } from '../../game/exercises';
+import { addedToday, exerciseError, limitError, saveExercise } from '../../game/exercises';
 import type { Exercise } from '../../game/state';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
@@ -55,7 +55,10 @@ export function ExerciseSheet({ id }: { id: string }) {
         {confirming && existing ? (
           <div className={sheet.confirm}>
             <h2 id="exercise-sheet-title" className={s.confirmTitle}>Delete {existing.name}?</h2>
-            <p className={sheet.confirmText}>It leaves your list and your days from tomorrow on. Past days keep it.</p>
+            <p className={sheet.confirmText}>
+              {addedToday(state, id, today) && !doneToday ? "It leaves your list and today's island."
+                : 'It leaves your list and your days from tomorrow on. Past days keep it.'}
+            </p>
             <div className={sheet.buttons}>
               <button className={`${c.btn} ${c.btnWhite}`} onClick={() => setConfirming(false)}>Cancel</button>
               <button className={c.btn} onClick={() => void remove()}>Yes, delete</button>

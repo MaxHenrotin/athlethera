@@ -38,10 +38,11 @@ export function ExercisesScreen() {
         </div>
       ) : (
         <ul className={s.list}>
-          {list.map(({ exercise: e, active, pausedFromTomorrow }) => (
+          {list.map(({ exercise: e, active, pausedFromTomorrow, newToday }) => (
             <li key={e.id} className={`${c.card} ${s.item} ${active ? '' : s.paused}`}>
               <div className={s.top}>
                 <h3 className={s.name}>{e.name}</h3>
+                {newToday && <span className={s.newBadge}>New</span>}
                 <button className={`${c.btn} ${c.btnWhite} ${c.btnSmall} ${s.square}`} aria-label={`Edit ${e.name}`} onClick={() => edit(e.id)}>✎</button>
               </div>
               <p className={s.summary}>{exerciseSummary(e)}</p>

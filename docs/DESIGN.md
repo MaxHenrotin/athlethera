@@ -39,11 +39,14 @@ streak freezes, sound.
 - When a change takes effect:
   - a new exercise, or a new version: today when "Apply today" is on (the default), otherwise tomorrow. An edit of
     an exercise already done today always waits for tomorrow, so it cannot earn a second chest;
-  - a pause or a delete: tomorrow, so today keeps its exercises;
+  - a pause or a delete: tomorrow, so today keeps its exercises. One exception: deleting an exercise first added
+    today (and not done yet) takes it out of today too;
   - bringing a paused exercise back: today.
 - A day has 7 exercises at most (`MAX_ACTIVE_EXERCISES`), today and every day to come. A change that would break
   that is refused: "7 active exercises at most."
-- Deleting an exercise takes it out of the list; past days and today keep it.
+- Deleting an exercise takes it out of the list; past days keep it, and so does today unless it was first added today
+  and is not done yet (`removeExercise`). "Added today" goes by `addedAt`, which later versions keep, so editing an
+  older exercise never makes it new.
 - The Exercises tab lists the active exercises, newest first, then the paused ones (`exerciseList`). A paused
   exercise still on today says "Paused from tomorrow".
 
@@ -161,8 +164,8 @@ bar.
     button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, today's island shows what changed: the new plant and its flowers spring
     up, and after the day's first exercise the grass turns from yellow to green. It plays once (`uiStore.growth`).
-  - With no exercise today and nothing done, today's island holds a single "+" cube with an "ADD EXERCISES" bubble,
-    which opens the Exercises tab.
+  - An exercise first added today wears a small yellow "New" tag on its cube.
+  - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - After a run cancelled by leaving the app, a notice above the path says "Bridge was cancelled: you left the app
     during the exercise." until the next tap.
   - Below the last island, the trail fades out.
@@ -179,13 +182,16 @@ bar.
   3 chests."). Then the "Chests earned today" button, a line explaining that tapping it again is safe, and "Back to
   path".
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, active ones first and
-  newest first: name, summary, instruction (two lines at most), an "Active / Paused" switch ("Paused from tomorrow"
-  while the exercise is still on today), ✎ to edit. Bringing an exercise back over the limit shows "7 active
-  exercises at most." The empty state explains what to add and has the Add button.
+  newest first: name (with a yellow "New" tag when it was first added today), summary, instruction (two lines at
+  most), an "Active / Paused" switch ("Paused from tomorrow" while the exercise is still on today), ✎ to edit.
+  Bringing an exercise back over the limit shows "7 active exercises at most." The empty state explains what to add
+  and has the Add button.
 - **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
   (steps of 5), an "Apply today" switch with a line saying when the exercise starts (off and locked for an exercise
   already done today; an edit also says that past days keep the version they had), Save, and Delete for an existing
-  exercise (asks first: "Delete X?", Cancel or "Yes, delete"). Errors show under the fields. Escape or a tap outside
+  exercise (asks first: "Delete X?", then "It leaves your list and today's island." for an exercise added today and
+  not done yet, otherwise "It leaves your list and your days from tomorrow on. Past days keep it.", Cancel or "Yes,
+  delete"). Errors show under the fields. Escape or a tap outside
   closes it.
 - **Storage error**: shown when the save cannot be read or written, or was written by a newer version; a Reload button.
 

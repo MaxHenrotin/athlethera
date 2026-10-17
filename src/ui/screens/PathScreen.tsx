@@ -94,7 +94,7 @@ function DayIsland({ day, done, place, exercises, growth, onOpen, onAdd }: {
       ))}
       <span className={`${s.label} ${day.isToday ? s.todayLabel : ''} ${day.status === 'locked' ? s.lockedLabel : ''}`}
         style={{ left: cx, top: cy - Math.round(r * SQUASH) - 34 }} aria-hidden="true">{label}</span>
-      {day.exercises.map(({ id, status }, k) => {
+      {day.exercises.map(({ id, status, fresh }, k) => {
         const name = exercises.find((e) => e.id === id)?.name ?? 'Exercise';
         const text = `${name}, ${day.isToday ? 'today' : dayLabel(day.day)}: ${STATUS[status]}`;
         const Icon = ICONS[status];
@@ -107,6 +107,7 @@ function DayIsland({ day, done, place, exercises, growth, onOpen, onAdd }: {
               onOpen({ id, day: day.day, x: cx + cubes[k].x, y: place.top + cy + cubes[k].y });
             }}>
             <Icon />
+            {fresh && <span className={s.newBadge} aria-hidden="true">New</span>}
           </button>
         );
       })}
@@ -117,7 +118,6 @@ function DayIsland({ day, done, place, exercises, growth, onOpen, onAdd }: {
             onAdd();
           }}>
           <span aria-hidden="true">+</span>
-          <span className={s.speech} aria-hidden="true">ADD EXERCISES</span>
         </button>
       )}
       {day.bonus > 0 && (

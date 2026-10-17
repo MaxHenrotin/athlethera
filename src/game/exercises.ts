@@ -1,4 +1,4 @@
-import { addDays } from './clock';
+import { addDays, dayKey } from './clock';
 import { addFrom, exercisesOn, MAX_ACTIVE_EXERCISES, removeFrom, replaceFrom, tooManyActive } from './schedule';
 import type { Exercise, SaveState } from './state';
 
@@ -39,9 +39,19 @@ export function setActive(state: SaveState, id: string, active: boolean, today: 
   return { ...state, schedule };
 }
 
-/** Takes the exercise out of the list and of the days from tomorrow on. Past days and today keep it. */
+/** Whether the exercise was first added today (its later versions keep the day it was first added). */
+export function addedToday(state: SaveState, id: string, today: string): boolean {
+  const e = state.exercises.find((x) => x.id === id);
+  return !!e && dayKey(e.addedAt) === today;
+}
+
+/**
+ * Takes the exercise out of the list and of the days from tomorrow on; past days keep it. Today keeps it too, unless
+ * it was added today and not done yet: then it leaves today as well.
+ */
 export function removeExercise(state: SaveState, id: string, today: string): SaveState {
-  return { ...state, list: state.list.filter((x) => x !== id), schedule: removeFrom(state.schedule, addDays(today, 1), id) };
+  const fresh = addedToday(state, id, today) && !state.days[today]?.done.includes(id);
+  return { ...state, list: state.list.filter((x) => x !== id), schedule: removeFrom(state.schedule, fresh ? today : addDays(today, 1), id) };
 }
 
 export interface ListedExercise {
@@ -50,6 +60,8 @@ export interface ListedExercise {
   active: boolean;
   /** Paused, but still in today's exercises. */
   pausedFromTomorrow: boolean;
+  /** First added today: deleting it takes it out of today too. */
+  newToday: boolean;
 }
 
 /** The Exercises tab: the active exercises, newest first, then the paused ones. */
@@ -59,6 +71,11 @@ export function exerciseList(state: SaveState, today: string): ListedExercise[] 
   return state.list
     .map((id) => state.exercises.find((e) => e.id === id))
     .filter((e): e is Exercise => !!e)
-    .map((exercise) => ({ exercise, active: next.includes(exercise.id), pausedFromTomorrow: !next.includes(exercise.id) && now.includes(exercise.id) }))
+    .map((exercise) => ({
+      exercise,
+      active: next.includes(exercise.id),
+      pausedFromTomorrow: !next.includes(exercise.id) && now.includes(exercise.id),
+      newToday: dayKey(exercise.addedAt) === today,
+    }))
     .sort((x, y) => Number(y.active) - Number(x.active) || y.exercise.addedAt - x.exercise.addedAt);
 }
