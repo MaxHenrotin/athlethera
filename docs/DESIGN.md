@@ -213,6 +213,8 @@ bar.
 - The path is the memorable part: a chain of floating voxel islands, like the world of Athlepolis, that come to life
   as exercises are done and die when a day is missed. Each island is three box-shadow layers (top, side, rock) on a
   zero-size element, so even a long path stays light.
+- The app icon (`public/icon.svg`) is a floating voxel island on the sky with the game's green done cube on it. `npm run
+  icons` turns it into the favicon and the PWA and home-screen icons (`pwa-assets.config.ts`).
 - The wooden chest image (`src/assets/chest-wood.webp`) is the one Athlepolis uses for the chests it opens, so the
   player recognises it there.
 - Layout: portrait phones first, 360 px wide and up; the path is laid out on 360 px (`PATH_WIDTH`) and centred, so
