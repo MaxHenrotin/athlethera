@@ -15,7 +15,8 @@ Read `README.md` (setup, scripts, layout) and `docs/DESIGN.md` (current rules, s
 - Keep `docs/DESIGN.md` in sync when a rule, a screen or a visual changes (it describes the current app only).
 - Code, comments, UI copy and commits in English. The owner speaks French (answer in French).
 - Git: local branches, commits and merges into `main` are fine. The remote is `origin`, a private GitHub repo
-  (MaxHenrotin/athlethera): never push without asking.
+  (MaxHenrotin/athlethera): never push without asking. A push to `main` deploys production on Vercel
+  (https://athlethera.vercel.app), so run the tests, typecheck and build first.
 
 ## The Athlepolis contract
 - Athlepolis is an external game reached only through `collectUrl()` (`src/game/chests.ts`):

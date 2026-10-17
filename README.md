@@ -47,6 +47,13 @@ The screenshots use the system Chrome (`/usr/bin/google-chrome`; set `CHROME_PAT
 
 Both files are committed: they hold no secrets. Put personal overrides in `.env.development.local` (git-ignored).
 
+## Deployment
+
+The app is live at **https://athlethera.vercel.app** (Vercel project `athlethera`). Vercel builds it with
+`npm run build` into `dist/` and redeploys production on every push to `main` of the GitHub repo
+(`MaxHenrotin/athlethera`, private). There is nothing to configure: the app has no router, and the production build
+reads `VITE_ATHLEPOLIS_URL` from `.env.production`.
+
 ## Project layout
 
 ```
