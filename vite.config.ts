@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  // Athlepolis sends players back to this port after they collect their chests.
+  // A fixed port: `npm run shots` expects the dev server on 5174.
   server: { port: 5174, strictPort: true },
   plugins: [
     react(),

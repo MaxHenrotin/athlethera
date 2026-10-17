@@ -24,7 +24,8 @@ Read `README.md` (setup, scripts, layout) and `docs/DESIGN.md` (current rules, s
   `target="_blank"`. With no chest yet today, the link is just `<VITE_ATHLEPOLIS_URL>/`. DESIGN §3 has the full
   contract. Do not change it without the owner.
 - Athlethera keeps no "collected" state: the link can be opened again safely.
-- Athlepolis's "Back to Athlethera" button points at `http://localhost:5174`, so the dev server keeps that port (`strictPort`).
+- Athlepolis's "Back to Athlethera" button points at the live app, https://athlethera.vercel.app. The dev server
+  keeps port 5174 (`strictPort`) because `npm run shots` expects it.
 
 ## Pitfalls
 - Days follow the device's local time zone. Tests pin it to Europe/Brussels through the `npm test` script; running

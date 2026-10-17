@@ -124,8 +124,7 @@ Athlepolis promises to do with it. The contract is owned by the project owner: d
 - It opens the chests still missing: `today` minus the ones it already received from Athlethera that day, at most 3 a
   day. They are always wooden chests.
 - They go to Google accounts only. A guest is asked to sign in with Google, and the chest waits for them.
-- Then it shows a "Back to Athlethera" button that leads to `http://localhost:5174` (fixed for now, hence the fixed dev
-  port).
+- Then it shows a "Back to Athlethera" button that leads to the live app, https://athlethera.vercel.app.
 
 ### What this means for Athlethera
 
@@ -221,7 +220,8 @@ bar.
   (database `athlethera`, store `kv`, key `state`) runs it in one IndexedDB transaction; `MemoryRepository` is for tests.
   A read error rejects: it must never look like an empty save, or the next write would wipe the real one.
 - `src/state/saveStore.ts` wraps the repository: every action is one `update()`, and a failed read or write switches
-  the app to the storage error screen. `uiStore` holds navigation only.
+  the app to the storage error screen. `uiStore` holds what is on screen only (tab, overlay, editor, the notice over
+  the path, the growth to animate) and is never saved.
 - Components stay thin: they read the stores through `useSave`, `useUi` and `useToday` (the day key, re-read every
   30 s so the app turns over at midnight) and call store actions.
 

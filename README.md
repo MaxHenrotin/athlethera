@@ -23,8 +23,8 @@ npm run build          # typecheck + production build (PWA) into dist/
 Node ^20.19 or >=22.12 (Vite 8). Tests always run in `TZ=Europe/Brussels`, so day changes and DST are the same on
 every machine.
 
-The dev server must stay on port 5174: Athlepolis sends players back to `http://localhost:5174` after they collect
-their chests.
+The dev server always runs on port 5174 (`strictPort`), which `npm run shots` expects. After collecting chests,
+Athlepolis sends players back to the live app, https://athlethera.vercel.app.
 
 ## Scripts
 
@@ -72,6 +72,7 @@ src/
 public/             icon.svg (the logo) and the generated PWA icons
 scripts/shots.ts    the Playwright screenshots
 docs/DESIGN.md      the current design: rules, screens, visuals, the Athlepolis contract
+docs/IDEAS.md       ideas the owner parked for later (nothing in there is built)
 ```
 
 ## Where to start reading
