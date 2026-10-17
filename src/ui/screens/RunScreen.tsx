@@ -43,18 +43,21 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
   const name = exercise?.name;
 
   useEffect(() => {
-    function onHide() {
-      if (document.visibilityState !== 'hidden') return;
+    function cancel() {
       ui.getState().setNotice(`${name} was cancelled: you left the app during the exercise.`);
       ui.getState().setOverlay(null);
     }
+    const onHide = () => document.visibilityState === 'hidden' && cancel();
     const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
     // Keeps the screen on: a phone locking itself in the middle of a set would cancel the run.
     const lock = navigator.wakeLock?.request('screen').catch(() => null);
+    // The page can stay visible behind another window: losing the focus counts as leaving too.
     document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('blur', cancel);
     window.addEventListener('beforeunload', onLeave);
     return () => {
       document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('blur', cancel);
       window.removeEventListener('beforeunload', onLeave);
       void lock?.then((l) => l?.release());
     };

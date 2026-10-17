@@ -161,6 +161,17 @@ describe('a run', () => {
     await click(screen.getByLabelText('Your path'));
     expect(screen.queryByRole('alert')).toBeNull();
   });
+  it('is cancelled when the page loses focus to another window', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
+    await wait(5);
+    await act(async () => {
+      window.dispatchEvent(new Event('blur'));
+    });
+    expect(screen.getByRole('alert').textContent).toBe('Bridge was cancelled: you left the app during the exercise.');
+    expect(button('Bridge, today: to do')).toBeTruthy();
+    expect((await repo.load()).days).toEqual({});
+  });
   it('asks the browser to warn before the page is closed', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
