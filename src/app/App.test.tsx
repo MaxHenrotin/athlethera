@@ -101,12 +101,12 @@ describe('a run', () => {
     await click(button('Back to path'));
     expect(button('Bridge, today: done')).toBeTruthy();
   });
-  it('grows the new plant on today\'s island once, back on the path', async () => {
+  it('grows the new plant and its flowers on today\'s island once, back on the path', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
     await runThrough();
     await click(button('Back to path'));
-    expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(1);
+    expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(4);
     expect(document.querySelectorAll('[class*="greening"]')).toHaveLength(1);
     await wait(3);
     expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(0);

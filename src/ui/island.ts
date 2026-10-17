@@ -16,7 +16,7 @@ export type IslandMode = 'alive' | 'dead' | 'neutral' | 'cloud';
 
 /** What stands on an island, by the box it takes above its foot: width, height above, depth below (px). */
 export const BOX = {
-  cube: [48, 44, 14], tree: [28, 46, 2], bush: [24, 16, 2], deadTree: [26, 34, 2], tuft: [12, 10, 1],
+  cube: [48, 44, 14], tree: [28, 46, 2], bush: [24, 16, 2], flower: [10, 14, 1], deadTree: [26, 34, 2], tuft: [12, 10, 1],
 } as const;
 type Kind = keyof typeof BOX;
 type Spot = { x: number; y: number };
@@ -80,15 +80,18 @@ export interface Island {
   cells: { x: number; y: number; alt: boolean }[];
   /** Where each exercise's cube stands (its foot), in the order of the exercises. */
   cubes: Spot[];
-  /** A tree or a bush for each exercise done, in the order they were done. */
-  plants: (Spot & { kind: 'tree' | 'bush' })[];
+  /** A tree or a bush for each exercise done, in the order they were done, with the exercise that grew it. */
+  plants: (Spot & { kind: 'tree' | 'bush'; id: string })[];
+  /** Three flowers for each exercise done, in one of three colours. */
+  flowers: (Spot & { color: 1 | 2 | 3; id: string })[];
   /** Dead trees and dry grass on a missed day. */
   decor: (Spot & { kind: 'deadTree' | 'tuft' })[];
 }
 
 /**
- * The island of `day`, with a cube per exercise (`count`) and, when alive, a plant per exercise in `done`. Everything
- * is drawn from the day, so an island never changes shape, and each plant keeps its spot as more exercises are done.
+ * The island of `day`, with a cube per exercise (`count`) and, when alive, a plant and a few flowers per exercise in
+ * `done`. Everything is drawn from the day, so an island never changes shape, and what grew keeps its spot as more
+ * exercises are done.
  */
 export function island(day: string, count: number, mode: IslandMode, done: string[]): Island {
   const r = islandRadius(count);
@@ -111,13 +114,19 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
   const cubes = cubeSpots(r, count, rand);
   const taken = cubes.map((c) => boxOf('cube', c));
   const plants: Island['plants'] = [];
+  const flowers: Island['flowers'] = [];
   const decor: Island['decor'] = [];
   if (mode === 'alive') {
     for (const id of done) {
       const own = random(day + id);
       const kind = own() < 0.5 ? 'tree' : 'bush';
       const spot = place(kind, r, taken, own);
-      if (spot) plants.push({ ...spot, kind });
+      if (spot) plants.push({ ...spot, kind, id });
+      for (let k = 0; k < 3; k++) {
+        const color = (1 + Math.floor(own() * 3)) as 1 | 2 | 3;
+        const bloom = place('flower', r, taken, own);
+        if (bloom) flowers.push({ ...bloom, color, id });
+      }
     }
   } else if (mode === 'dead') {
     const kinds: ('deadTree' | 'tuft')[] = [...Array(1 + Math.floor(count / 3)).fill('deadTree'), ...Array(5).fill('tuft')];
@@ -126,7 +135,7 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
       if (spot) decor.push({ ...spot, kind });
     }
   }
-  return { cells, cubes, plants, decor };
+  return { cells, cubes, plants, flowers, decor };
 }
 
 export interface IslandPlace { top: number; cx: number; cy: number; r: number; height: number }

@@ -71,13 +71,14 @@ function DayIsland({ day, done, place, exercises, growth, onOpen, onAdd }: {
 }) {
   const label = day.isToday ? 'Today' : dayLabel(day.day);
   const mode = MODE[day.status];
-  const { cells, cubes, plants, decor } = island(day.day, day.exercises.length, mode, done);
+  const { cells, cubes, plants, flowers, decor } = island(day.day, day.exercises.length, mode, done);
   const colors = PALETTE[mode];
   const { cx, cy, r } = place;
   const at = (p: { x: number; y: number }) => ({ left: cx + p.x, top: cy + p.y });
   const things = [
-    ...plants.map((p, k) => ({ ...p, key: `p${k}`, sprout: growth?.id === done[k] })),
-    ...decor.map((p, k) => ({ ...p, key: `d${k}`, sprout: false })),
+    ...plants.map(({ id, kind, ...p }, k) => ({ ...p, key: `p${k}`, cls: s[kind], sprout: growth?.id === id })),
+    ...flowers.map(({ id, color, ...p }, k) => ({ ...p, key: `f${k}`, cls: `${s.flower} ${s[`flower${color}`]}`, sprout: growth?.id === id })),
+    ...decor.map(({ kind, ...p }, k) => ({ ...p, key: `d${k}`, cls: s[kind], sprout: false })),
   ].sort((a, b) => a.y - b.y);
   return (
     <div className={s.day} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
@@ -88,8 +89,8 @@ function DayIsland({ day, done, place, exercises, growth, onOpen, onAdd }: {
         <span className={`${s.voxels} ${s.greening}`}
           style={{ left: cx, top: cy, boxShadow: layer(cells, 0, (alt) => PALETTE.neutral.top[alt ? 1 : 0]) }} />
       )}
-      {things.map(({ key, kind, sprout, ...p }) => (
-        <span key={key} className={`${s[kind]} ${sprout ? s.sprout : ''}`} style={at(p)} aria-hidden="true" />
+      {things.map(({ key, cls, sprout, ...p }) => (
+        <span key={key} className={`${cls} ${sprout ? s.sprout : ''}`} style={at(p)} aria-hidden="true" />
       ))}
       <span className={`${s.label} ${day.isToday ? s.todayLabel : ''} ${day.status === 'locked' ? s.lockedLabel : ''}`}
         style={{ left: cx, top: cy - Math.round(r * SQUASH) - 34 }} aria-hidden="true">{label}</span>

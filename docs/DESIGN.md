@@ -148,16 +148,16 @@ bar.
     of 16 px voxels with a side and rock showing at its lower edge. It grows with the exercises of the day, so they
     always fit (7 at most).
   - Its look is the day's status. Today, before anything is done: pale, yellowish grass and nothing growing. Once an
-    exercise is done that day: green grass, and a tree or a bush (drawn from the day and the exercise) for each
-    exercise done, so the island fills up as the day goes. A past day without any: a dead island, grey-brown ash with
-    dead trees and dry grass. The days to come: white clouds.
+    exercise is done that day: green grass, and for each exercise done a tree or a bush plus three pink, yellow or
+    white flowers (drawn from the day and the exercise), so the island fills up and blooms as the day goes. A past day
+    without any: a dead island, grey-brown ash with dead trees and dry grass. The days to come: white clouds.
   - Each exercise of the day is a cube standing on the island: white with a blue ▶ and hopping when it is still to do
     today, green with ✓ once done, red with ✗ when a past day missed it, a dashed outline on the days to come. Cubes
     sit on staggered spots drawn at random, so they never touch; plants never hide them.
   - A tap on a cube opens a bubble above it with the name, the summary ("3 sets of 30 s, 30 s rest") and a teal ▶
     button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
-  - Back on the path after a run that counted, today's island shows what changed: the new plant springs up, and after
-    the day's first exercise the grass turns from yellow to green. It plays once (`uiStore.growth`).
+  - Back on the path after a run that counted, today's island shows what changed: the new plant and its flowers spring
+    up, and after the day's first exercise the grass turns from yellow to green. It plays once (`uiStore.growth`).
   - With no exercise today and nothing done, today's island holds a single "+" cube with an "ADD EXERCISES" bubble,
     which opens the Exercises tab.
   - After a run cancelled by leaving the app, a notice above the path says "Bridge was cancelled: you left the app
@@ -233,10 +233,9 @@ bar.
 }
 ```
 
-`migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save
-if nothing is left). It also reads the older versions. Version 2 had an `active` flag on each exercise and no schedule:
-every exercise goes in the list and the active ones (the first 7) are on every day since `firstDay`. Version 1 also had exercises
-counted in reps (dropped), the time per set in `amount`, more fields in each day's record, and a running session
-(dropped). A save with a higher version throws
-`UnsupportedSaveVersionError` and is never overwritten. A format change bumps `STATE_VERSION` and teaches `migrate()`
-to read the previous version.
+`migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save if
+nothing is left). It also reads the older versions. Version 2 had an `active` flag on each exercise and no schedule:
+every exercise goes in the list and the active ones (the first 7) are on every day since `firstDay`. Version 1 also
+had exercises counted in reps (dropped), the time per set in `amount`, more fields in each day's record, and a running
+session (dropped). A save with a higher version throws `UnsupportedSaveVersionError` and is never overwritten. A
+format change bumps `STATE_VERSION` and teaches `migrate()` to read the previous version.

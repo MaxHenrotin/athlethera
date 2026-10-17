@@ -4,7 +4,8 @@ A mobile-first PWA that helps you do your physio exercises every day. You enter 
 each one as timed sets, and the app runs the timers and the rests for you. Every exercise you see through to the end
 earns a chest, up to 3 a day, which you collect in the game [Athlepolis](https://athlepolis.com) through a single
 link. Each day is a floating voxel island on a Duolingo-style path, with a cube per exercise: it turns green and grows
-a tree or a bush for each exercise done, and dies if the day is missed. Days with at least one exercise grow a streak.
+a tree or a bush, and a few flowers, for each exercise done, and dies if the day is missed. Days with at least one
+exercise grow a streak.
 
 - React 19, TypeScript, Vite, Zustand, IndexedDB (through `idb-keyval`). Installable and works offline.
 - Fully local: no backend, no account, no network calls. The save stays in the browser.

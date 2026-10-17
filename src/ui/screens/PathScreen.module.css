@@ -47,12 +47,16 @@
 }
 
 /* What grows on a living island, and what is left on a dead one. Each stands on its foot. */
-.tree, .bush, .deadTree, .tuft { position: absolute; transform: translate(-50%, -100%); }
+.tree, .bush, .flower, .deadTree, .tuft { position: absolute; transform: translate(-50%, -100%); }
 .tree { width: 8px; height: 14px; background: #7a4a24; }
 .tree::before { content: ''; position: absolute; left: -10px; bottom: 12px; width: 28px; height: 20px; background: #3fa34a; box-shadow: inset 0 -6px 0 #2f8a3b; }
 .tree::after { content: ''; position: absolute; left: -5px; bottom: 30px; width: 18px; height: 14px; background: #5cc463; box-shadow: inset 0 -4px 0 #3fa34a; }
 .bush { width: 24px; height: 14px; background: #49b553; box-shadow: inset 0 -5px 0 #2f8a3b; }
 .bush::after { content: ''; position: absolute; left: 6px; top: -6px; width: 12px; height: 6px; background: #5cc463; }
+.flower { width: 8px; height: 8px; background: var(--petal); box-shadow: 0 0 0 1px rgba(42, 35, 64, .3), 0 6px 0 -2px #2f8a3b; }
+.flower1 { --petal: #ff7fb5; }
+.flower2 { --petal: #ffd23f; }
+.flower3 { --petal: #fff; }
 .deadTree { width: 6px; height: 32px; background: #3d3431; }
 .deadTree::before { content: ''; position: absolute; left: -11px; top: 6px; width: 14px; height: 4px; background: #3d3431; transform: rotate(-35deg); }
 .deadTree::after { content: ''; position: absolute; left: 4px; top: 12px; width: 12px; height: 4px; background: #3d3431; transform: rotate(30deg); }
