@@ -172,6 +172,16 @@ describe('a run', () => {
     expect(button('Bridge, today: to do')).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
   });
+  it('is cancelled when the page was paused without a word, rather than validated on return', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
+    await wait(3);
+    // The system froze the page for a minute (no visibility or focus event), long enough for every countdown to end.
+    vi.setSystemTime(Date.now() + 60_000);
+    await wait(0);
+    expect(screen.getByRole('alert').textContent).toBe('Bridge was cancelled: you left the app during the exercise.');
+    expect((await repo.load()).days).toEqual({});
+  });
   it('asks the browser to warn before the page is closed', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');

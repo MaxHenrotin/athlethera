@@ -58,7 +58,9 @@ streak freezes, sound.
   - the last set reaches zero (see below for what it does);
   - the player gives up, or leaves the app (the page is hidden, or loses the focus: another app, another window or
     tab, a locked screen, a closed tab, even a click in the browser's address bar): the run is cancelled and counts
-    for nothing. Exercises validated before stay validated.
+    for nothing. Exercises validated before stay validated. As a safety net, a countdown that notices it was frozen
+    for more than 3 s (the system paused the page without a word) cancels the run too, instead of validating it on
+    return.
 - A finished run counts only when it was started from today's island on an exercise of today not yet validated
   (`runOutcome`): the exercise is validated for today (`validateExercise`). Any other run (an exercise already done
   today, or one from another day, even if the same exercise is also on today) can be done but changes nothing.

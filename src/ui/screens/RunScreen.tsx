@@ -8,8 +8,8 @@ import { formatSeconds } from '../format';
 import { useCountdown } from '../useCountdown';
 import s from './RunScreen.module.css';
 
-function Ring({ seconds, onDone }: { seconds: number; onDone: () => void }) {
-  const left = useCountdown(seconds, onDone);
+function Ring({ seconds, onDone, onFrozen }: { seconds: number; onDone: () => void; onFrozen: () => void }) {
+  const left = useCountdown(seconds, onDone, onFrozen);
   return (
     <div className={s.target}>
       <div className={s.ring} style={{ '--p': left / seconds } as React.CSSProperties}>
@@ -42,11 +42,13 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
   const [confirming, setConfirming] = useState(false);
   const name = exercise?.name;
 
+  /** Leaving the app in any way cancels the run, like giving up. */
+  function cancel() {
+    ui.getState().setNotice(`${name} was cancelled: you left the app during the exercise.`);
+    ui.getState().setOverlay(null);
+  }
+
   useEffect(() => {
-    function cancel() {
-      ui.getState().setNotice(`${name} was cancelled: you left the app during the exercise.`);
-      ui.getState().setOverlay(null);
-    }
     const onHide = () => document.visibilityState === 'hidden' && cancel();
     const onLeave = (e: BeforeUnloadEvent) => e.preventDefault();
     // Keeps the screen on: a phone locking itself in the middle of a set would cancel the run.
@@ -77,7 +79,7 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
     ui.getState().setOverlay({ screen: 'done', id, chests, outcome });
   }
   const next = () => (at + 1 < steps.length ? setAt(at + 1) : void finish());
-  const ring = <Ring key={at} seconds={phase.seconds} onDone={next} />;
+  const ring = <Ring key={at} seconds={phase.seconds} onDone={next} onFrozen={cancel} />;
   const setLabel = `set ${phase.set} of ${exercise.sets}`;
 
   return (
