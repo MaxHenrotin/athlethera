@@ -40,9 +40,9 @@ const boxOf = (kind: Kind, { x, y }: Spot): Box => {
 const apart = (a: Box, b: Box) => a[2] <= b[0] || a[0] >= b[2] || a[3] <= b[1] || a[1] >= b[3];
 
 /** A free spot for something's foot on the island, clear of the boxes to avoid; null when there is no room left. */
-function place(kind: Kind, r: number, avoid: Box[], rand: () => number): Spot | null {
+function place(kind: Kind, r: number, avoid: Box[], rand: () => number, tries = 400): Spot | null {
   const reach = r * 0.88 - BOX[kind][0] / 2;
-  for (let t = 0; t < 400; t++) {
+  for (let t = 0; t < tries; t++) {
     const a = rand() * Math.PI * 2;
     const dist = Math.sqrt(rand()) * reach;
     const spot = { x: Math.round(Math.cos(a) * dist), y: Math.round(Math.sin(a) * dist * SQUASH) };
@@ -53,26 +53,38 @@ function place(kind: Kind, r: number, avoid: Box[], rand: () => number): Spot | 
 }
 
 /**
- * Cubes stand on staggered rows (56 px apart, rows 60 px apart) shifted a little each day: some of the spots that fit
- * on the island are drawn at random, then each cube drifts a few px sideways. Seven always fit, and never touch.
+ * Where the cubes stand: dropped one by one at random spots where they fit, as many tries as it takes. When a try
+ * paints itself into a corner, the next one starts over. If none works, the cubes go on staggered rows (56 px apart,
+ * rows 60 px apart) shifted a little each day, where seven always fit.
  */
 function cubeSpots(r: number, count: number, rand: () => number): Spot[] {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const spots: Spot[] = [];
+    const taken: Box[] = [];
+    for (let k = 0; k < count; k++) {
+      const spot = place('cube', r, taken, rand, 60);
+      if (!spot) break;
+      spots.push(spot);
+      taken.push(boxOf('cube', spot));
+    }
+    if (spots.length === count) return spots;
+  }
   const [w] = BOX.cube;
   const reach = r * 0.88 - w / 2;
   const shiftX = Math.round(rand() * 28);
   const shiftY = Math.round(rand() * 20 - 10);
-  const spots: Spot[] = [];
+  const rows: Spot[] = [];
   for (let row = -4; row <= 4; row++) {
     for (let col = -4; col <= 4; col++) {
       const spot = { x: col * 56 + (row % 2 ? 28 : 0) + shiftX - 14, y: row * 60 + shiftY };
-      if (Math.hypot(spot.x, spot.y / SQUASH) <= reach && boxOf('cube', spot)[1] >= -r * SQUASH) spots.push(spot);
+      if (Math.hypot(spot.x, spot.y / SQUASH) <= reach && boxOf('cube', spot)[1] >= -r * SQUASH) rows.push(spot);
     }
   }
-  for (let i = spots.length - 1; i > 0; i--) {
+  for (let i = rows.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
-    [spots[i], spots[j]] = [spots[j], spots[i]];
+    [rows[i], rows[j]] = [rows[j], rows[i]];
   }
-  return spots.slice(0, count).map(({ x, y }) => ({ x: x + Math.round(rand() * 8 - 4), y }));
+  return rows.slice(0, count);
 }
 
 export interface Island {

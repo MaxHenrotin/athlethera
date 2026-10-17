@@ -156,7 +156,7 @@ bar.
     without any: a dead island, grey-brown ash with dead trees and dry grass. The days to come: white clouds.
   - Each exercise of the day is a cube standing on the island: white with a blue ▶ and hopping when it is still to do
     today, green with ✓ once done, red with ✗ when a past day missed it, a dashed outline on the days to come. Cubes
-    sit on staggered spots drawn at random, so they never touch; plants never hide them.
+    stand at random spots (tried again until they all fit), so they never touch; plants never hide them.
   - A tap on a cube opens a bubble above it with the name, the summary ("3 sets of 30 s, 30 s rest") and a teal ▶
     button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, today's island shows what changed: the new plant and its flowers spring

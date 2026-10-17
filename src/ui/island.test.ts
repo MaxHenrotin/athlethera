@@ -42,6 +42,14 @@ describe('island', () => {
       }
     }
   });
+  it('scatters a few cubes instead of lining them up', () => {
+    const days = Array.from({ length: 20 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`);
+    const spread = days.filter((day) => {
+      const ys = island(day, 3, 'neutral', []).cubes.map((c) => c.y);
+      return Math.max(...ys) - Math.min(...ys) > 24;
+    });
+    expect(spread.length).toBeGreaterThanOrEqual(15);
+  });
   it('keeps each plant and flower where it grew when more exercises are done', () => {
     const one = island('2026-10-16', 4, 'alive', ['e2']);
     const three = island('2026-10-16', 4, 'alive', ['e2', 'e0', 'e3']);
