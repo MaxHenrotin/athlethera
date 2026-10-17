@@ -37,7 +37,7 @@ describe('saveStore', () => {
   });
   it('shows an error when a change cannot be written', async () => {
     const store = make(failing('update'));
-    await store.getState().saveExercise(exercise('a'), null, true);
+    await store.getState().saveExercise(exercise('a'), null, { today: true, next: true });
     expect(store.getState()).toMatchObject({ status: 'error', error: 'write' });
   });
   it('validates an exercise through the repository', async () => {
@@ -50,9 +50,9 @@ describe('saveStore', () => {
   });
   it('edits the exercise list, from today or tomorrow', async () => {
     const store = make();
-    await store.getState().saveExercise(exercise('a'), null, true);
-    await store.getState().saveExercise(exercise('b'), null, false);
-    await store.getState().setActive('a', false);
+    await store.getState().saveExercise(exercise('a'), null, { today: true, next: true });
+    await store.getState().saveExercise(exercise('b'), null, { today: false, next: true });
+    await store.getState().setPlan('a', { today: true, next: false });
     await store.getState().removeExercise('b');
     const { list, schedule } = store.getState().save;
     expect(list).toEqual(['a']);

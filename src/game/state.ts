@@ -1,4 +1,4 @@
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 /**
  * One version of a timed exercise: each set lasts `seconds`, and the player does as many good reps as they can in that
@@ -16,6 +16,8 @@ export interface Exercise {
   restSeconds: number;
   /** When the exercise was first added; its later versions keep it. The list is sorted on it. */
   addedAt: number;
+  /** The version this one replaced, when it was saved by editing an exercise. */
+  replaces: string | null;
 }
 
 /** A day with at least one exercise validated. */
@@ -38,7 +40,9 @@ export interface SaveState {
   days: Record<string, DayRecord>;
   /** The day the app was first opened: the path starts there. */
   firstDay: string | null;
+  /** Today's exercises as planned before the first change made today; only these can never leave today. */
+  planned: { day: string; ids: string[] } | null;
 }
 
 export const createInitialState = (): SaveState =>
-  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null });
+  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null });

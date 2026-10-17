@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addFrom, exercisesOn, removeFrom, replaceFrom, tooManyActive } from './schedule';
+import { addFrom, exercisesOn, removeFrom, replaceFrom, setOn, tooManyActive } from './schedule';
 import { stateWith } from '../test/fixtures';
 
 const schedule = { '2026-10-01': ['a'], '2026-10-10': ['a', 'b'], '2026-10-20': ['b'] };
@@ -33,6 +33,15 @@ describe('changes from a day on', () => {
     expect(replaceFrom(schedule, '2026-10-10', 'a', 'a2')).toEqual({
       '2026-10-01': ['a'], '2026-10-10': ['a2', 'b'], '2026-10-20': ['b'],
     });
+  });
+});
+
+describe('setOn', () => {
+  it('adds or removes an exercise on that day only', () => {
+    const added = setOn(schedule, '2026-10-12', 'c', true);
+    expect(['2026-10-11', '2026-10-12', '2026-10-13'].map((d) => exercisesOn(added, d))).toEqual([['a', 'b'], ['a', 'b', 'c'], ['a', 'b']]);
+    expect(exercisesOn(setOn(schedule, '2026-10-12', 'a', false), '2026-10-12')).toEqual(['b']);
+    expect(exercisesOn(setOn(schedule, '2026-10-12', 'a', false), '2026-10-13')).toEqual(['a', 'b']);
   });
 });
 

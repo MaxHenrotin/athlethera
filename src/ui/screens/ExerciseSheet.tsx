@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { addedToday, exerciseError, limitError, saveExercise } from '../../game/exercises';
+import { canJoinToday, canLeaveToday, exerciseError, limitError, planOf, saveExercise, setPlan, type Plan } from '../../game/exercises';
 import type { Exercise } from '../../game/state';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
@@ -8,11 +8,18 @@ import { Stepper } from '../components/Stepper';
 import { Switch } from '../components/Switch';
 import s from './ExerciseSheet.module.css';
 
-const NEW: Exercise = { id: '', name: '', instruction: '', sets: 3, seconds: 30, restSeconds: 30, addedAt: 0 };
+const NEW: Exercise = { id: '', name: '', instruction: '', sets: 3, seconds: 30, restSeconds: 30, addedAt: 0, replaces: null };
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
-/** Creates an exercise (`id` = 'new'), or saves a new version of one: past days keep the version they had. */
+const SUMMARY = (p: Plan) =>
+  p.today && p.next ? 'On today and the next days.' : p.next ? 'From tomorrow on.' : p.today ? 'Today only, paused from tomorrow.' : 'Paused.';
+
+/**
+ * Creates an exercise (`id` = 'new') or edits one, and plans it with two switches: on today's island, and on the
+ * islands of the next days. Changing its settings saves a new version (past days keep the one they had); changing
+ * only the switches does not.
+ */
 export function ExerciseSheet({ id }: { id: string }) {
   const { save, ui, clock } = useApp();
   const state = useSave((x) => x.save);
@@ -20,7 +27,11 @@ export function ExerciseSheet({ id }: { id: string }) {
   const existing = state.exercises.find((e) => e.id === id);
   const start = existing ?? NEW;
   const doneToday = !!state.days[today]?.done.includes(id);
-  const [applyToday, setApplyToday] = useState(!doneToday);
+  const current = existing ? planOf(state, id, today) : { today: true, next: true };
+  const [plan, setPlanDraft] = useState<Plan>(current);
+  // Today can only change as the rules allow: what was planned before today, or is done today, stays on today.
+  const todayLocked = !!existing && (current.today ? !canLeaveToday(state, id, today) : !canJoinToday(state, id, today));
+  const leavesNow = !!existing && canLeaveToday(state, id, today);
   const [name, setName] = useState(start.name);
   const [instruction, setInstruction] = useState(start.instruction);
   const [sets, setSets] = useState(String(start.sets));
@@ -30,16 +41,24 @@ export function ExerciseSheet({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
   const close = () => ui.getState().edit(null);
 
+  const draft: Exercise = {
+    id: newId(), name, instruction, sets: Number(sets), seconds: Number(seconds), restSeconds: Number(rest),
+    addedAt: existing?.addedAt ?? clock.now(), replaces: existing ? id : null,
+  };
+  const changed = !existing || name.trim() !== start.name || instruction.trim() !== start.instruction
+    || draft.sets !== start.sets || draft.seconds !== start.seconds || draft.restSeconds !== start.restSeconds;
+
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
-    const e: Exercise = {
-      id: newId(), name, instruction, sets: Number(sets), seconds: Number(seconds), restSeconds: Number(rest),
-      addedAt: existing?.addedAt ?? clock.now(),
-    };
-    const replaces = existing ? id : null;
-    const problem = exerciseError(e) ?? limitError(saveExercise(state, e, replaces, today, applyToday), today);
+    if (!changed) {
+      const problem = limitError(setPlan(state, id, plan, today), today);
+      if (problem) return setError(problem);
+      await save.getState().setPlan(id, plan);
+      return close();
+    }
+    const problem = exerciseError(draft) ?? limitError(saveExercise(state, draft, draft.replaces, today, plan), today);
     if (problem) return setError(problem);
-    await save.getState().saveExercise(e, replaces, applyToday);
+    await save.getState().saveExercise(draft, draft.replaces, plan);
     close();
   }
 
@@ -56,7 +75,7 @@ export function ExerciseSheet({ id }: { id: string }) {
           <div className={sheet.confirm}>
             <h2 id="exercise-sheet-title" className={s.confirmTitle}>Delete {existing.name}?</h2>
             <p className={sheet.confirmText}>
-              {addedToday(state, id, today) && !doneToday ? "It leaves your list and today's island."
+              {leavesNow ? "It leaves your list and today's island."
                 : 'It leaves your list and your days from tomorrow on. Past days keep it.'}
             </p>
             <div className={sheet.buttons}>
@@ -79,17 +98,27 @@ export function ExerciseSheet({ id }: { id: string }) {
             <Stepper label="Sets" value={sets} step={1} onChange={setSets} />
             <Stepper label="Seconds per set" value={seconds} step={5} onChange={setSeconds} />
             <Stepper label="Rest (seconds)" value={rest} step={5} onChange={setRest} />
-            <div className={s.apply}>
-              <Switch checked={applyToday} disabled={doneToday} onChange={() => setApplyToday(!applyToday)}>Apply today</Switch>
-              <p className={s.hint}>
-                {doneToday ? 'Already done today: this change starts tomorrow.'
-                  : applyToday ? 'It joins today\'s exercises.' : 'It starts tomorrow.'}
-                {existing && ' Past days keep the version they had.'}
-              </p>
+            <div className={s.plan}>
+              <div className={s.switches}>
+                <Switch checked={plan.today} disabled={todayLocked} onChange={() => setPlanDraft({ ...plan, today: !plan.today })}>Today</Switch>
+                <Switch checked={plan.next} onChange={() => setPlanDraft({ ...plan, next: !plan.next })}>Next days</Switch>
+              </div>
+              <p className={s.summary}>{SUMMARY(plan)}</p>
+              {todayLocked && (
+                <p className={s.hint}>
+                  {!current.today ? 'Done today in an earlier version: it can come back tomorrow.'
+                    : doneToday ? "Done today: it stays on today's island." : "Planned before today: it stays on today's island."}
+                </p>
+              )}
+              {existing && changed && (
+                <p className={s.hint}>{doneToday ? 'Done today: the changes start tomorrow.' : 'Past days keep the version they had.'}</p>
+              )}
             </div>
             {error && <p className={s.error} role="alert">{error}</p>}
             <button type="submit" className={`${c.btn} ${c.btnGreen}`}>Save</button>
-            {existing && <button type="button" className={s.delete} onClick={() => setConfirming(true)}>Delete</button>}
+            {existing && (
+              <button type="button" className={s.delete} onClick={() => setConfirming(true)}>{leavesNow ? 'Delete now' : 'Delete from tomorrow'}</button>
+            )}
           </form>
         )}
       </div>

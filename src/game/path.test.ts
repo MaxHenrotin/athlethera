@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exercise, rec, stateWith } from '../test/fixtures';
-import { setActive } from './exercises';
+import { saveExercise, setPlan } from './exercises';
 import { FUTURE_DAYS, pathDays } from './path';
 
 const TODAY = '2026-10-16';
@@ -29,8 +29,8 @@ describe('pathDays', () => {
     const done = pathDays({ ...ab, days: { [TODAY]: rec(1, ['a']) } }, TODAY)[2];
     expect(done).toMatchObject({ status: 'done', isToday: true, exercises: [{ id: 'a', status: 'done' }, { id: 'b', status: 'todo' }] });
   });
-  it('marks today\'s exercises that were added today', () => {
-    const fresh = { ...ab, exercises: [...ab.exercises, exercise('n', { addedAt: new Date(2026, 9, 16, 9).getTime() })], schedule: { ...ab.schedule, [TODAY]: ['a', 'b', 'n'] } };
+  it('marks today\'s exercises that were put there today', () => {
+    const fresh = saveExercise(ab, exercise('n'), null, TODAY, { today: true, next: true });
     expect(pathDays(fresh, TODAY)[2].exercises).toEqual([
       { id: 'a', status: 'todo', fresh: false }, { id: 'b', status: 'todo', fresh: false }, { id: 'n', status: 'todo', fresh: true },
     ]);
@@ -38,7 +38,7 @@ describe('pathDays', () => {
     expect(done.find((e) => e.id === 'n')).toEqual({ id: 'n', status: 'done', fresh: false });
   });
   it('locks the days to come, with the exercises they will have', () => {
-    const days = pathDays(setActive(ab, 'a', false, TODAY), TODAY);
+    const days = pathDays(setPlan(ab, 'a', { today: true, next: false }, TODAY), TODAY);
     expect(days[3]).toMatchObject({ day: '2026-10-17', status: 'locked', exercises: [{ id: 'b', status: 'locked' }] });
   });
   it('keeps an exercise validated on a day it is no longer scheduled', () => {

@@ -1,5 +1,5 @@
-import { addDays, dayKey } from './clock';
-import { addFrom, exercisesOn, MAX_ACTIVE_EXERCISES, removeFrom, replaceFrom, tooManyActive } from './schedule';
+import { addDays } from './clock';
+import { addFrom, exercisesOn, MAX_ACTIVE_EXERCISES, removeFrom, replaceFrom, replaceOn, setOn, tooManyActive } from './schedule';
 import type { Exercise, SaveState } from './state';
 
 const inRange = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
@@ -17,65 +17,100 @@ export function exerciseError(e: Exercise): string | null {
 export const limitError = (changed: SaveState, today: string): string | null =>
   tooManyActive(changed, today) ? `${MAX_ACTIVE_EXERCISES} active exercises at most.` : null;
 
+/** Whether an exercise is on today's island, and on the islands of the next days. */
+export interface Plan {
+  today: boolean;
+  next: boolean;
+}
+
+export const planOf = (state: SaveState, id: string, today: string): Plan => ({
+  today: exercisesOn(state.schedule, today).includes(id),
+  next: exercisesOn(state.schedule, addDays(today, 1)).includes(id),
+});
+
+/** The exercise and the versions it replaced, newest first. */
+function versions(state: SaveState, id: string): string[] {
+  const out: string[] = [];
+  for (let e = state.exercises.find((x) => x.id === id); e; e = state.exercises.find((x) => x.id === e?.replaces)) out.push(e.id);
+  return out;
+}
+
+/** Before the first change of a day, keeps what was planned for it, so what was there all along can tell itself apart. */
+function remember(state: SaveState, today: string): SaveState {
+  return state.planned?.day === today ? state : { ...state, planned: { day: today, ids: exercisesOn(state.schedule, today) } };
+}
+
+const plannedToday = (state: SaveState, today: string) =>
+  state.planned?.day === today ? state.planned.ids : exercisesOn(state.schedule, today);
+
+/** An exercise leaves today only if it was put there today (no version of it was planned before) and is not done. */
+export function canLeaveToday(state: SaveState, id: string, today: string): boolean {
+  const planned = plannedToday(state, today);
+  return exercisesOn(state.schedule, today).includes(id) && !state.days[today]?.done.includes(id)
+    && !versions(state, id).some((v) => planned.includes(v));
+}
+
+/** An exercise joins today unless an older version of it is already done today: editing it earns no second chest. */
+export function canJoinToday(state: SaveState, id: string, today: string): boolean {
+  return !versions(state, id).some((v) => v !== id && state.days[today]?.done.includes(v));
+}
+
+/** Puts the exercise on today and on the next days, or takes it off, as far as the rules allow. */
+export function setPlan(state: SaveState, id: string, plan: Plan, today: string): SaveState {
+  const s = remember(state, today);
+  const now = planOf(s, id, today);
+  let schedule = s.schedule;
+  if (plan.today && !now.today && canJoinToday(s, id, today)) schedule = setOn(schedule, today, id, true);
+  if (!plan.today && now.today && canLeaveToday(s, id, today)) schedule = setOn(schedule, today, id, false);
+  const tomorrow = addDays(today, 1);
+  schedule = plan.next ? addFrom(schedule, tomorrow, id) : removeFrom(schedule, tomorrow, id);
+  return { ...s, schedule };
+}
+
 /**
- * Saves a new exercise, or a new version of `replaces`. It joins today's exercises when `applyToday` is set, otherwise
- * tomorrow's. An exercise already done today is never replaced today, so editing it cannot earn a second chest.
+ * Saves a new exercise, or a new version of `replaces`, then plans it. A new version takes the old one's place, today
+ * too unless the old one is already done today (so editing it cannot earn a second chest).
  */
-export function saveExercise(state: SaveState, e: Exercise, replaces: string | null, today: string, applyToday: boolean): SaveState {
-  const clean = { ...e, name: e.name.trim(), instruction: e.instruction.trim() };
-  const doneToday = !!replaces && !!state.days[today]?.done.includes(replaces);
-  const from = applyToday && !doneToday ? today : addDays(today, 1);
-  return {
-    ...state,
-    exercises: [...state.exercises, clean],
-    list: replaces ? state.list.map((x) => (x === replaces ? e.id : x)) : [...state.list, e.id],
-    schedule: replaces ? replaceFrom(state.schedule, from, replaces, e.id) : addFrom(state.schedule, from, e.id),
+export function saveExercise(state: SaveState, e: Exercise, replaces: string | null, today: string, plan: Plan): SaveState {
+  const s = remember(state, today);
+  const clean = { ...e, name: e.name.trim(), instruction: e.instruction.trim(), replaces };
+  let schedule = s.schedule;
+  if (replaces) {
+    schedule = replaceFrom(schedule, addDays(today, 1), replaces, e.id);
+    if (!s.days[today]?.done.includes(replaces)) schedule = replaceOn(schedule, today, replaces, e.id);
+  }
+  const saved = {
+    ...s,
+    exercises: [...s.exercises, clean],
+    list: replaces ? s.list.map((x) => (x === replaces ? e.id : x)) : [...s.list, e.id],
+    schedule,
   };
+  return setPlan(saved, e.id, plan, today);
 }
 
-/** Pausing takes effect tomorrow, so today keeps its exercises; bringing an exercise back takes effect today. */
-export function setActive(state: SaveState, id: string, active: boolean, today: string): SaveState {
-  const schedule = active ? addFrom(state.schedule, today, id) : removeFrom(state.schedule, addDays(today, 1), id);
-  return { ...state, schedule };
-}
-
-/** Whether the exercise was first added today (its later versions keep the day it was first added). */
-export function addedToday(state: SaveState, id: string, today: string): boolean {
-  const e = state.exercises.find((x) => x.id === id);
-  return !!e && dayKey(e.addedAt) === today;
-}
-
-/**
- * Takes the exercise out of the list and of the days from tomorrow on; past days keep it. Today keeps it too, unless
- * it was added today and not done yet: then it leaves today as well.
- */
+/** Takes the exercise out of the list and of the days from tomorrow on; out of today too when it may leave today. */
 export function removeExercise(state: SaveState, id: string, today: string): SaveState {
-  const fresh = addedToday(state, id, today) && !state.days[today]?.done.includes(id);
-  return { ...state, list: state.list.filter((x) => x !== id), schedule: removeFrom(state.schedule, fresh ? today : addDays(today, 1), id) };
+  const s = remember(state, today);
+  const schedule = removeFrom(s.schedule, addDays(today, 1), id);
+  return {
+    ...s,
+    list: s.list.filter((x) => x !== id),
+    schedule: canLeaveToday(s, id, today) ? setOn(schedule, today, id, false) : schedule,
+  };
 }
 
 export interface ListedExercise {
   exercise: Exercise;
-  /** In tomorrow's exercises: a paused exercise leaves them first. */
-  active: boolean;
-  /** Paused, but still in today's exercises. */
-  pausedFromTomorrow: boolean;
-  /** First added today and not done yet: deleting it takes it out of today too. */
+  plan: Plan;
+  /** Put on today today and not done yet: it may still leave today. */
   newToday: boolean;
 }
 
-/** The Exercises tab: the active exercises, newest first, then the paused ones. */
+/** The Exercises tab: the exercises of the next days, newest first, then the others. */
 export function exerciseList(state: SaveState, today: string): ListedExercise[] {
-  const now = exercisesOn(state.schedule, today);
-  const next = exercisesOn(state.schedule, addDays(today, 1));
   return state.list
     .map((id) => state.exercises.find((e) => e.id === id))
     .filter((e): e is Exercise => !!e)
-    .map((exercise) => ({
-      exercise,
-      active: next.includes(exercise.id),
-      pausedFromTomorrow: !next.includes(exercise.id) && now.includes(exercise.id),
-      newToday: dayKey(exercise.addedAt) === today && !state.days[today]?.done.includes(exercise.id),
-    }))
-    .sort((x, y) => Number(y.active) - Number(x.active) || y.exercise.addedAt - x.exercise.addedAt);
+    .map((exercise) => ({ exercise, plan: planOf(state, exercise.id, today), newToday: canLeaveToday(state, exercise.id, today) }))
+    .sort((x, y) => Number(y.plan.next) - Number(x.plan.next) || y.exercise.addedAt - x.exercise.addedAt);
 }

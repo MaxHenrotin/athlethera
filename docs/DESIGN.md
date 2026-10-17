@@ -31,24 +31,26 @@ streak freezes, sound.
   in seconds. Every exercise is timed: the player does as many good reps as they can in each set.
 - Limits: a name is required; sets 1 to 20; seconds per set 1 to 999; rest 0 to 600 s; whole numbers only. Texts are
   trimmed. New exercises default to 3 sets of 30 s with 30 s rest.
-- An exercise never changes once saved. Editing one saves a new version that replaces it in the list; past days keep
-  the version they had. The versions share the date the exercise was first added (`addedAt`).
+- An exercise never changes once saved. Changing its settings saves a new version that replaces it in the list; past
+  days keep the version they had. A version knows the one it replaced (`replaces`) and keeps the date the exercise
+  was first added (`addedAt`).
 - Each day has its exercises (`schedule`): the save keeps an entry each time they change, and a day gets the entry
   with the latest key on or before it (`exercisesOn`). So past days keep the exercises they had, missed ones
   included.
-- When a change takes effect:
-  - a new exercise, or a new version: today when "Apply today" is on (the default), otherwise tomorrow. An edit of
-    an exercise already done today always waits for tomorrow, so it cannot earn a second chest;
-  - a pause or a delete: tomorrow, so today keeps its exercises. One exception: deleting an exercise first added
-    today (and not done yet) takes it out of today too;
-  - bringing a paused exercise back: today.
+- Each exercise is planned with two switches (`Plan`, `setPlan`): on today's island, and on the islands of the next
+  days. "Next days" always changes freely. "Today" can always come on, except for a new version of an exercise
+  already done today (it would earn a second chest, `canJoinToday`). It can only go off for an exercise put on today
+  today and not done yet (`canLeaveToday`): what was planned before today stays on today.
+- To tell the two apart, the save keeps today's exercises as they stood before the first change made today
+  (`planned`). A new version of an exercise that was planned counts as planned too, so editing it then switching it
+  off cannot get around the rule.
+- A new version takes the old one's place on the next days, and today too unless the old one is already done today.
+  Changing only the switches saves no new version.
 - A day has 7 exercises at most (`MAX_ACTIVE_EXERCISES`), today and every day to come. A change that would break
   that is refused: "7 active exercises at most."
-- Deleting an exercise takes it out of the list; past days keep it, and so does today unless it was first added today
-  and is not done yet (`removeExercise`). "Added today" goes by `addedAt`, which later versions keep, so editing an
-  older exercise never makes it new.
-- The Exercises tab lists the active exercises, newest first, then the paused ones (`exerciseList`). A paused
-  exercise still on today says "Paused from tomorrow".
+- Deleting an exercise takes it out of the list and of the next days; past days keep it, and so does today unless it
+  may leave today (`removeExercise`).
+- The Exercises tab lists the exercises of the next days, newest first, then the others (`exerciseList`).
 
 ### A run (`run.ts`)
 
@@ -181,17 +183,19 @@ bar.
   none ("Already done today: no new chest.", "Only today's exercises count: no chest." or "You already have today's
   3 chests."). Then the "Chests earned today" button, a line explaining that tapping it again is safe, and "Back to
   path".
-- **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, active ones first and
-  newest first: name (with a yellow "New" tag when it was first added today and is not done yet), summary, instruction
-  (two lines at most), an "Active / Paused" switch ("Paused from tomorrow" while the exercise is still on today), ✎ to
-  edit. Bringing an exercise back over the limit shows "7 active exercises at most." The empty state explains what to
-  add and has the Add button.
+- **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
+  first and newest first: name (with a yellow "New" tag when it was put on today today and is not done yet), summary,
+  instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green
+  when it is on the next days), ✎ to edit. The empty state explains what to add and has the Add button.
 - **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
-  (steps of 5), an "Apply today" switch with a line saying when the exercise starts (off and locked for an exercise
-  already done today; an edit also says that past days keep the version they had), Save, and Delete for an existing
-  exercise (asks first: "Delete X?", then "It leaves your list and today's island." for an exercise added today and
-  not done yet, otherwise "It leaves your list and your days from tomorrow on. Past days keep it.", Cancel or "Yes,
-  delete"). Errors show under the fields. Escape or a tap outside
+  (steps of 5), then a box with the "Today" and "Next days" switches (both on for a new exercise) and a line saying
+  what they mean ("On today and the next days.", "From tomorrow on.", "Today only, paused from tomorrow." or
+  "Paused."). A locked "Today" says why ("Planned before today: it stays on today's island.", "Done today: it stays on
+  today's island."). Changed settings add "Past days keep the version they had." or, for an exercise done today,
+  "Done today: the changes start tomorrow." Then Save, and for an existing exercise "Delete now" (when it may leave
+  today) or "Delete from tomorrow", which asks first ("Delete X?", then "It leaves your list and today's island." or
+  "It leaves your list and your days from tomorrow on. Past days keep it.", Cancel or "Yes, delete"). Errors show
+  under the fields; "7 active exercises at most." when the switches go over the limit. Escape or a tap outside
   closes it.
 - **Storage error**: shown when the save cannot be read or written, or was written by a newer version; a Reload button.
 
@@ -222,31 +226,34 @@ bar.
 
 - `src/game/` is pure TypeScript (no React, no DOM) and holds every rule, with its tests next to it. Functions take
   the save and return a new one; the time comes in as a parameter (`now`), never from `Date.now()` inside a rule.
-- `src/persistence/`: `SaveRepository` has `load()` and `update(fn)`, an atomic read-modify-write. `IndexedDbRepository`
-  (database `athlethera`, store `kv`, key `state`) runs it in one IndexedDB transaction; `MemoryRepository` is for tests.
-  A read error rejects: it must never look like an empty save, or the next write would wipe the real one.
+- `src/persistence/`: `SaveRepository` has `load()` and `update(fn)`, an atomic read-modify-write.
+  `IndexedDbRepository` (database `athlethera`, store `kv`, key `state`) runs it in one IndexedDB transaction;
+  `MemoryRepository` is for tests. A read error rejects: it must never look like an empty save, or the next write
+  would wipe the real one.
 - `src/state/saveStore.ts` wraps the repository: every action is one `update()`, and a failed read or write switches
   the app to the storage error screen. `uiStore` holds what is on screen only (tab, overlay, editor, the notice over
   the path, the growth to animate) and is never saved.
 - Components stay thin: they read the stores through `useSave`, `useUi` and `useToday` (the day key, re-read every
   30 s so the app turns over at midnight) and call store actions.
 
-### Save format (version 3)
+### Save format (version 4)
 
 ```ts
 {
-  version: 3,
-  exercises: { id, name, instruction, sets, seconds, restSeconds, addedAt }[],  // every version ever saved
+  version: 4,
+  exercises: { id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }[],  // every version ever saved
   list: string[],                       // the Exercises tab: current versions, active or paused
   schedule: Record<'YYYY-MM-DD', string[]>,  // the exercises of each day, from that key on
   days: Record<'YYYY-MM-DD', { done: string[], chests }>,
   firstDay: 'YYYY-MM-DD' | null,       // set on the first load
+  planned: { day, ids } | null,        // today's exercises before the first change made today
 }
 ```
 
 `migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save if
-nothing is left). It also reads the older versions. Version 2 had an `active` flag on each exercise and no schedule:
-every exercise goes in the list and the active ones (the first 7) are on every day since `firstDay`. Version 1 also
-had exercises counted in reps (dropped), the time per set in `amount`, more fields in each day's record, and a running
-session (dropped). A save with a higher version throws `UnsupportedSaveVersionError` and is never overwritten. A
-format change bumps `STATE_VERSION` and teaches `migrate()` to read the previous version.
+nothing is left). It also reads the older versions. Version 3 had no `replaces` (none is known) and no `planned`.
+Version 2 had an `active` flag on each exercise and no schedule: every exercise goes in the list and the active ones
+(the first 7) are on every day since `firstDay`. Version 1 also had exercises counted in reps (dropped), the time per
+set in `amount`, more fields in each day's record, and a running session (dropped). A save with a higher version
+throws `UnsupportedSaveVersionError` and is never overwritten. A format change bumps `STATE_VERSION` and teaches
+`migrate()` to read the previous version.

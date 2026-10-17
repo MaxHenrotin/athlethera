@@ -211,8 +211,10 @@ describe('my exercises', () => {
   it('adds an exercise from tomorrow on', async () => {
     const { stores } = await renderApp();
     await add('Plank');
-    await click(screen.getByRole('switch', { name: 'Apply today' }));
+    await click(screen.getByRole('switch', { name: 'Today' }));
+    expect(screen.getByText('From tomorrow on.')).toBeTruthy();
     await click(button('Save'));
+    expect(screen.getByText('From tomorrow')).toBeTruthy();
     const { schedule } = stores.save.getState().save;
     expect(exercisesOn(schedule, TODAY)).toEqual([]);
     expect(exercisesOn(schedule, '2026-10-17')).toHaveLength(1);
@@ -240,22 +242,41 @@ describe('my exercises', () => {
     expect(button('Bridge, Thu 15: done')).toBeTruthy();
     expect(button('Glute bridge, today: to do')).toBeTruthy();
   });
-  it('keeps an edit for tomorrow when the exercise is already done today', async () => {
+  it('keeps on today an exercise already done today, and an edit of it for tomorrow', async () => {
     await renderApp({ initial: stateWith({ active: [bridge], days: { [TODAY]: rec(1, ['a']) } }) });
     await click(button('Exercises'));
     await click(button('Edit Bridge'));
-    const apply = screen.getByRole('switch', { name: 'Apply today' }) as HTMLButtonElement;
-    expect(apply.disabled).toBe(true);
-    expect(apply.getAttribute('aria-checked')).toBe('false');
+    const todaySwitch = screen.getByRole('switch', { name: 'Today' }) as HTMLButtonElement;
+    expect([todaySwitch.disabled, todaySwitch.getAttribute('aria-checked')]).toEqual([true, 'true']);
+    expect(screen.getByText("Done today: it stays on today's island.")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Glute bridge' } });
+    expect(screen.getByText('Done today: the changes start tomorrow.')).toBeTruthy();
   });
-  it('pauses an exercise from tomorrow on', async () => {
+  it('keeps on today an exercise planned before today, and pauses it from tomorrow on', async () => {
     const { stores } = await renderApp({ initial: stateWith({ active: [bridge] }) });
     await click(button('Exercises'));
-    await click(screen.getByRole('switch', { name: 'Bridge active' }));
+    await click(button('Edit Bridge'));
+    expect((screen.getByRole('switch', { name: 'Today' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("Planned before today: it stays on today's island.")).toBeTruthy();
+    await click(screen.getByRole('switch', { name: 'Next days' }));
+    expect(screen.getByText('Today only, paused from tomorrow.')).toBeTruthy();
+    await click(button('Save'));
     expect(screen.getByText('Paused from tomorrow')).toBeTruthy();
-    const { schedule } = stores.save.getState().save;
+    const { exercises, schedule } = stores.save.getState().save;
+    expect(exercises).toHaveLength(1);
     expect(exercisesOn(schedule, TODAY)).toEqual(['a']);
     expect(exercisesOn(schedule, '2026-10-17')).toEqual([]);
+  });
+  it('takes off today an exercise put there today', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await add('Plank');
+    await click(button('Save'));
+    await click(button('Edit Plank'));
+    await click(screen.getByRole('switch', { name: 'Today' }));
+    await click(button('Save'));
+    expect(screen.getByText('From tomorrow')).toBeTruthy();
+    await click(button('Path'));
+    expect(screen.queryByRole('button', { name: /Plank/ })).toBeNull();
   });
   it('marks an exercise added today as new, and deleting it takes it off today\'s island', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
@@ -267,7 +288,7 @@ describe('my exercises', () => {
     expect(within(button('Plank, today: to do')).getByText('New')).toBeTruthy();
     await click(button('Exercises'));
     await click(button('Edit Plank'));
-    await click(button('Delete'));
+    await click(button('Delete now'));
     expect(screen.getByText("It leaves your list and today's island.")).toBeTruthy();
     await click(button('Yes, delete'));
     await click(button('Path'));
@@ -277,7 +298,7 @@ describe('my exercises', () => {
     await renderApp({ initial: stateWith({ active: [bridge, exercise('b', { name: 'Plank' })] }) });
     await click(button('Exercises'));
     await click(button('Edit Bridge'));
-    await click(button('Delete'));
+    await click(button('Delete from tomorrow'));
     await click(button('Yes, delete'));
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Plank']);
     await click(button('Path'));

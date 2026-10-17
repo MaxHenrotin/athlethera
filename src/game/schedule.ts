@@ -1,3 +1,4 @@
+import { addDays } from './clock';
 import type { SaveState } from './state';
 
 type Schedule = SaveState['schedule'];
@@ -21,6 +22,17 @@ function changeFrom(schedule: Schedule, from: string, fn: (ids: string[]) => str
 export const addFrom = (s: Schedule, from: string, id: string) => changeFrom(s, from, (ids) => (ids.includes(id) ? ids : [...ids, id]));
 export const removeFrom = (s: Schedule, from: string, id: string) => changeFrom(s, from, (ids) => ids.filter((x) => x !== id));
 export const replaceFrom = (s: Schedule, from: string, old: string, id: string) => changeFrom(s, from, (ids) => ids.map((x) => (x === old ? id : x)));
+
+/** Applies `fn` to the exercises of `day` only: the day after keeps the exercises it had. */
+function changeOn(schedule: Schedule, day: string, fn: (ids: string[]) => string[]): Schedule {
+  const next = addDays(day, 1);
+  const kept = { ...schedule, [next]: exercisesOn(schedule, next) };
+  return { ...kept, [day]: fn(exercisesOn(kept, day)) };
+}
+
+export const setOn = (s: Schedule, day: string, id: string, on: boolean) =>
+  changeOn(s, day, (ids) => (on ? (ids.includes(id) ? ids : [...ids, id]) : ids.filter((x) => x !== id)));
+export const replaceOn = (s: Schedule, day: string, old: string, id: string) => changeOn(s, day, (ids) => ids.map((x) => (x === old ? id : x)));
 
 /** Whether today or a day to come has more than the maximum of exercises. */
 export function tooManyActive(state: SaveState, today: string): boolean {

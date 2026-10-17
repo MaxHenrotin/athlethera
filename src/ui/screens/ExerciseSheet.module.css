@@ -6,5 +6,7 @@
 .error { font: 800 14px var(--font-body); color: #d63a3a; }
 .delete { align-self: center; background: none; border: 0; padding: 6px; cursor: pointer; font: 800 15px var(--font-body); color: #d63a3a; text-decoration: underline; }
 .confirmTitle { font: 24px/1.1 var(--font-display); }
-.apply { display: flex; flex-direction: column; gap: 2px; }
+.plan { display: flex; flex-direction: column; gap: 4px; border: var(--outline); border-radius: 14px; background: #fff; padding: 10px 12px; }
+.switches { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.summary { font: 800 14px var(--font-body); }
 .hint { font: 700 13px/1.35 var(--font-body); color: var(--muted); }

@@ -22,6 +22,21 @@ describe('migrate', () => {
   it('refuses a save from a newer version', () => {
     expect(() => migrate({ ...saved, version: STATE_VERSION + 1 })).toThrow(UnsupportedSaveVersionError);
   });
+  it('keeps today\'s plan as it was before its first change', () => {
+    const planned = { ...saved, planned: { day: '2026-10-16', ids: ['a'] } };
+    expect(migrate(structuredClone(planned))).toEqual(planned);
+    expect(migrate({ ...saved, planned: { day: 3 } }).planned).toBeNull();
+  });
+  it('reads a version 3 save: no version replaced another, nothing planned yet', () => {
+    const v3 = {
+      version: 3, firstDay: '2026-10-01', list: ['a'], schedule: { '2026-10-01': ['a'] }, days: {},
+      exercises: [{ id: 'a', name: 'Bridge', instruction: '', sets: 3, seconds: 30, restSeconds: 30, addedAt: 5 }],
+    };
+    expect(migrate(v3)).toEqual(stateWith({
+      exercises: [{ id: 'a', name: 'Bridge', instruction: '', sets: 3, seconds: 30, restSeconds: 30, addedAt: 5, replaces: null }],
+      list: ['a'], schedule: { '2026-10-01': ['a'] },
+    }));
+  });
   it('drops the parts it cannot read', () => {
     const raw = {
       ...saved,
@@ -45,8 +60,8 @@ describe('migrate', () => {
     };
     expect(migrate(v2)).toEqual(stateWith({
       exercises: [
-        { id: 'a', name: 'Bridge', instruction: 'Hold', sets: 3, seconds: 30, restSeconds: 30, addedAt: 0 },
-        { id: 'p', name: 'Plank', instruction: 'Straight', sets: 2, seconds: 45, restSeconds: 20, addedAt: 1 },
+        { id: 'a', name: 'Bridge', instruction: 'Hold', sets: 3, seconds: 30, restSeconds: 30, addedAt: 0, replaces: null },
+        { id: 'p', name: 'Plank', instruction: 'Straight', sets: 2, seconds: 45, restSeconds: 20, addedAt: 1, replaces: null },
       ],
       list: ['a', 'p'],
       schedule: { '2026-10-01': ['a'] },
@@ -69,7 +84,7 @@ describe('migrate', () => {
       session: { day: '2026-10-16', queue: ['r'], index: 0, setsDone: 1, done: [], skipped: [] },
     };
     expect(migrate(v1)).toEqual(stateWith({
-      exercises: [{ id: 't', name: 'Plank', instruction: 'Straight', sets: 2, seconds: 45, restSeconds: 20, addedAt: 0 }],
+      exercises: [{ id: 't', name: 'Plank', instruction: 'Straight', sets: 2, seconds: 45, restSeconds: 20, addedAt: 0, replaces: null }],
       list: ['t'],
       schedule: { '2026-10-01': ['t'] },
       days: { '2026-10-15': { done: ['r'], chests: 2 } },

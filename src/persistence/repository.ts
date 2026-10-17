@@ -23,7 +23,7 @@ const isStrList = (v: unknown): v is string[] => Array.isArray(v) && v.every(isS
 
 const isExercise = (v: unknown): v is Exercise =>
   isObj(v) && isStr(v.id) && isStr(v.name) && isStr(v.instruction) && isNum(v.sets) && isNum(v.seconds)
-  && isNum(v.restSeconds) && isNum(v.addedAt);
+  && isNum(v.restSeconds) && isNum(v.addedAt) && (v.replaces === null || isStr(v.replaces));
 
 const isDayRecord = (v: unknown): v is DayRecord => isObj(v) && isStrList(v.done) && isNum(v.chests);
 
@@ -45,9 +45,12 @@ function fromV2(raw: Record<string, unknown>) {
   };
 }
 
+/** Version 3 to 4: no version is known to replace another, and nothing was planned for today yet. */
+const fromV3 = (raw: Record<string, unknown>) => ({ ...raw, exercises: objects(raw.exercises).map((e) => ({ ...e, replaces: null })) });
+
 /** Copies only the current fields, so nothing left from an older version stays in the save. */
-const exercise = ({ id, name, instruction, sets, seconds, restSeconds, addedAt }: Exercise): Exercise =>
-  ({ id, name, instruction, sets, seconds, restSeconds, addedAt });
+const exercise = ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }: Exercise): Exercise =>
+  ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces });
 const dayRecord = ({ done, chests }: DayRecord): DayRecord => ({ done, chests });
 
 /** Validates unknown stored data, from this version or an older one. Anything unreadable is dropped (a fresh state if
@@ -58,6 +61,7 @@ export function migrate(stored: unknown): SaveState {
   let raw = stored;
   if (stored.version === 1) raw = fromV1(raw);
   if (stored.version <= 2) raw = fromV2(raw);
+  if (stored.version <= 3) raw = fromV3(raw);
   const exercises = (Array.isArray(raw.exercises) ? raw.exercises : []).filter(isExercise).map(exercise);
   const known = (ids: string[]) => ids.filter((id) => exercises.some((e) => e.id === id));
   const entries = (v: unknown) => (isObj(v) ? Object.entries(v) : []);
@@ -68,5 +72,6 @@ export function migrate(stored: unknown): SaveState {
     schedule: Object.fromEntries(entries(raw.schedule).flatMap(([k, ids]) => (isStrList(ids) ? [[k, known(ids)]] : []))),
     days: Object.fromEntries(entries(raw.days).flatMap(([k, d]) => (isDayRecord(d) ? [[k, dayRecord(d)]] : []))),
     firstDay: isStr(raw.firstDay) ? raw.firstDay : null,
+    planned: isObj(raw.planned) && isStr(raw.planned.day) && isStrList(raw.planned.ids) ? { day: raw.planned.day, ids: known(raw.planned.ids) } : null,
   };
 }
