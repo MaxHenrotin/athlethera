@@ -3,5 +3,4 @@ dist/
 shots/
 *.log
 .env*.local
-.superpowers/
 .vercel

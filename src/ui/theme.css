@@ -7,13 +7,11 @@
   --teal: linear-gradient(#4fdcae, #2bb787); /* the play buttons, like Athlepolis's main button */
   --mint-deep: #2f9e80;  /* rest screen, exercise summaries */
   --leaf: #6ad04a;       /* done */
-  --leaf-deep: #3f9e2a;
   --stone: #d6d1e2;      /* switches off */
   --sun: linear-gradient(#ffdf4d, #ffb81c); /* today, main buttons */
   --outline: 3px solid var(--ink);
   --font-display: 'Lilita One', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
-  --nav-h: 72px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
