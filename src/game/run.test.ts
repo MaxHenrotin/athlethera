@@ -40,10 +40,10 @@ describe('validateExercise', () => {
     const once = validate(base, 'a');
     expect(validateExercise(once, 'a', at(16, 20))).toBe(once);
   });
-  it('adds the streak bonus with the first exercise of a 7th day', () => {
+  it('gives one chest per exercise on every day of a streak, the 7th too', () => {
     const days = Object.fromEntries([10, 11, 12, 13, 14, 15].map((d) => [`2026-10-${d}`, rec()]));
-    expect(validate({ ...base, days }, 'a').days[TODAY].chests).toBe(2);
-    expect(validate({ ...base, days }, 'a', 'b').days[TODAY].chests).toBe(3);
+    expect(validate({ ...base, days }, 'a').days[TODAY].chests).toBe(1);
+    expect(validate({ ...base, days }, 'a', 'b').days[TODAY].chests).toBe(2);
   });
   it('counts on the day it is validated', () => {
     expect(Object.keys(validateExercise(base, 'a', at(17, 0)).days)).toEqual(['2026-10-17']);

@@ -14,8 +14,3 @@ export function streakOn(days: Days, day: string): number {
 export function currentStreak(days: Days, today: string): number {
   return days[today] ? streakOn(days, today) : streakOn(days, addDays(today, -1));
 }
-
-/** The streak today reaches once an exercise is validated (already reached if one is). */
-export function todayStreak(days: Days, today: string): number {
-  return streakOn(days, addDays(today, -1)) + 1;
-}

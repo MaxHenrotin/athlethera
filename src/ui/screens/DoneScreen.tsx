@@ -1,7 +1,5 @@
 import chestUrl from '../../assets/chest-wood.webp';
-import { chestsForStreak } from '../../game/chests';
-import { currentStreak } from '../../game/streak';
-import { useApp, useSave, useToday, useUi } from '../../state/StoreProvider';
+import { useApp, useSave, useUi } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
 import s from './DoneScreen.module.css';
 
@@ -15,7 +13,6 @@ export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'a
   const { ui } = useApp();
   const state = useSave((x) => x.save);
   const rewards = useUi((u) => u.rewards);
-  const streak = currentStreak(state.days, useToday());
   const name = state.exercises.find((e) => e.id === id)?.name;
   const back = () => ui.getState().setOverlay(null);
   return (
@@ -33,12 +30,8 @@ export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'a
               <li className={s.reward}><span className={s.icon} aria-hidden="true">🔥</span>Streak +1</li>
             )}
             <li className={s.reward}><span className={s.icon} aria-hidden="true">🌱</span>Plants growing</li>
-            {rewards.chests > 0 && (
-              <li className={s.reward}>
-                <img className={s.icon} src={chestUrl} alt="" />
-                {rewards.chests === 1 ? '1 chest earned' : `${rewards.chests} chests earned`}
-                {rewards.chests > 1 && ` (${chestsForStreak(streak) === 3 ? '30' : '7'}-day bonus)`}
-              </li>
+            {rewards.chest && (
+              <li className={s.reward}><img className={s.icon} src={chestUrl} alt="" />1 chest earned</li>
             )}
           </ul>
           <button className={`${c.btn} ${s.action}`} onClick={back}>Collect rewards</button>

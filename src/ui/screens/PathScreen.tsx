@@ -129,14 +129,6 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
           <span aria-hidden="true">+</span>
         </button>
       )}
-      {day.bonus > 0 && (
-        <span className={`${s.bonus} ${day.status === 'locked' ? s.lockedBonus : ''}`} role="img"
-          style={{ left: Math.min(PATH_WIDTH - 28, Math.max(28, cx + (cx > PATH_WIDTH / 2 ? -1 : 1) * Math.round(r * 0.95))), top: cy + Math.round(r * SQUASH * 0.5) }}
-          aria-label={`${day.bonus} bonus ${day.bonus === 1 ? 'chest' : 'chests'}`}>
-          <img src={chestUrl} alt="" />
-          <span className={s.bonusCount} aria-hidden="true">+{day.bonus}</span>
-        </span>
-      )}
     </div>
   );
 }
@@ -174,12 +166,12 @@ export function PathScreen() {
   /** The one bubble open: a cube's, or the rules under the streak. */
   const [open, setOpen] = useState<Open | 'rules' | null>(null);
   const todayRef = useRef<HTMLDivElement>(null);
-  /** The rewards' chests fly from the cube of their exercise to the chest of the top bar. */
+  /** The chest of the rewards flies from the cube of its exercise to the chest of the top bar. */
   const fromRef = useRef<HTMLButtonElement>(null);
   const chestRef = useRef<HTMLImageElement>(null);
   const [flight, setFlight] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
-  /** The chests that reached the top bar: until then, its counts leave them out. */
-  const [landed, setLanded] = useState(0);
+  /** Whether the chest reached the top bar: until then, its counts leave it out. */
+  const [landed, setLanded] = useState(false);
 
   useEffect(() => {
     todayRef.current?.scrollIntoView?.({ block: 'center' });
@@ -218,14 +210,14 @@ export function PathScreen() {
   return (
     <section className={s.screen}>
       <header className={s.hud}>
-        <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed > 0} unseen={!state.rulesSeen}
+        <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed} unseen={!state.rulesSeen}
           open={open === 'rules'} onClick={toggleRules} />
-        <CollectLink hidden={rewards ? rewards.chests - landed : 0} bump={landed > 0} chestRef={chestRef} />
+        <CollectLink hidden={rewards?.chest && !landed} bump={landed} chestRef={chestRef} />
       </header>
-      {flight && rewards && Array.from({ length: rewards.chests }, (_, i) => i >= landed && (
-        <img key={i} className={s.flying} src={chestUrl} alt="" onAnimationEnd={() => setLanded(i + 1)}
-          style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px`, animationDelay: `${0.5 + i * 0.4}s` } as React.CSSProperties} />
-      ))}
+      {flight && rewards?.chest && !landed && (
+        <img className={s.flying} src={chestUrl} alt="" onAnimationEnd={() => setLanded(true)}
+          style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px` } as React.CSSProperties} />
+      )}
       {open === 'rules' && <Rules />}
       {notice && <p className={s.notice} role="alert" onClick={dismiss}>{notice}</p>}
       <div className={s.scroll} aria-label="Your path" onClick={dismiss}>

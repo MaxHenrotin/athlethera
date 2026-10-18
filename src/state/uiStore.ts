@@ -17,10 +17,10 @@ export type UiState = {
   /** A message over the path, until the next tap: the run just cancelled because the player left the app. */
   notice: string | null;
   /**
-   * What the last run earned, which the path plays once: the exercise's plant growing on its day's island, its chests
-   * flying to the top bar, and the streak going up when it was the day's `first`.
+   * What the last run earned, which the path plays once: the exercise's plant growing on its day's island, its `chest`
+   * flying to the top bar (none once today's 3 are earned), and the streak going up when it was the day's `first`.
    */
-  rewards: { day: string; id: string; first: boolean; chests: number } | null;
+  rewards: { day: string; id: string; first: boolean; chest: boolean } | null;
   setTab(tab: Tab): void;
   setOverlay(overlay: Overlay | null): void;
   edit(id: string | null): void;

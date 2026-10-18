@@ -86,12 +86,9 @@ streak freezes, sound.
 ### Chests (`chests.ts`)
 
 - Each exercise validated for the first time in a day earns 1 chest.
-- The streak bonus comes with the first exercise of the day, based on the streak that day reaches:
-  - every 30th day (30, 60, 90...): +2;
-  - every 7th day (7, 14, 21...): +1.
 - A day never gives more than 3 chests (`MAX_CHESTS_PER_DAY`), which is also the most Athlepolis accepts per day. So
-  a day's chests are `min(exercises validated + bonus, 3)` (`dayChests`): on a 7th day, the first exercise gives 2
-  and the second 1; on a 30th day, the first one gives all 3.
+  a day's chests are `min(exercises validated, 3)` (`dayChests`).
+- Every day is the same: the streak earns no extra chest.
 - The count is updated in the day's record each time an exercise is validated.
 - Today's "earned/max" (`todayChests`): earned is what today's record holds; max is what today would give once every
   exercise of today is validated.
@@ -103,9 +100,6 @@ streak freezes, sound.
   (nothing validated yet), `locked` (days to come).
 - Each day lists its exercises (those of its schedule entry, then any validated that day without being in it), each
   `done`, `missed` (a past day), `todo` (today) or `locked`.
-- Each day carries its streak bonus (`bonus`, 0 to 2): the one a done day got, and for today and the locked days the
-  one they would get if every day until then has an exercise validated. The path shows it when there is one, so
-  upcoming bonuses are visible in advance.
 
 ## 3. The Athlepolis contract
 
@@ -141,8 +135,8 @@ Athlepolis promises to do with it. The contract is owned by the project owner: d
 - If something fails on the Athlepolis side (lost connection, Google sign-in cancelled), the player taps the same
   button again.
 - The "Chests earned today" button is always in the path's top bar. It
-  shows the chests earned today out of the most today can give (`0/3` on a 7th day with two active exercises, `2/3`
-  after the first one).
+  shows the chests earned today out of the most today can give (`0/2` with two active exercises, `1/2` after the
+  first one).
 
 ## 4. Screens
 
@@ -154,7 +148,7 @@ bar.
   earned today" button (wooden chest, text, earned/max) that links to Athlepolis. The top bar floats over the path,
   which scrolls under the whole screen, so the islands pass under it. Under a light blue sky, the path is one floating
   voxel island per day on a dashed white trail, scrolled so today is centred on open, with the date on a tag above
-  each island ("Today" in yellow on ink) and the bonus chest (+1, +2) beside it.
+  each island ("Today" in yellow on ink).
   - An island is drawn from its day (`src/ui/island.ts`): a lumpy, random shape that never changes for that day, made
     of 16 px voxels with a side and rock showing at its lower edge. Under it, two darker rows of rock, at three
     quarters then under half its width, show a little of its underside, as on the app icon. It grows with the
@@ -172,10 +166,10 @@ bar.
     that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
     new plant and its flowers shoot up on today's island to twice their final size over 4 s, then shrink back to it in
-    the last second. After the day's first exercise, the grass turns from yellow to green over the same 5 s. Each chest
-    earned pops out of the exercise's cube and flies to the chest in the top bar, one after the other. The top bar's
-    count leaves a chest out until it lands, then pops. The streak pill also holds the old number until the first chest
-    lands, then pops to the new one.
+    the last second. After the day's first exercise, the grass turns from yellow to green over the same 5 s. The chest
+    earned pops out of the exercise's cube and flies to the chest in the top bar. The top bar's count leaves it out
+    until it lands, then pops. The streak pill also holds the old number until the chest lands, then pops to the new
+    one.
   - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - A tap on the streak pill opens a bubble under it, "How Athlethera works", with a line behind each icon (💪, a
@@ -208,8 +202,8 @@ bar.
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
 - **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned in one white card, each
-  line dropping in: "Streak +1" (the day's first exercise only), "Plants growing", and "2 chests earned" with the bonus
-  reason ("(7-day bonus)") when there is one. With today's 3 chests already earned, the chests line is left out. Then a
+  line dropping in: "Streak +1" (the day's first exercise only), "Plants growing", and "1 chest earned". With today's 3
+  chests already earned, the chest line is left out. Then a
   "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises earn chests.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
@@ -253,7 +247,7 @@ bar.
   player recognises it there.
 - Layout: portrait phones first, 360 px wide and up; the path is laid out on 360 px (`PATH_WIDTH`) and centred, so
   wider screens just get more sky. Safe areas (notch, home bar) are respected. Motion is limited to the cubes still
-  to do, the rewards of a run (the done screen's list dropping in, the island growing, the chests flying to the top
+  to do, the rewards of a run (the done screen's list dropping in, the island growing, the chest flying to the top
   bar and its counts popping) and button presses, and `prefers-reduced-motion` turns it off
   (delays included).
 - Every visual change is checked with `npm run shots` (360×640, 375×667, 390×844, 430×932), which also fails on

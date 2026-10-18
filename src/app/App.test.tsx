@@ -63,10 +63,8 @@ describe('the path', () => {
     expect(chestLink().hasAttribute('target')).toBe(false);
   });
   it('shows the chests still to earn today, and links to Athlepolis without a reward', async () => {
-    // Six days in a row up to yesterday: today would be the 7th, with a bonus chest.
-    const days = Object.fromEntries([10, 11, 12, 13, 14, 15].map((d) => [`2026-10-${d}`, rec()]));
-    await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], days }) });
-    expect(within(chestLink()).getByText('0/3')).toBeTruthy();
+    await renderApp({ initial: stateWith({ active: [bridge, exercise('b')] }) });
+    expect(within(chestLink()).getByText('0/2')).toBeTruthy();
     expect(chestLink().getAttribute('href')).toBe(`${TEST_ATHLEPOLIS_URL}/`);
   });
   it('shows every exercise of every day, done, missed, to do or locked', async () => {
@@ -195,19 +193,17 @@ describe('a run', () => {
     await wait(6);
     expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(0);
   });
-  it('sends every chest of a streak bonus flying, one after the other', async () => {
+  it('gives one chest on a 7th day too, like any other day', async () => {
     const days = Object.fromEntries([10, 11, 12, 13, 14, 15].map((d) => [`2026-10-${d}`, rec()]));
     await renderApp({ initial: stateWith({ active: [bridge], days }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(rewards()).toEqual(['Streak +1', 'Plants growing', '2 chests earned (7-day bonus)']);
+    expect(rewards()).toEqual(['Streak +1', 'Plants growing', '1 chest earned']);
     await click(button('Collect rewards'));
-    expect(flying()).toHaveLength(2);
+    expect(flying()).toHaveLength(1);
     fireEvent.animationEnd(flying()[0]);
-    expect(within(chestLink()).getByText('1/2')).toBeTruthy();
+    expect(within(chestLink()).getByText('1/1')).toBeTruthy();
     expect(screen.getByLabelText('7 day streak')).toBeTruthy();
-    fireEvent.animationEnd(flying()[0]);
-    expect(within(chestLink()).getByText('2/2')).toBeTruthy();
   });
   it('leaves the streak out of the rewards after the day\'s first exercise', async () => {
     await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], days: { [TODAY]: rec(1, ['b']) } }) });

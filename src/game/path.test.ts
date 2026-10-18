@@ -19,7 +19,7 @@ describe('pathDays', () => {
   it('marks each exercise of a past day done or missed, and the day itself', () => {
     const days = pathDays({ ...ab, days: { '2026-10-14': rec(1, ['b']) } }, TODAY);
     expect(days[0]).toEqual({
-      day: '2026-10-14', status: 'done', isToday: false, bonus: 0,
+      day: '2026-10-14', status: 'done', isToday: false,
       exercises: [{ id: 'a', status: 'missed', fresh: false }, { id: 'b', status: 'done', fresh: false }],
     });
     expect(days[1]).toMatchObject({ status: 'missed', exercises: [{ id: 'a', status: 'missed' }, { id: 'b', status: 'missed' }] });
@@ -44,14 +44,5 @@ describe('pathDays', () => {
   it('keeps an exercise validated on a day it is no longer scheduled', () => {
     const days = pathDays({ ...ab, days: { '2026-10-14': rec(1, ['x']) } }, TODAY);
     expect(days[0].exercises.map((e) => e.id)).toEqual(['a', 'b', 'x']);
-  });
-  it('marks the streak bonuses, past and to come', () => {
-    // 5 days done up to yesterday: today is day 6, tomorrow day 7 (+1 chest).
-    const done = Object.fromEntries(['11', '12', '13', '14', '15'].map((d) => [`2026-10-${d}`, rec()]));
-    const ahead = pathDays(stateWith({ firstDay: '2026-10-11', days: done }), TODAY).filter((d) => d.day >= TODAY).map((d) => d.bonus);
-    expect(ahead.slice(0, 8)).toEqual([0, 1, 0, 0, 0, 0, 0, 0]);
-    const week = Object.fromEntries(['09', '10', '11', '12', '13', '14', '15'].map((d) => [`2026-10-${d}`, rec()]));
-    const past = pathDays(stateWith({ firstDay: '2026-10-09', days: week }), TODAY).filter((d) => d.day < TODAY).map((d) => d.bonus);
-    expect(past).toEqual([0, 0, 0, 0, 0, 0, 1]);
   });
 });

@@ -23,7 +23,7 @@ async function seedHistory(page: Page) {
     const ago = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return key(d); };
     const ex = (id: string, name: string, instruction: string, sets: number, seconds: number, restSeconds: number, addedAt: number) =>
       ({ id, name, instruction, sets, seconds, restSeconds, addedAt });
-    // 12 days ago to yesterday: one missed day, then 6 days in a row, so today is day 7 (a bonus chest).
+    // 12 days ago to yesterday: one missed day, then 6 days in a row, so today is day 7.
     const days: Record<string, unknown> = {};
     for (const n of [12, 11, 10, 9, 8]) days[ago(n)] = { done: ['a', 'b'], chests: 2 };
     for (const n of [6, 5, 4, 3, 2, 1]) days[ago(n)] = { done: n % 2 ? ['a'] : ['a', 'b', 'c'], chests: n % 2 ? 1 : 3 };

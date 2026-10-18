@@ -119,8 +119,8 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
     const before = save.getState().save;
     const outcome = runOutcome(before, id, day, today);
     if (outcome === 'counts') await save.getState().validateExercise(id);
-    const chests = (save.getState().save.days[today]?.chests ?? 0) - (before.days[today]?.chests ?? 0);
-    ui.getState().setRewards(outcome === 'counts' ? { day: today, id, first: !before.days[today], chests } : null);
+    const chest = (save.getState().save.days[today]?.chests ?? 0) > (before.days[today]?.chests ?? 0);
+    ui.getState().setRewards(outcome === 'counts' ? { day: today, id, first: !before.days[today], chest } : null);
     ui.getState().setOverlay({ screen: 'done', id, outcome });
   }
   const next = () => (at + 1 < steps.length ? setAt(at + 1) : void finish());

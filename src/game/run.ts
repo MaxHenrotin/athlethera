@@ -2,7 +2,6 @@ import { dayChests } from './chests';
 import { dayKey } from './clock';
 import { exercisesOn } from './schedule';
 import type { Exercise, SaveState } from './state';
-import { todayStreak } from './streak';
 
 /** The countdown before the first set, to get in position. */
 export const READY_SECONDS = 3;
@@ -42,6 +41,6 @@ export function validateExercise(state: SaveState, id: string, now: number): Sav
   const day = dayKey(now);
   if (runOutcome(state, id, day, day) !== 'counts') return state;
   const done = state.days[day]?.done ?? [];
-  const record = { done: [...done, id], chests: dayChests(done.length + 1, todayStreak(state.days, day)) };
+  const record = { done: [...done, id], chests: dayChests(done.length + 1) };
   return { ...state, days: { ...state.days, [day]: record } };
 }

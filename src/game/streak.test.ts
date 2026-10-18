@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rec } from '../test/fixtures';
-import { currentStreak, streakOn, todayStreak } from './streak';
+import { currentStreak, streakOn } from './streak';
 
 const days = (...keys: string[]) => Object.fromEntries(keys.map((k) => [k, rec()]));
 
@@ -28,13 +28,5 @@ describe('currentStreak', () => {
   });
   it('is 0 once a whole day was missed', () => {
     expect(currentStreak(days('2026-10-14'), '2026-10-16')).toBe(0);
-  });
-});
-
-describe('todayStreak', () => {
-  it('is the streak today reaches with an exercise validated', () => {
-    expect(todayStreak(days('2026-10-14', '2026-10-15'), '2026-10-16')).toBe(3);
-    expect(todayStreak(days('2026-10-15', '2026-10-16'), '2026-10-16')).toBe(2);
-    expect(todayStreak(days('2026-10-14'), '2026-10-16')).toBe(1);
   });
 });
