@@ -147,13 +147,10 @@ function Rules() {
     <div className={s.rules} role="dialog" aria-labelledby="rules-title">
       <h3 id="rules-title" className={s.rulesTitle}>How it works</h3>
       <ul className={s.rulesList}>
+        <li><span className={`${s.ruleIcon} ${s.ruleArm}`}>💪</span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
         <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleFire}`}>🔥</span>One exercise done a day keeps your streak. Miss a day and it's back to 0.</li>
-        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest, 3 a day at most. Open them in Athlepolis.</li>
-        <li>
-          <span className={s.ruleIcon}><img src={chestUrl} alt="" /><span className={s.bonusCount}>+1</span></span>
-          Streak bonus: +1 chest every 7th day, +2 every 30th.
-        </li>
+        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest, 3 a day at most.</li>
       </ul>
     </div>
   );
