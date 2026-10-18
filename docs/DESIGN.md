@@ -176,7 +176,7 @@ bar.
     chest, 🔥, teal ▶, 🗓️, 📲): "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
     which ones.", "Each exercise done earns a chest (max 3/day) and grows plants on today's island.", "One exercise
     done a day keeps your streak. Miss a day and it's back to 0.", "Do each exercise to the end. Leaving the app
-    cancels it.", "Today's exercises are locked in. Removing one takes effect tomorrow." and, in a browser tab only
+    cancels it.", "Today's exercises are locked in, except "New" ones. Removing one takes effect tomorrow." and, in a browser tab only
     (not once installed, `display-mode: standalone`), "Add Athlethera to your home screen: Share › Add to Home Screen
     on iPhone, menu › Install app on Android." A tap anywhere else, or on the pill again, closes it. Until the rules
     are opened once (`rulesSeen` in the save), the pill wears a red "!" on its corner, so the player knows it can be
