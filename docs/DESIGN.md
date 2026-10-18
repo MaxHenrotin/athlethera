@@ -177,10 +177,10 @@ bar.
     the next tap.
   - Below the last island, the trail fades out.
 - **Run** (overlay): a "Give up" button, a progress bar over the whole run's time and the time left on it ("2:29").
-  Then the exercise's name in grey, a big title for the step ("Get ready", "Set 2 of 3" or "Rest"), one dot per set
-  (done, current, to do), a countdown ring, a cue in big letters and the instruction card. The bar and the ring move
+  Then the exercise's name as a very big title ("Rest" during a rest), one dot per set (done, current, to do; screen
+  readers get "Set 2 of 3"), a countdown ring, a cue in big letters and the instruction card. The bar and the ring move
   at an even pace (CSS animations, kept under reduced motion since they show the time). The cue says what to do:
-  "Get in position" to get ready, "As many good reps as you can" during a set, "Breathe and shake it out" during a
+  "Get in position" to get ready, "Don't leave the app" during a set, "Breathe and shake it out" during a
   rest. During a rest the whole screen turns deep green and the card starts with "Up next: set 3 of 3". The last
   3 seconds of every countdown stand out: one short beep each, the ring turns orange, the time gives way to one big
   digit that pops in, and the cue becomes "Almost there!" in a set or "Get in position" in a rest. A longer, higher

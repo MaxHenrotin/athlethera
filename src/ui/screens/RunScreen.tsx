@@ -12,7 +12,7 @@ const sum = (list: Phase[]) => list.reduce((total, p) => total + p.seconds, 0);
 
 /** What to do right now, in a few words. */
 function cue(kind: Phase['kind'], left: number): string {
-  if (kind === 'set') return left > FINAL_SECONDS ? 'As many good reps as you can' : 'Almost there!';
+  if (kind === 'set') return left > FINAL_SECONDS ? "Don't leave the app" : 'Almost there!';
   return kind === 'rest' && left > FINAL_SECONDS ? 'Breathe and shake it out' : 'Get in position';
 }
 
@@ -35,7 +35,7 @@ function Dial({ seconds, left }: { seconds: number; left: number }) {
 
 function SetDots({ exercise, done }: { exercise: Exercise; done: number }) {
   return (
-    <div className={s.dots} aria-hidden="true">
+    <div className={s.dots} role="img" aria-label={`Set ${done + 1} of ${exercise.sets}`}>
       {Array.from({ length: exercise.sets }, (_, i) => (
         <span key={i} className={`${s.dot} ${i < done ? s.dotDone : i === done ? s.dotNow : ''}`} />
       ))}
@@ -64,8 +64,7 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
         <span className={s.left} role="timer" aria-label="Time left">{formatSeconds(total - before - phase.seconds + left)}</span>
       </div>
       <div className={s.body}>
-        <p className={s.name}>{exercise.name}</p>
-        <h2 className={s.phase}>{phase.kind === 'ready' ? 'Get ready' : rest ? 'Rest' : `Set ${phase.set} of ${exercise.sets}`}</h2>
+        <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
         <SetDots exercise={exercise} done={phase.set - 1} />
         <Dial seconds={phase.seconds} left={left} />
         <p className={s.cue}>{cue(phase.kind, left)}</p>

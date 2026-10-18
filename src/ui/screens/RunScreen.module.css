@@ -10,8 +10,7 @@
 .left { font: 20px var(--font-display); min-width: 44px; text-align: right; }
 
 .body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 16px calc(20px + var(--safe-b)); text-align: center; }
-.name { font: 800 17px var(--font-body); color: var(--muted); overflow-wrap: anywhere; }
-.phase { font: 40px/1 var(--font-display); }
+.title { font: 46px/1.05 var(--font-display); overflow-wrap: anywhere; text-wrap: balance; }
 .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .dot { width: 20px; height: 20px; border-radius: 50%; border: var(--outline); background: #fff; }
 .dotDone { background: var(--leaf); }
@@ -44,8 +43,7 @@
 .next + p { margin-top: 4px; }
 
 .rest { background: var(--mint-deep); color: #fff; }
-.rest .name { color: #d4f5e9; }
-.rest .phase { -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
+.rest .title { -webkit-text-stroke: 1.5px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
 .rest .arc { stroke: #ffc629; }
 .rest .final .arc { stroke: #ff8a3d; }
 .confirmTitle { font: 24px/1.1 var(--font-display); color: var(--ink); }

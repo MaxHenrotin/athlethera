@@ -94,17 +94,19 @@ describe('a run', () => {
   it('plays every countdown on its own, with no way to skip, then gives the chest', async () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
-    expect(screen.getByText('Get ready')).toBeTruthy();
+    const title = () => screen.getByRole('heading', { level: 2 }).textContent;
+    const set = () => screen.getByRole('img', { name: /^Set \d of 2$/ }).getAttribute('aria-label');
+    expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
     expect(screen.getByText('Get in position')).toBeTruthy();
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Give up']);
     await wait(3);
-    expect(screen.getByText('Set 1 of 2')).toBeTruthy();
-    expect(screen.getByText('As many good reps as you can')).toBeTruthy();
+    expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
+    expect(screen.getByText("Don't leave the app")).toBeTruthy();
     await wait(10);
-    expect(screen.getByText('Rest')).toBeTruthy();
+    expect([title(), set()]).toEqual(['Rest', 'Set 2 of 2']);
     expect(screen.getByText('Up next: set 2 of 2')).toBeTruthy();
     await wait(5);
-    expect(screen.getByText('Set 2 of 2')).toBeTruthy();
+    expect([title(), set()]).toEqual(['Bridge', 'Set 2 of 2']);
     await wait(10);
     expect(screen.getByRole('heading', { name: 'Bridge done!' })).toBeTruthy();
     expect(rewards()).toEqual(['Streak +1', 'Plants growing', '1 chest earned']);
