@@ -4,6 +4,8 @@
   padding: 4px 12px 4px 6px; box-shadow: 0 4px 0 var(--ink);
   font: 20px var(--font-display); color: var(--ink);
 }
+.pillButton { cursor: pointer; transition: transform .08s, box-shadow .08s; }
+.pillButton:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
 .pillIcon { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-size: 17px; background: #ffe1d1; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;

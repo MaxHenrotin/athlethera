@@ -141,6 +141,24 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
   );
 }
 
+/** The bubble under the streak: how the app works, in four lines. */
+function Rules() {
+  return (
+    <div className={s.rules} role="dialog" aria-labelledby="rules-title">
+      <h3 id="rules-title" className={s.rulesTitle}>How it works</h3>
+      <ul className={s.rulesList}>
+        <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
+        <li><span className={`${s.ruleIcon} ${s.ruleFire}`}>🔥</span>One exercise done a day keeps your streak. Miss a day and it's back to 0.</li>
+        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest, 3 a day at most. Open them in Athlepolis.</li>
+        <li>
+          <span className={s.ruleIcon}><img src={chestUrl} alt="" /><span className={s.bonusCount}>+1</span></span>
+          Streak bonus: +1 chest every 7th day, +2 every 30th.
+        </li>
+      </ul>
+    </div>
+  );
+}
+
 export function PathScreen() {
   const { ui } = useApp();
   const state = useSave((x) => x.save);
@@ -150,7 +168,8 @@ export function PathScreen() {
   const days = pathDays(state, today);
   const places = islandLayout(days.map((d) => d.exercises.length));
   const streak = currentStreak(state.days, today);
-  const [open, setOpen] = useState<Open | null>(null);
+  /** The one bubble open: a cube's, or the rules under the streak. */
+  const [open, setOpen] = useState<Open | 'rules' | null>(null);
   const todayRef = useRef<HTMLDivElement>(null);
   /** The rewards' chests fly from the cube of their exercise to the chest of the top bar. */
   const fromRef = useRef<HTMLButtonElement>(null);
@@ -181,20 +200,27 @@ export function PathScreen() {
     if (notice) ui.getState().setNotice(null);
   }
 
-  const opened = open && state.exercises.find((e) => e.id === open.id);
-  const left = open ? Math.min(Math.max(open.x, BUBBLE_HALF), PATH_WIDTH - BUBBLE_HALF) : 0;
+  function toggleRules() {
+    dismiss();
+    if (open !== 'rules') setOpen('rules');
+  }
+
+  const cube = open === 'rules' ? null : open;
+  const opened = cube && state.exercises.find((e) => e.id === cube.id);
+  const left = cube ? Math.min(Math.max(cube.x, BUBBLE_HALF), PATH_WIDTH - BUBBLE_HALF) : 0;
   const last = places[places.length - 1];
 
   return (
     <section className={s.screen}>
       <header className={s.hud}>
-        <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed > 0} />
+        <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed > 0} open={open === 'rules'} onClick={toggleRules} />
         <CollectLink hidden={rewards ? rewards.chests - landed : 0} bump={landed > 0} chestRef={chestRef} />
       </header>
       {flight && rewards && Array.from({ length: rewards.chests }, (_, i) => i >= landed && (
         <img key={i} className={s.flying} src={chestUrl} alt="" onAnimationEnd={() => setLanded(i + 1)}
           style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px`, animationDelay: `${0.5 + i * 0.4}s` } as React.CSSProperties} />
       ))}
+      {open === 'rules' && <Rules />}
       {notice && <p className={s.notice} role="alert" onClick={dismiss}>{notice}</p>}
       <div className={s.scroll} aria-label="Your path" onClick={dismiss}>
         <div className={s.column} style={{ height: last.top + last.height + TAIL }}>
@@ -213,9 +239,9 @@ export function PathScreen() {
               growth={rewards?.day === day.day ? rewards : null} fromRef={fromRef} onOpen={setOpen}
               onAdd={day.isToday && day.status === 'today' && day.exercises.length === 0 ? () => ui.getState().setTab('exercises') : null} />
           ))}
-          {opened && open && (
+          {opened && cube && (
             <div className={s.bubble} role="dialog" aria-label={opened.name} onClick={(ev) => ev.stopPropagation()}
-              style={{ left, top: open.y - 52, '--arrow': `${open.x - left}px` } as React.CSSProperties}>
+              style={{ left, top: cube.y - 52, '--arrow': `${cube.x - left}px` } as React.CSSProperties}>
               <ExerciseTime exercise={opened} className={s.bubbleTime} />
               <div className={s.bubbleText}>
                 <h3 className={s.bubbleName}>{opened.name}</h3>
@@ -223,7 +249,7 @@ export function PathScreen() {
               </div>
               <button className={s.play} aria-label={`Start ${opened.name}`} onClick={() => {
                 unlockSound();
-                ui.getState().setOverlay({ screen: 'run', id: opened.id, day: open.day });
+                ui.getState().setOverlay({ screen: 'run', id: opened.id, day: cube.day });
               }}>
                 <Play />
               </button>

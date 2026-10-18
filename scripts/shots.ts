@@ -89,6 +89,9 @@ async function main() {
     await tap(/^Exercises$/);
     await shot('05-exercises');
     await tap(/^Path$/);
+    await tap(/day streak$/);
+    await shot('05b-rules');
+    await tap(/day streak$/);
     await tap('Glute bridge, today: to do');
     await shot('06-bubble');
 

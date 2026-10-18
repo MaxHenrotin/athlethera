@@ -178,6 +178,11 @@ bar.
     lands, then pops to the new one.
   - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
+  - A tap on the streak pill opens a bubble under it, "How it works", with four lines, each behind its icon (teal ▶,
+    🔥, a chest, a chest with "+1"): "Do each exercise to the end. Leaving the app cancels it.", "One exercise done a
+    day keeps your streak. Miss a day and it's back to 0.", "Each exercise done earns a chest, 3 a day at most. Open
+    them in Athlepolis." and "Streak bonus: +1 chest every 7th day, +2 every 30th." A tap anywhere else, or on the pill
+    again, closes it. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
   - After a run cancelled by leaving the app, a light red notice above the path says "Bridge cancelled: you left the
     app!" in big dark letters, centred, until the next tap.
   - Beside each island, on the side it sways away from, a white voxel cloud floats in the sky, a little faded and

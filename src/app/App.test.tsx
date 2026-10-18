@@ -88,6 +88,27 @@ describe('the path', () => {
     await click(screen.getByLabelText('Your path'));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+  it('explains the rules from the streak, in a bubble closed by a tap elsewhere or on the streak again', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('0 day streak'));
+    const rules = screen.getByRole('dialog', { name: 'How it works' });
+    expect(within(rules).getByText(/3 a day at most/)).toBeTruthy();
+    await click(screen.getByLabelText('Your path'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await click(button('0 day streak'));
+    await click(button('0 day streak'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  it('shows one bubble at a time', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('Bridge, today: to do'));
+    await click(button('0 day streak'));
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(screen.getByRole('dialog', { name: 'How it works' })).toBeTruthy();
+    await click(button('Bridge, today: to do'));
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(screen.getByRole('dialog', { name: 'Bridge' })).toBeTruthy();
+  });
 });
 
 describe('a run', () => {
