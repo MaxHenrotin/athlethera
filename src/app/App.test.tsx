@@ -99,6 +99,18 @@ describe('the path', () => {
     await click(button('0 day streak'));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+  it('suggests the home screen in a browser tab, not in the installed app', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('0 day streak'));
+    expect(within(screen.getByRole('dialog')).getByText(/Add Athlethera to your home screen/)).toBeTruthy();
+  });
+  it('leaves the home screen out of the rules in the installed app', async () => {
+    const installed = vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ matches: media === '(display-mode: standalone)', media } as MediaQueryList));
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('0 day streak'));
+    expect(within(screen.getByRole('dialog')).queryByText(/home screen/)).toBeNull();
+    installed.mockRestore();
+  });
   it('marks the streak with a red ! until the rules are opened once', async () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
     expect(button('0 day streak').textContent).toContain('!');

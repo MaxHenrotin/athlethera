@@ -178,12 +178,13 @@ bar.
     lands, then pops to the new one.
   - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
-  - A tap on the streak pill opens a bubble under it, "How it works", with five lines, each behind its icon (💪, 🗓️,
-    teal ▶, 🔥, a chest): "Add simple exercises to do every day, for your shape or your therapy. Ask your physio which
-    ones.", "What's planned for today stays. Removing an exercise starts tomorrow.", "Do each exercise to the end.
-    Leaving the app cancels it.", "One exercise done a day keeps your streak. Miss a day and it's back to 0." and "Each
-    exercise done earns a chest (3 a day at most) and grows a plant on today's island." A tap anywhere else, or on the
-    pill again, closes it. Until the rules are opened once (`rulesSeen` in the save), the pill wears a red "!" on its
+  - A tap on the streak pill opens a bubble under it, "How it works", with a line behind each icon (💪, 🗓️, teal ▶,
+    🔥, a chest, 📲): "Add simple exercises to do every day, for your shape or your therapy. Ask your physio which
+    ones.", "Today's exercises are locked in. Removing one takes effect tomorrow.", "Do each exercise to the end.
+    Leaving the app cancels it.", "One exercise done a day keeps your streak. Miss a day and it's back to 0.", "Each
+    exercise done earns a chest (3 a day at most) and grows a plant on today's island." and, in a browser tab only (not
+    once installed, `display-mode: standalone`), "Add Athlethera to your home screen: Share › Add to Home Screen on
+    iPhone, menu › Install app on Android." A tap anywhere else, or on the pill again, closes it. Until the rules are opened once (`rulesSeen` in the save), the pill wears a red "!" on its
     corner, so the player knows it can be tapped. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
   - After a run cancelled by leaving the app, a light red notice above the path says "Bridge cancelled: you left the
     app!" in big dark letters, centred, until the next tap.
