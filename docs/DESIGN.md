@@ -173,8 +173,8 @@ bar.
     lands, then pops to the new one.
   - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
-  - After a run cancelled by leaving the app, a red notice above the path says "Bridge cancelled: you left the app!"
-    in big white letters, centred, until the next tap.
+  - After a run cancelled by leaving the app, a light red notice above the path says "Bridge cancelled: you left the
+    app!" in big dark letters, centred, until the next tap.
   - Below the last island, the trail fades out.
 - **Run** (overlay): a "Give up" button, a progress bar over the whole run's time and the time left on it ("2:29").
   Below, one white card with the exercise's name as a big title ("Rest" during a rest) over its instruction, a
