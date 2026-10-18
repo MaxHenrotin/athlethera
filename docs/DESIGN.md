@@ -159,7 +159,8 @@ bar.
   - Its look is the day's status. Today, before anything is done: pale, yellowish grass and nothing growing. Once an
     exercise is done that day: green grass, and for each exercise done a tree or a bush plus three pink, yellow or
     white flowers (drawn from the day and the exercise), so the island fills up and blooms as the day goes. A past day
-    without any: a dead island, grey-brown ash with dead trees and dry grass. The days to come: white clouds.
+    without any: a dead island, grey-brown ash with dead trees and dry grass, on the same grey rock as the others.
+    The days to come: white clouds.
   - Each exercise of the day is a cube standing on the island: white with a blue ▶ and hopping when it is still to do
     today, green with ✓ once done, red with ✗ when a past day missed it, a dashed outline on the days to come. Cubes
     stand at random spots (tried again until they all fit), so they never touch. Plants never hide them, but stand in

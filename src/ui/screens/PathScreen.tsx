@@ -30,7 +30,7 @@ const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'de
 const PALETTE: Record<IslandMode, { top: [string, string]; side: string; base: string; under: [string, string] }> = {
   alive: { top: ['#7ed957', '#77d351'], side: '#8b5a2b', base: '#5d6470', under: ['#535a66', '#4a505b'] },
   neutral: { top: ['#dcd59b', '#d7d095'], side: '#a88b62', base: '#8a8f99', under: ['#7d828c', '#71767f'] },
-  dead: { top: ['#6e655e', '#776a58'], side: '#3e332c', base: '#26222a', under: ['#1f1b22', '#18151b'] },
+  dead: { top: ['#6e655e', '#776a58'], side: '#3e332c', base: '#5d6470', under: ['#535a66', '#4a505b'] },
   cloud: { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6', under: ['#c3cfdc', '#b8c5d3'] },
 };
 
