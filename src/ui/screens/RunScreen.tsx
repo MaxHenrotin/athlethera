@@ -70,8 +70,8 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
         <div className={s.target}>
           <Dial seconds={phase.seconds} left={left} />
           <SetDots exercise={exercise} done={phase.set - 1} />
-          <p className={s.cue}>{cue(phase.kind, left)}</p>
         </div>
+        <p className={s.cue}>{cue(phase.kind, left)}</p>
       </div>
     </section>
   );
