@@ -27,6 +27,12 @@ describe('exerciseError', () => {
     expect(exerciseError(exercise('a', { seconds: 1000 }))).toBe('Seconds: from 1 to 999.');
     expect(exerciseError(exercise('a', { restSeconds: -1 }))).toBe('Rest: from 0 to 600 seconds.');
   });
+  it('lasts 2 min at least, sets and rests together', () => {
+    expect(exerciseError(exercise('a', { sets: 1, seconds: 119 }))).toBe('2 min at least in all.');
+    expect(exerciseError(exercise('a', { sets: 3, seconds: 30, restSeconds: 10 }))).toBe('2 min at least in all.');
+    expect(exerciseError(exercise('a', { sets: 1, seconds: 120 }))).toBeNull();
+    expect(exerciseError(exercise('a', { sets: 2, seconds: 10, restSeconds: 100 }))).toBeNull();
+  });
 });
 
 describe('saveExercise', () => {

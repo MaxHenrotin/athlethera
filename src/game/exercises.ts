@@ -1,6 +1,10 @@
 import { addDays } from './clock';
+import { exerciseSeconds } from './run';
 import { addFrom, exercisesOn, MAX_ACTIVE_EXERCISES, removeFrom, replaceFrom, replaceOn, setOn, tooManyActive } from './schedule';
 import type { Exercise, SaveState } from './state';
+
+/** The shortest run an exercise may have, sets and rests together, so a chest always takes a couple of minutes. */
+export const MIN_EXERCISE_SECONDS = 120;
 
 const inRange = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
 
@@ -10,6 +14,7 @@ export function exerciseError(e: Exercise): string | null {
   if (!inRange(e.sets, 1, 20)) return 'Sets: from 1 to 20.';
   if (!inRange(e.seconds, 1, 999)) return 'Seconds: from 1 to 999.';
   if (!inRange(e.restSeconds, 0, 600)) return 'Rest: from 0 to 600 seconds.';
+  if (exerciseSeconds(e) < MIN_EXERCISE_SECONDS) return '2 min at least in all.';
   return null;
 }
 

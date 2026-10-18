@@ -31,6 +31,9 @@ streak freezes, sound.
   in seconds. Every exercise is timed: the player does as many good reps as they can in each set.
 - Limits: a name is required; sets 1 to 20; seconds per set 1 to 999; rest 0 to 600 s; whole numbers only. Texts are
   trimmed. New exercises default to 3 sets of 30 s with 30 s rest.
+- A run lasts 2 min at least, sets and rests together (`MIN_EXERCISE_SECONDS`), so a chest always takes a couple of
+  minutes in the app: "2 min at least in all." Exercises saved before this rule still run as they are, but saving a
+  change to one asks for the 2 min.
 - An exercise never changes once saved. Changing its settings saves a new version that replaces it in the list; past
   days keep the version they had. A version knows the one it replaced (`replaces`) and keeps the date the exercise
   was first added (`addedAt`).

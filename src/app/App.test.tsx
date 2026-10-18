@@ -311,7 +311,7 @@ describe('my exercises', () => {
   });
   it('saves an edit as a new exercise, leaving the past days as they were', async () => {
     const days = { '2026-10-15': rec(1, ['a']) };
-    await renderApp({ initial: stateWith({ active: [bridge], firstDay: '2026-10-15', days }) });
+    await renderApp({ initial: stateWith({ active: [exercise('a', { name: 'Bridge' })], firstDay: '2026-10-15', days }) });
     await click(button('Exercises'));
     await click(button('Edit Bridge'));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Glute bridge' } });
