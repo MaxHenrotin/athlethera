@@ -192,7 +192,7 @@ bar.
   Every text is centred. The card sits halfway between the top bar and the ring, the cue halfway between the dots
   and the bottom. The bar and the ring move
   at an even pace (CSS animations, kept under reduced motion since they show the time). The cue says what to do:
-  "Get in position" to get ready, "Don't leave the app" during a set, "Breathe and shake it out" during a
+  "Get in position" to get ready, "Do your reps, don't leave the app" during a set, "Breathe and shake it out" during a
   rest. During a rest the whole screen turns deep green and the card adds "Up next: set 3 of 3" under its title. The last
   3 seconds of every countdown stand out: one short beep each, the ring turns orange, the time gives way to one big
   digit that pops in, and the cue becomes "Almost there!" in a set or "Get in position" in a rest. A longer, higher

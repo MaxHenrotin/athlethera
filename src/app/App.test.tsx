@@ -140,7 +140,7 @@ describe('a run', () => {
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Give up']);
     await wait(3);
     expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
-    expect(screen.getByText("Don't leave the app")).toBeTruthy();
+    expect(screen.getByText("Do your reps, don't leave the app")).toBeTruthy();
     await wait(10);
     expect([title(), set()]).toEqual(['Rest', 'Set 2 of 2']);
     expect(screen.getByText('Up next: set 2 of 2')).toBeTruthy();

@@ -12,7 +12,7 @@ const sum = (list: Phase[]) => list.reduce((total, p) => total + p.seconds, 0);
 
 /** What to do right now, in a few words. */
 function cue(kind: Phase['kind'], left: number): string {
-  if (kind === 'set') return left > FINAL_SECONDS ? "Don't leave the app" : 'Almost there!';
+  if (kind === 'set') return left > FINAL_SECONDS ? "Do your reps, don't leave the app" : 'Almost there!';
   return kind === 'rest' && left > FINAL_SECONDS ? 'Breathe and shake it out' : 'Get in position';
 }
 
