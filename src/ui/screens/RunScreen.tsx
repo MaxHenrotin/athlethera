@@ -20,14 +20,12 @@ function cue(kind: Phase['kind'], left: number): string {
 function Dial({ seconds, left }: { seconds: number; left: number }) {
   const final = left <= FINAL_SECONDS;
   return (
-    <div className={s.target}>
-      <div className={`${s.ring} ${final ? s.final : ''}`}>
-        <svg className={s.dial} viewBox="0 0 100 100" aria-hidden="true">
-          <circle className={s.arc} cx="50" cy="50" r="41.5" pathLength="1" style={{ '--d': `${seconds}s` } as React.CSSProperties} />
-        </svg>
-        <div className={s.ringInner}>
-          {final ? <span key={left} className={s.count}>{left}</span> : formatSeconds(left)}
-        </div>
+    <div className={`${s.ring} ${final ? s.final : ''}`}>
+      <svg className={s.dial} viewBox="0 0 100 100" aria-hidden="true">
+        <circle className={s.arc} cx="50" cy="50" r="41.5" pathLength="1" style={{ '--d': `${seconds}s` } as React.CSSProperties} />
+      </svg>
+      <div className={s.ringInner}>
+        {final ? <span key={left} className={s.count}>{left}</span> : formatSeconds(left)}
       </div>
     </div>
   );
@@ -64,10 +62,12 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
         <span className={s.left} role="timer" aria-label="Time left">{formatSeconds(total - before - phase.seconds + left)}</span>
       </div>
       <div className={s.body}>
-        <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
-        <SetDots exercise={exercise} done={phase.set - 1} />
-        <Dial seconds={phase.seconds} left={left} />
         <p className={s.cue}>{cue(phase.kind, left)}</p>
+        <div className={s.target}>
+          <Dial seconds={phase.seconds} left={left} />
+          <SetDots exercise={exercise} done={phase.set - 1} />
+        </div>
+        <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
         {(rest || exercise.instruction) && (
           <div className={`${c.card} ${s.instruction}`}>
             {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}

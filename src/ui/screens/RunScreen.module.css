@@ -16,7 +16,9 @@
 .dotDone { background: var(--leaf); }
 .dotNow { background: #ffc629; }
 
-.target { flex: 1; display: grid; place-items: center; min-height: 180px; }
+/* The ring, the dots, the title and the card stay together, centred in the room below the cue. */
+.target { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.body::after { content: ''; margin-top: auto; }
 .ring {
   --size: min(320px, 34dvh, calc(100vw - 80px)); position: relative; width: var(--size); height: var(--size); border-radius: 50%;
   border: 4px solid var(--ink); background: #fff; box-shadow: 0 6px 0 var(--ink);
@@ -38,8 +40,8 @@
 @keyframes count { from { scale: 1.5; opacity: .4; } }
 
 .cue { font: min(26px, 6.5vw)/1.1 var(--font-display); text-wrap: balance; }
-.instruction { width: 100%; max-width: 440px; padding: 14px 18px; font: 800 19px/1.35 var(--font-body); text-align: left; color: var(--ink); }
-.next { font: 18px var(--font-display); color: var(--mint-deep); }
+.instruction { width: 100%; max-width: 440px; padding: 12px 16px; font: 800 17px/1.35 var(--font-body); text-align: left; color: var(--ink); }
+.next { font: 17px var(--font-display); color: var(--mint-deep); }
 .next + p { margin-top: 4px; }
 
 .rest { background: var(--mint-deep); color: #fff; }
