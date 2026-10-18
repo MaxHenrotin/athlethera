@@ -19,6 +19,8 @@ export type SaveStoreState = {
   removeExercise(id: string): Promise<void>;
   /** Records a finished run of the exercise today. */
   validateExercise(id: string): Promise<void>;
+  /** Records that the rules were opened, so the streak drops its "!". */
+  seeRules(): Promise<void>;
 };
 
 /** The save, backed by a repository: every change is one atomic read-modify-write, so a failed write loses nothing. */
@@ -54,6 +56,7 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
     setPlan: (id, plan) => change((s) => setPlan(s, id, plan, today())),
     removeExercise: (id) => change((s) => removeExercise(s, id, today())),
     validateExercise: (id) => change((s) => validateExercise(s, id, clock.now())),
+    seeRules: () => change((s) => (s.rulesSeen ? null : { ...s, rulesSeen: true })),
   }));
   return store;
 }

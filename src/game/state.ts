@@ -1,4 +1,4 @@
-export const STATE_VERSION = 4;
+export const STATE_VERSION = 5;
 
 /**
  * One version of a timed exercise: each set lasts `seconds`, and the player does as many good reps as they can in that
@@ -42,7 +42,9 @@ export interface SaveState {
   firstDay: string | null;
   /** Today's exercises as planned before the first change made today; only these can never leave today. */
   planned: { day: string; ids: string[] } | null;
+  /** Whether the rules were ever opened: until then, the streak wears a red "!". */
+  rulesSeen: boolean;
 }
 
 export const createInitialState = (): SaveState =>
-  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null });
+  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false });

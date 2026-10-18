@@ -178,11 +178,13 @@ bar.
     lands, then pops to the new one.
   - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
-  - A tap on the streak pill opens a bubble under it, "How it works", with four lines, each behind its icon (💪,
+  - A tap on the streak pill opens a bubble under it, "How it works", with five lines, each behind its icon (💪, 🗓️,
     teal ▶, 🔥, a chest): "Add simple exercises to do every day, for your shape or your therapy. Ask your physio which
-    ones.", "Do each exercise to the end. Leaving the app cancels it.", "One exercise done a day keeps your streak.
-    Miss a day and it's back to 0." and "Each exercise done earns a chest, 3 a day at most." A tap anywhere else, or on
-    the pill again, closes it. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
+    ones.", "What's planned for today stays. Removing an exercise starts tomorrow.", "Do each exercise to the end.
+    Leaving the app cancels it.", "One exercise done a day keeps your streak. Miss a day and it's back to 0." and "Each
+    exercise done earns a chest (3 a day at most) and grows a plant on today's island." A tap anywhere else, or on the
+    pill again, closes it. Until the rules are opened once (`rulesSeen` in the save), the pill wears a red "!" on its
+    corner, so the player knows it can be tapped. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
   - After a run cancelled by leaving the app, a light red notice above the path says "Bridge cancelled: you left the
     app!" in big dark letters, centred, until the next tap.
   - Beside each island, on the side it sways away from, a white voxel cloud floats in the sky, a little faded and
@@ -269,22 +271,23 @@ bar.
 - Components stay thin: they read the stores through `useSave`, `useUi` and `useToday` (the day key, re-read every
   30 s so the app turns over at midnight) and call store actions.
 
-### Save format (version 4)
+### Save format (version 5)
 
 ```ts
 {
-  version: 4,
+  version: 5,
   exercises: { id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }[],  // every version ever saved
   list: string[],                       // the Exercises tab: current versions, active or paused
   schedule: Record<'YYYY-MM-DD', string[]>,  // the exercises of each day, from that key on
   days: Record<'YYYY-MM-DD', { done: string[], chests }>,
   firstDay: 'YYYY-MM-DD' | null,       // set on the first load
   planned: { day, ids } | null,        // today's exercises before the first change made today
+  rulesSeen: boolean,                  // the rules were opened once: the streak drops its "!"
 }
 ```
 
 `migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save if
-nothing is left). It also reads the older versions. Version 3 had no `replaces` (none is known) and no `planned`.
+nothing is left). It also reads the older versions. Version 4 had no `rulesSeen` (false). Version 3 had no `replaces` (none is known) and no `planned`.
 Version 2 had an `active` flag on each exercise and no schedule: every exercise goes in the list and the active ones
 (the first 7) are on every day since `firstDay`. Version 1 also had exercises counted in reps (dropped), the time per
 set in `amount`, more fields in each day's record, and a running session (dropped). A save with a higher version

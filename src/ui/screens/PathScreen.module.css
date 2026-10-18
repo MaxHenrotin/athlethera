@@ -112,6 +112,7 @@
 .rulePlay { border-radius: 10px; border: 2px solid var(--ink); background: var(--teal); color: #fff; }
 .rulePlay svg { width: 16px; height: 16px; margin-left: 2px; }
 .ruleFire { border-radius: 10px; background: #ffe1d1; font-size: 19px; }
+.ruleCalendar { border-radius: 10px; background: #f1eff8; font-size: 19px; }
 .ruleArm { border-radius: 10px; background: #e3f7ef; font-size: 19px; }
 
 /* The bubble over a tapped cube: what the exercise is, and the button that starts it. */

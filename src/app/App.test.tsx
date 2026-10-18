@@ -99,6 +99,14 @@ describe('the path', () => {
     await click(button('0 day streak'));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+  it('marks the streak with a red ! until the rules are opened once', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    expect(button('0 day streak').textContent).toContain('!');
+    await click(button('0 day streak'));
+    await click(button('0 day streak'));
+    expect(button('0 day streak').textContent).not.toContain('!');
+    expect((await repo.load()).rulesSeen).toBe(true);
+  });
   it('shows one bubble at a time', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await click(button('Bridge, today: to do'));

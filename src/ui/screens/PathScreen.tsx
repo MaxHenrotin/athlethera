@@ -141,23 +141,24 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
   );
 }
 
-/** The bubble under the streak: how the app works, in four lines. */
+/** The bubble under the streak: how the app works, in five lines. */
 function Rules() {
   return (
     <div className={s.rules} role="dialog" aria-labelledby="rules-title">
       <h3 id="rules-title" className={s.rulesTitle}>How it works</h3>
       <ul className={s.rulesList}>
         <li><span className={`${s.ruleIcon} ${s.ruleArm}`}>💪</span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
+        <li><span className={`${s.ruleIcon} ${s.ruleCalendar}`}>🗓️</span>What's planned for today stays. Removing an exercise starts tomorrow.</li>
         <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleFire}`}>🔥</span>One exercise done a day keeps your streak. Miss a day and it's back to 0.</li>
-        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest, 3 a day at most.</li>
+        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest (3 a day at most) and grows a plant on today's island.</li>
       </ul>
     </div>
   );
 }
 
 export function PathScreen() {
-  const { ui } = useApp();
+  const { save, ui } = useApp();
   const state = useSave((x) => x.save);
   const notice = useUi((u) => u.notice);
   const rewards = useUi((u) => u.rewards);
@@ -199,7 +200,9 @@ export function PathScreen() {
 
   function toggleRules() {
     dismiss();
-    if (open !== 'rules') setOpen('rules');
+    if (open === 'rules') return;
+    setOpen('rules');
+    void save.getState().seeRules();
   }
 
   const cube = open === 'rules' ? null : open;
@@ -210,7 +213,8 @@ export function PathScreen() {
   return (
     <section className={s.screen}>
       <header className={s.hud}>
-        <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed > 0} open={open === 'rules'} onClick={toggleRules} />
+        <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed > 0} unseen={!state.rulesSeen}
+          open={open === 'rules'} onClick={toggleRules} />
         <CollectLink hidden={rewards ? rewards.chests - landed : 0} bump={landed > 0} chestRef={chestRef} />
       </header>
       {flight && rewards && Array.from({ length: rewards.chests }, (_, i) => i >= landed && (

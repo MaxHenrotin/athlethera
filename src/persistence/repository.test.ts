@@ -27,6 +27,13 @@ describe('migrate', () => {
     expect(migrate(structuredClone(planned))).toEqual(planned);
     expect(migrate({ ...saved, planned: { day: 3 } }).planned).toBeNull();
   });
+  it('keeps whether the rules were opened', () => {
+    expect(migrate({ ...saved, rulesSeen: true }).rulesSeen).toBe(true);
+  });
+  it('reads a version 4 save: the rules were never opened', () => {
+    const v4 = { ...saved, version: 4, rulesSeen: undefined };
+    expect(migrate(v4)).toEqual({ ...saved, rulesSeen: false });
+  });
   it('reads a version 3 save: no version replaced another, nothing planned yet', () => {
     const v3 = {
       version: 3, firstDay: '2026-10-01', list: ['a'], schedule: { '2026-10-01': ['a'] }, days: {},

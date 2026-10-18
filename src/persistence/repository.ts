@@ -73,5 +73,6 @@ export function migrate(stored: unknown): SaveState {
     days: Object.fromEntries(entries(raw.days).flatMap(([k, d]) => (isDayRecord(d) ? [[k, dayRecord(d)]] : []))),
     firstDay: isStr(raw.firstDay) ? raw.firstDay : null,
     planned: isObj(raw.planned) && isStr(raw.planned.day) && isStrList(raw.planned.ids) ? { day: raw.planned.day, ids: known(raw.planned.ids) } : null,
+    rulesSeen: raw.rulesSeen === true,
   };
 }
