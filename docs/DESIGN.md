@@ -163,8 +163,8 @@ bar.
     today, green with ✓ once done, red with ✗ when a past day missed it, a dashed outline on the days to come. Cubes
     stand at random spots (tried again until they all fit), so they never touch. Plants never hide them, but stand in
     front of them when they overlap (a plant growing).
-  - A tap on a cube opens a bubble above it with the time column, the name, the summary chips and a teal ▶ button that starts the
-    run. A tap anywhere else closes it. Every cube of today and of past days can be started.
+  - A tap on a cube opens a bubble above it with the time column, the name, the summary chips and a teal ▶ button
+    that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
     new plant and its flowers shoot up on today's island to twice their final size over 4 s, then shrink back to it in
     the last second. After the day's first exercise, the grass turns from yellow to green over the same 5 s. Each chest
