@@ -1,0 +1,15 @@
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 1px 8px; border: 2px solid var(--ink); border-radius: 9px; background: #f1eff8;
+  font: 800 13px/1.4 var(--font-body); white-space: nowrap;
+}
+.sets { background: #c9f2e3; }
+/* Colour emoji: some systems would otherwise draw ☕ and ⏱ in black from a text font. */
+.icon { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+/* Full height, cut off from the rest by a single line; the card or bubble rounds its outer corners. */
+.time {
+  flex: none; align-self: stretch; min-width: 64px; padding: 0 8px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 2px; background: #e3f7ef; border-right: var(--outline);
+  font: 18px var(--font-display); color: var(--mint-deep);
+}
+.clock { font-size: 26px; line-height: 1; }

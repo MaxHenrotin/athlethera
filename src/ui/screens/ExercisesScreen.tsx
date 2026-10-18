@@ -1,7 +1,7 @@
 import { exerciseList, type Plan } from '../../game/exercises';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
-import { ExerciseChips } from '../components/ExerciseChips';
+import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
 import s from './ExercisesScreen.module.css';
 
 const STATUS = (p: Plan) => (p.today && p.next ? 'Active' : p.next ? 'From tomorrow' : p.today ? 'Paused from tomorrow' : 'Paused');
@@ -32,6 +32,7 @@ export function ExercisesScreen() {
           {list.map(({ exercise: e, plan, newToday }) => (
             <li key={e.id} className={`${c.card} ${s.item}`}>
               {/* A paused exercise fades out, but its edit button stays as clear as ever. */}
+              <ExerciseTime exercise={e} className={`${s.time} ${plan.next ? '' : s.paused}`} />
               <div className={`${s.content} ${plan.next ? '' : s.paused}`}>
                 <div className={s.top}>
                   <h3 className={s.name}>{e.name}</h3>

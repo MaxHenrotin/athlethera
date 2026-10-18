@@ -5,7 +5,7 @@ import type { Exercise } from '../../game/state';
 import { currentStreak } from '../../game/streak';
 import { useApp, useSave, useToday, useUi } from '../../state/StoreProvider';
 import { CollectLink } from '../components/CollectLink';
-import { ExerciseChips } from '../components/ExerciseChips';
+import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
 import { StreakPill } from '../components/StreakPill';
 import { dayLabel } from '../format';
 import { island, islandLayout, PATH_WIDTH, SQUASH, VOXEL, type Island, type IslandMode, type IslandPlace } from '../island';
@@ -14,7 +14,7 @@ import s from './PathScreen.module.css';
 /** Room under the last island, where the trail fades out: the path goes on, but no further than three weeks ahead. */
 const TAIL = 200;
 /** Half the bubble's width, plus a margin from the edge of the path. */
-const BUBBLE_HALF = 128;
+const BUBBLE_HALF = 158;
 /** How long the path plays a run's rewards: the plant takes 5 s to grow. */
 const REWARDS_MS = 5500;
 
@@ -206,6 +206,7 @@ export function PathScreen() {
           {opened && open && (
             <div className={s.bubble} role="dialog" aria-label={opened.name} onClick={(ev) => ev.stopPropagation()}
               style={{ left, top: open.y - 52, '--arrow': `${open.x - left}px` } as React.CSSProperties}>
+              <ExerciseTime exercise={opened} className={s.bubbleTime} />
               <div className={s.bubbleText}>
                 <h3 className={s.bubbleName}>{opened.name}</h3>
                 <ExerciseChips exercise={opened} />

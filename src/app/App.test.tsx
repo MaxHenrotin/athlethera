@@ -82,7 +82,8 @@ describe('the path', () => {
     await click(button('Bridge, today: to do'));
     const bubble = screen.getByRole('dialog', { name: 'Bridge' });
     const chips = within(bubble).getByRole('img', { name: '2 sets of 10 s, 5 s rest' });
-    expect(chips.textContent).toBe('2 × 10 s☕ 5 s⏱️ 0:25');
+    expect(chips.textContent).toBe('2 × 10 s☕ 5 s');
+    expect(within(bubble).getByRole('img', { name: '0:25 in all' })).toBeTruthy();
     await click(screen.getByLabelText('Your path'));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -255,6 +256,7 @@ describe('my exercises', () => {
     await click(button('Save'));
     expect(screen.getByText('Glute bridge')).toBeTruthy();
     expect(screen.getByRole('img', { name: '3 sets of 30 s, 30 s rest' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: '2:30 in all' })).toBeTruthy();
     await click(button('Path'));
     expect(button('Glute bridge, today: to do')).toBeTruthy();
   });
