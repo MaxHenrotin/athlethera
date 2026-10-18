@@ -24,6 +24,10 @@ export function phases(e: Exercise): Phase[] {
   return list;
 }
 
+/** How long a run of `e` lasts, getting ready aside. */
+export const exerciseSeconds = (e: Exercise) =>
+  phases(e).reduce((sum, p) => sum + (p.kind === 'ready' ? 0 : p.seconds), 0);
+
 /**
  * What a finished run of `id`, started from `day`'s island, does: it counts, or changes nothing because the exercise is
  * already done today or the run belongs to another day (even for an exercise that is also on today).

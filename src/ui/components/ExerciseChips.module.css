@@ -1,0 +1,8 @@
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  padding: 1px 8px; border: 2px solid var(--ink); border-radius: 9px; background: #f1eff8;
+  font: 800 13px/1.4 var(--font-body); white-space: nowrap;
+}
+.sets { background: #c9f2e3; }
+/* Colour emoji: some systems would otherwise draw ☕ and ⏱ in black from a text font. */
+.icon { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }

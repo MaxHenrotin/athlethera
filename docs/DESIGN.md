@@ -163,8 +163,8 @@ bar.
     today, green with ✓ once done, red with ✗ when a past day missed it, a dashed outline on the days to come. Cubes
     stand at random spots (tried again until they all fit), so they never touch. Plants never hide them, but stand in
     front of them when they overlap (a plant growing).
-  - A tap on a cube opens a bubble above it with the name, the summary ("3 sets of 30 s, 30 s rest") and a teal ▶
-    button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
+  - A tap on a cube opens a bubble above it with the name, the summary chips and a teal ▶ button that starts the
+    run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
     new plant and its flowers shoot up on today's island to twice their final size over 4 s, then shrink back to it in
     the last second. After the day's first exercise, the grass turns from yellow to green over the same 5 s. Each chest
@@ -189,10 +189,13 @@ bar.
   "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises earn chests.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
-  first and newest first: name (with a yellow "New" tag when it was put on today today and is not done yet), summary,
-  instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green
+  first and newest first: name (with a yellow "New" tag when it was put on today today and is not done yet), summary
+  chips, instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green
   when it is on the next days), and a big ✎ button centred on the right to edit. A paused exercise's card fades,
-  except its ✎ button. The empty state says "Add the exercises your physio gave you." with the Add button.
+  except its ✎ button. The summary chips, here and in the path's bubble: "3 × 30 s" on mint, then "☕ 30 s" for the
+  rest and "⏱️ 2:30" for the whole run (getting ready aside). A single set shows only the first chip, and a rest of
+  0 s drops the ☕ one. Screen readers get "3 sets of 30 s, 30 s rest". The empty state says "Add the exercises
+  your physio gave you." with the Add button.
 - **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
   (steps of 5), then a box with the "Today" and "Next days" switches (both on for a new exercise). A "Today" the rules
   lock is simply greyed out. Changed settings on an exercise done today add "Changes start tomorrow." Then Save, and

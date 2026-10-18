@@ -1,7 +1,7 @@
 import { exerciseList, type Plan } from '../../game/exercises';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
-import { exerciseSummary } from '../format';
+import { ExerciseChips } from '../components/ExerciseChips';
 import s from './ExercisesScreen.module.css';
 
 const STATUS = (p: Plan) => (p.today && p.next ? 'Active' : p.next ? 'From tomorrow' : p.today ? 'Paused from tomorrow' : 'Paused');
@@ -37,7 +37,7 @@ export function ExercisesScreen() {
                   <h3 className={s.name}>{e.name}</h3>
                   {newToday && <span className={s.newBadge}>New</span>}
                 </div>
-                <p className={s.summary}>{exerciseSummary(e)}</p>
+                <ExerciseChips exercise={e} />
                 {e.instruction && <p className={s.instruction}>{e.instruction}</p>}
                 <p className={`${s.status} ${plan.next ? s.statusOn : ''}`}>{STATUS(plan)}</p>
               </div>

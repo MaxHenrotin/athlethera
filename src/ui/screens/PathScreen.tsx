@@ -5,8 +5,9 @@ import type { Exercise } from '../../game/state';
 import { currentStreak } from '../../game/streak';
 import { useApp, useSave, useToday, useUi } from '../../state/StoreProvider';
 import { CollectLink } from '../components/CollectLink';
+import { ExerciseChips } from '../components/ExerciseChips';
 import { StreakPill } from '../components/StreakPill';
-import { dayLabel, exerciseSummary } from '../format';
+import { dayLabel } from '../format';
 import { island, islandLayout, PATH_WIDTH, SQUASH, VOXEL, type Island, type IslandMode, type IslandPlace } from '../island';
 import s from './PathScreen.module.css';
 
@@ -207,7 +208,7 @@ export function PathScreen() {
               style={{ left, top: open.y - 52, '--arrow': `${open.x - left}px` } as React.CSSProperties}>
               <div className={s.bubbleText}>
                 <h3 className={s.bubbleName}>{opened.name}</h3>
-                <p className={s.bubbleSummary}>{exerciseSummary(opened)}</p>
+                <ExerciseChips exercise={opened} />
               </div>
               <button className={s.play} aria-label={`Start ${opened.name}`} onClick={() => ui.getState().setOverlay({ screen: 'run', id: opened.id, day: open.day })}>
                 <Play />
