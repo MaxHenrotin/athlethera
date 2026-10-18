@@ -11,21 +11,21 @@ export function ExercisesScreen() {
   const state = useSave((x) => x.save);
   const list = exerciseList(state, useToday());
   const edit = (id: string) => ui.getState().edit(id);
-  const add = (
-    <button className={`${c.btn} ${c.btnSmall}`} aria-label="Add an exercise" onClick={() => edit('new')}>+ Add</button>
+  /** Small in the header; big in the empty list, where it is the only thing to do. */
+  const add = (size: string) => (
+    <button className={`${c.btn} ${size}`} aria-label="Add an exercise" onClick={() => edit('new')}>+ Add</button>
   );
 
   return (
     <section className={s.screen}>
       <header className={s.header}>
         <h1 className={s.title}>My exercises</h1>
-        {list.length > 0 && add}
+        {list.length > 0 && add(c.btnSmall)}
       </header>
       {list.length === 0 ? (
         <div className={`${c.card} ${s.empty}`}>
           <p className={s.emptyTitle}>No exercises yet</p>
-          <p className={s.emptyText}>Add the exercises your physio gave you.</p>
-          {add}
+          {add(s.bigAdd)}
         </div>
       ) : (
         <ul className={s.list}>

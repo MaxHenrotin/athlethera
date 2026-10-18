@@ -15,7 +15,7 @@
 .edit { width: 52px; height: 52px; padding: 0; border-radius: 14px; font-size: 24px; flex: none; }
 .empty { margin: 32px 16px; padding: 24px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .emptyTitle { font: 22px var(--font-display); }
-.emptyText { font: 700 15px/1.4 var(--font-body); color: var(--muted); }
+.bigAdd { font-size: 28px; padding: 18px 44px; border-radius: 22px; }
 
 .newBadge {
   flex: none; align-self: center; background: #ffd23f; border: 2px solid var(--ink); border-radius: 8px;
