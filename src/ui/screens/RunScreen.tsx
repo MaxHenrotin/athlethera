@@ -92,7 +92,7 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
 
   /** Leaving the app in any way cancels the run, like giving up. */
   function cancel() {
-    ui.getState().setNotice(`${name} cancelled: you left the app.`);
+    ui.getState().setNotice(`${name} cancelled: you left the app!`);
     ui.getState().setOverlay(null);
   }
 

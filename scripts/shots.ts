@@ -104,6 +104,12 @@ async function main() {
     await tap('Give up');
     await shot('09-give-up');
     await tap('Yes, give up');
+    // Leaving the app cancels a run; the notice stays until the next tap.
+    await tap('Side plank, today: to do');
+    await tap('Start Side plank');
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await shot('09b-cancelled');
+    await page.getByRole('alert').click();
     await tap('Side plank, today: to do');
     await tap('Start Side plank');
     await page.waitForTimeout(3000 + 5000 + 500);

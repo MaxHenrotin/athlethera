@@ -235,7 +235,7 @@ describe('a run', () => {
     await act(async () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
-    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app.');
+    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app!');
     expect((await repo.load()).days).toEqual({});
     await click(screen.getByLabelText('Your path'));
     expect(screen.queryByRole('alert')).toBeNull();
@@ -247,7 +247,7 @@ describe('a run', () => {
     await act(async () => {
       window.dispatchEvent(new Event('blur'));
     });
-    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app.');
+    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app!');
     expect(button('Bridge, today: to do')).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
   });
@@ -258,7 +258,7 @@ describe('a run', () => {
     // The system froze the page for a minute (no visibility or focus event), long enough for every countdown to end.
     vi.setSystemTime(Date.now() + 60_000);
     await wait(0);
-    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app.');
+    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app!');
     expect((await repo.load()).days).toEqual({});
   });
   it('asks the browser to warn before the page is closed', async () => {
