@@ -149,10 +149,10 @@ function Rules() {
       <h3 id="rules-title" className={s.rulesTitle}>How Athlethera works</h3>
       <ul className={s.rulesList}>
         <li><span className={`${s.ruleIcon} ${s.ruleArm}`}>💪</span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
-        <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🗓️</span>Today's exercises are locked in. Removing one takes effect tomorrow.</li>
-        <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
+        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest (max 3/day) and grows plants on today's island.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleFire}`}>🔥</span>One exercise done a day keeps your streak. Miss a day and it's back to 0.</li>
-        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest (3 a day at most) and grows plants on today's island.</li>
+        <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
+        <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🗓️</span>Today's exercises are locked in. Removing one takes effect tomorrow.</li>
         {!installed && (
           <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>📲</span>
             Add Athlethera to your home screen: Share › Add to Home Screen on iPhone, menu › Install app on Android.</li>

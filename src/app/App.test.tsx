@@ -92,7 +92,7 @@ describe('the path', () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await click(button('0 day streak'));
     const rules = screen.getByRole('dialog', { name: 'How Athlethera works' });
-    expect(within(rules).getByText(/3 a day at most/)).toBeTruthy();
+    expect(within(rules).getByText(/max 3\/day/)).toBeTruthy();
     await click(screen.getByLabelText('Your path'));
     expect(screen.queryByRole('dialog')).toBeNull();
     await click(button('0 day streak'));
