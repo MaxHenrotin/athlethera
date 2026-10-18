@@ -161,15 +161,16 @@ bar.
     without any: a dead island, grey-brown ash with dead trees and dry grass. The days to come: white clouds.
   - Each exercise of the day is a cube standing on the island: white with a blue ▶ and hopping when it is still to do
     today, green with ✓ once done, red with ✗ when a past day missed it, a dashed outline on the days to come. Cubes
-    stand at random spots (tried again until they all fit), so they never touch; plants never hide them.
+    stand at random spots (tried again until they all fit), so they never touch. Plants never hide them, but stand in
+    front of them when they overlap (a plant growing).
   - A tap on a cube opens a bubble above it with the name, the summary ("3 sets of 30 s, 30 s rest") and a teal ▶
     button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
-  - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`).
-    The new plant and its flowers shoot up on today's island to twice their final size over 4 s, then shrink back to
-    it in the last second, in front of the cubes. After the day's first exercise, the grass turns from yellow to green over the same 5 s.
-    Each chest earned pops out of the exercise's cube and flies to the chest
-    in the top bar, one after the other. The top bar's count leaves a chest out until it lands, then pops. The streak
-    pill also holds the old number until the first chest lands, then pops to the new one.
+  - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
+    new plant and its flowers shoot up on today's island to twice their final size over 4 s, then shrink back to it in
+    the last second. After the day's first exercise, the grass turns from yellow to green over the same 5 s. Each chest
+    earned pops out of the exercise's cube and flies to the chest in the top bar, one after the other. The top bar's
+    count leaves a chest out until it lands, then pops. The streak pill also holds the old number until the first chest
+    lands, then pops to the new one.
   - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - After a run cancelled by leaving the app, a notice above the path says "Bridge cancelled: you left the app." until
@@ -182,11 +183,11 @@ bar.
   give up"); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
-- **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned in one white card,
-  each line dropping in: "Streak +1" (the day's first exercise only), "Plants growing", and "2 chests earned" with
-  the bonus reason ("(7-day bonus)") when there is one. With today's 3 chests already earned, the chests line is left out.
-  Then a "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why
-  ("Already done today." or "Only today's exercises earn chests.") and "Back to path".
+- **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned in one white card, each
+  line dropping in: "Streak +1" (the day's first exercise only), "Plants growing", and "2 chests earned" with the bonus
+  reason ("(7-day bonus)") when there is one. With today's 3 chests already earned, the chests line is left out. Then a
+  "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why ("Already done
+  today." or "Only today's exercises earn chests.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
   first and newest first: name (with a yellow "New" tag when it was put on today today and is not done yet), summary,
   instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green

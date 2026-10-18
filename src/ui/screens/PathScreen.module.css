@@ -48,8 +48,8 @@
   border-radius: 8px; padding: 1px 5px 0; font: 11px/1.2 var(--font-display); transform: rotate(8deg);
 }
 
-/* What grows on a living island, and what is left on a dead one. Each stands on its foot. */
-.tree, .bush, .flower, .deadTree, .tuft { position: absolute; transform: translate(-50%, -100%); }
+/* What grows on a living island, and what is left on a dead one. Each stands on its foot, in front of the cubes. */
+.tree, .bush, .flower, .deadTree, .tuft { position: absolute; z-index: 2; transform: translate(-50%, -100%); }
 .tree { width: 8px; height: 14px; background: #7a4a24; }
 .tree::before { content: ''; position: absolute; left: -10px; bottom: 12px; width: 28px; height: 20px; background: #3fa34a; box-shadow: inset 0 -6px 0 #2f8a3b; }
 .tree::after { content: ''; position: absolute; left: -5px; bottom: 30px; width: 18px; height: 14px; background: #5cc463; box-shadow: inset 0 -4px 0 #3fa34a; }
@@ -63,8 +63,8 @@
 .deadTree::before { content: ''; position: absolute; left: -11px; top: 6px; width: 14px; height: 4px; background: #3d3431; transform: rotate(-35deg); }
 .deadTree::after { content: ''; position: absolute; left: 4px; top: 12px; width: 12px; height: 4px; background: #3d3431; transform: rotate(30deg); }
 .tuft { width: 3px; height: 9px; background: #b9a36a; box-shadow: 4px 2px 0 #a8935c, -4px 3px 0 #c4ae74; }
-/* A new plant shoots up to twice its size for 4 s, then settles back in the last second, in front of the cubes. */
-.sprout { z-index: 2; transform-origin: 50% 100%; animation: sprout 5s .3s backwards; }
+/* A new plant shoots up to twice its size for 4 s, then settles back in the last second. */
+.sprout { transform-origin: 50% 100%; animation: sprout 5s .3s backwards; }
 @keyframes sprout {
   from { scale: 0; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
   80% { scale: 2; animation-timing-function: ease-in-out; }
