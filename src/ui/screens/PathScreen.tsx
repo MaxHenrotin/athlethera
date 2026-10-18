@@ -14,8 +14,8 @@ import s from './PathScreen.module.css';
 const TAIL = 200;
 /** Half the bubble's width, plus a margin from the edge of the path. */
 const BUBBLE_HALF = 128;
-/** How long the path shows today's island growing after a run. */
-const GROWTH_MS = 2500;
+/** How long the path plays a run's rewards: the plant takes 5 s to grow. */
+const REWARDS_MS = 5500;
 
 const STATUS: Record<ExerciseStatus, string> = { done: 'done', missed: 'missed', todo: 'to do', locked: 'locked' };
 const DAY_STATUS: Record<PathDay['status'], string> = { done: 'done', missed: 'missed', today: 'to do', locked: 'locked' };
@@ -65,9 +65,9 @@ function trail(places: IslandPlace[]): string {
 
 type Open = { id: string; day: string; x: number; y: number };
 
-function DayIsland({ day, done, place, exercises, growth, onOpen, onAdd }: {
+function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd }: {
   day: PathDay; done: string[]; place: IslandPlace; exercises: Exercise[]; growth: { id: string; first: boolean } | null;
-  onOpen: (open: Open) => void; onAdd: (() => void) | null;
+  fromRef: React.Ref<HTMLButtonElement>; onOpen: (open: Open) => void; onAdd: (() => void) | null;
 }) {
   const label = day.isToday ? 'Today' : dayLabel(day.day);
   const mode = MODE[day.status];
@@ -101,7 +101,8 @@ function DayIsland({ day, done, place, exercises, growth, onOpen, onAdd }: {
         return status === 'locked' ? (
           <span key={id} className={`${s.cube} ${s.cube_locked}`} style={at(cubes[k])} role="img" aria-label={text} />
         ) : (
-          <button key={id} className={`${s.cube} ${s[`cube_${status}`]}`} style={at(cubes[k])} aria-label={text}
+          <button key={id} ref={growth?.id === id ? fromRef : undefined} className={`${s.cube} ${s[`cube_${status}`]}`}
+            style={at(cubes[k])} aria-label={text}
             onClick={(ev) => {
               ev.stopPropagation();
               onOpen({ id, day: day.day, x: cx + cubes[k].x, y: place.top + cy + cubes[k].y });
@@ -136,23 +137,36 @@ export function PathScreen() {
   const { ui } = useApp();
   const state = useSave((x) => x.save);
   const notice = useUi((u) => u.notice);
-  const growth = useUi((u) => u.growth);
+  const rewards = useUi((u) => u.rewards);
   const today = useToday();
   const days = pathDays(state, today);
   const places = islandLayout(days.map((d) => d.exercises.length));
   const streak = currentStreak(state.days, today);
   const [open, setOpen] = useState<Open | null>(null);
   const todayRef = useRef<HTMLDivElement>(null);
+  /** The rewards' chests fly from the cube of their exercise to the chest of the top bar. */
+  const fromRef = useRef<HTMLButtonElement>(null);
+  const chestRef = useRef<HTMLImageElement>(null);
+  const [flight, setFlight] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
+  /** The chests that reached the top bar: until then, its counts leave them out. */
+  const [landed, setLanded] = useState(0);
 
   useEffect(() => {
     todayRef.current?.scrollIntoView?.({ block: 'center' });
+    const from = fromRef.current?.getBoundingClientRect();
+    const to = chestRef.current?.getBoundingClientRect();
+    if (from && to) {
+      const x = from.left + from.width / 2;
+      const y = from.top + from.height / 2;
+      setFlight({ x, y, dx: to.left + to.width / 2 - x, dy: to.top + to.height / 2 - y });
+    }
   }, []);
 
   useEffect(() => {
-    if (!growth) return;
-    const id = setTimeout(() => ui.getState().setGrowth(null), GROWTH_MS);
+    if (!rewards) return;
+    const id = setTimeout(() => ui.getState().setRewards(null), REWARDS_MS);
     return () => clearTimeout(id);
-  }, [growth, ui]);
+  }, [rewards, ui]);
 
   function dismiss() {
     setOpen(null);
@@ -166,9 +180,13 @@ export function PathScreen() {
   return (
     <section className={s.screen}>
       <header className={s.hud}>
-        <StreakPill streak={streak} />
-        <CollectLink />
+        <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed > 0} />
+        <CollectLink hidden={rewards ? rewards.chests - landed : 0} bump={landed > 0} chestRef={chestRef} />
       </header>
+      {flight && rewards && Array.from({ length: rewards.chests }, (_, i) => i >= landed && (
+        <img key={i} className={s.flying} src={chestUrl} alt="" onAnimationEnd={() => setLanded(i + 1)}
+          style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px`, animationDelay: `${0.5 + i * 0.4}s` } as React.CSSProperties} />
+      ))}
       {notice && <p className={s.notice} role="alert" onClick={dismiss}>{notice}</p>}
       <div className={s.scroll} aria-label="Your path" onClick={dismiss}>
         <div className={s.column} style={{ height: last.top + last.height + TAIL }}>
@@ -181,7 +199,7 @@ export function PathScreen() {
           ))}
           {days.map((day, i) => (
             <DayIsland key={day.day} day={day} done={state.days[day.day]?.done ?? []} place={places[i]} exercises={state.exercises}
-              growth={growth?.day === day.day ? growth : null} onOpen={setOpen}
+              growth={rewards?.day === day.day ? rewards : null} fromRef={fromRef} onOpen={setOpen}
               onAdd={day.isToday && day.status === 'today' && day.exercises.length === 0 ? () => ui.getState().setTab('exercises') : null} />
           ))}
           {opened && open && (

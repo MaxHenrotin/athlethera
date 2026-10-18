@@ -113,7 +113,7 @@ async function main() {
     await tap('Start Clamshell');
     await page.waitForTimeout(3000 + 4000 + 500);
     await shot('11-done');
-    await tap('Back to path');
+    await tap('Collect rewards');
     await shot('12-path-done');
     await page.getByLabel('Your path').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await shot('13-path-end');

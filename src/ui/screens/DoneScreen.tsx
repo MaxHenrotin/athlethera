@@ -1,47 +1,49 @@
 import chestUrl from '../../assets/chest-wood.webp';
 import { chestsForStreak } from '../../game/chests';
 import { currentStreak } from '../../game/streak';
-import { useApp, useSave, useToday } from '../../state/StoreProvider';
+import { useApp, useSave, useToday, useUi } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
-import { CollectLink } from '../components/CollectLink';
-import { StreakPill } from '../components/StreakPill';
 import s from './DoneScreen.module.css';
 
-const NO_CHEST = {
-  counts: "You already have today's 3 chests.",
+const NO_REWARD = {
   again: 'Already done today.',
   otherDay: "Only today's exercises earn chests.",
 };
 
-/** The end of a run: the chests it earned, or why it earned none. */
-export function DoneScreen({ id, chests, outcome }: { id: string; chests: number; outcome: 'counts' | 'again' | 'otherDay' }) {
+/** The end of a run: the rewards it earned, which the path then plays, or why it earned none. */
+export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'again' | 'otherDay' }) {
   const { ui } = useApp();
   const state = useSave((x) => x.save);
+  const rewards = useUi((u) => u.rewards);
   const streak = currentStreak(state.days, useToday());
   const name = state.exercises.find((e) => e.id === id)?.name;
+  const back = () => ui.getState().setOverlay(null);
   return (
     <section className={s.screen}>
       <h2 className={s.title}>{name} done!</h2>
-      <StreakPill streak={streak} />
-      {chests > 0 ? (
+      {outcome !== 'counts' ? (
         <>
-          <div className={s.chestBox}>
-            <img src={chestUrl} alt="" />
-            <span className={s.chestCount}>×{chests}</span>
-          </div>
-          <div>
-            <p className={s.earned}>{chests === 1 ? 'You earned a chest' : `You earned ${chests} chests`}</p>
-            {chests > 1 && <p className={s.bonus}>{chestsForStreak(streak) === 3 ? '30' : '7'}-day streak bonus</p>}
-          </div>
+          <p className={s.text}>{NO_REWARD[outcome]}</p>
+          <button className={`${c.btn} ${c.btnWhite} ${s.action}`} onClick={back}>Back to path</button>
         </>
-      ) : (
-        <p className={s.text}>{NO_CHEST[outcome]}</p>
+      ) : rewards && (
+        <>
+          <ul className={s.rewards} aria-label="Rewards">
+            {rewards.first && (
+              <li className={s.reward}><span className={s.icon} aria-hidden="true">🔥</span>Streak +1</li>
+            )}
+            <li className={s.reward}><span className={s.icon} aria-hidden="true">🌱</span>Plants growing</li>
+            {rewards.chests > 0 && (
+              <li className={s.reward}>
+                <img className={s.icon} src={chestUrl} alt="" />
+                {rewards.chests === 1 ? '1 chest earned' : `${rewards.chests} chests earned`}
+                {rewards.chests > 1 && ` (${chestsForStreak(streak) === 3 ? '30' : '7'}-day bonus)`}
+              </li>
+            )}
+          </ul>
+          <button className={`${c.btn} ${s.action}`} onClick={back}>Collect rewards</button>
+        </>
       )}
-      <CollectLink className={s.collect} />
-      <p className={s.hint}>Your chests open on Athlepolis.</p>
-      <div className={s.actions}>
-        <button className={`${c.btn} ${c.btnWhite}`} onClick={() => ui.getState().setOverlay(null)}>Back to path</button>
-      </div>
     </section>
   );
 }

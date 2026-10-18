@@ -6,8 +6,8 @@ export type Tab = 'path' | 'exercises';
 export type Overlay =
   /** A run of `id`, started from the island of `day`. */
   | { screen: 'run'; id: string; day: string }
-  /** A run just finished: the chests it earned, and why it earned none when it changed nothing. */
-  | { screen: 'done'; id: string; chests: number; outcome: 'counts' | 'again' | 'otherDay' };
+  /** A run just finished: whether it counted, and why not when it changed nothing. */
+  | { screen: 'done'; id: string; outcome: 'counts' | 'again' | 'otherDay' };
 
 export type UiState = {
   tab: Tab;
@@ -16,13 +16,16 @@ export type UiState = {
   editing: string | null;
   /** A message over the path, until the next tap: the run just cancelled because the player left the app. */
   notice: string | null;
-  /** The exercise just validated, which the path shows growing on its day's island; `first` when it was the day's first. */
-  growth: { day: string; id: string; first: boolean } | null;
+  /**
+   * What the last run earned, which the path plays once: the exercise's plant growing on its day's island, its chests
+   * flying to the top bar, and the streak going up when it was the day's `first`.
+   */
+  rewards: { day: string; id: string; first: boolean; chests: number } | null;
   setTab(tab: Tab): void;
   setOverlay(overlay: Overlay | null): void;
   edit(id: string | null): void;
   setNotice(notice: string | null): void;
-  setGrowth(growth: UiState['growth']): void;
+  setRewards(rewards: UiState['rewards']): void;
 };
 
 export const createUiStore = () =>
@@ -31,10 +34,10 @@ export const createUiStore = () =>
     overlay: null,
     editing: null,
     notice: null,
-    growth: null,
+    rewards: null,
     setTab: (tab) => set({ tab }),
     setOverlay: (overlay) => set({ overlay }),
     edit: (editing) => set({ editing }),
     setNotice: (notice) => set({ notice }),
-    setGrowth: (growth) => set({ growth }),
+    setRewards: (rewards) => set({ rewards }),
   }));

@@ -17,7 +17,7 @@ export function App() {
     <main className={s.app}>
       {status === 'error' && error ? <StorageErrorScreen error={error} />
         : overlay?.screen === 'run' ? <RunScreen id={overlay.id} day={overlay.day} />
-        : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} chests={overlay.chests} outcome={overlay.outcome} />
+        : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} outcome={overlay.outcome} />
         : (
           <>
             {tab === 'path' ? <PathScreen /> : <ExercisesScreen />}

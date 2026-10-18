@@ -71,12 +71,10 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
   async function finish() {
     const before = save.getState().save;
     const outcome = runOutcome(before, id, day, today);
-    if (outcome === 'counts') {
-      await save.getState().validateExercise(id);
-      ui.getState().setGrowth({ day: today, id, first: !before.days[today] });
-    }
+    if (outcome === 'counts') await save.getState().validateExercise(id);
     const chests = (save.getState().save.days[today]?.chests ?? 0) - (before.days[today]?.chests ?? 0);
-    ui.getState().setOverlay({ screen: 'done', id, chests, outcome });
+    ui.getState().setRewards(outcome === 'counts' ? { day: today, id, first: !before.days[today], chests } : null);
+    ui.getState().setOverlay({ screen: 'done', id, outcome });
   }
   const next = () => (at + 1 < steps.length ? setAt(at + 1) : void finish());
   const ring = <Ring key={at} seconds={phase.seconds} onDone={next} onFrozen={cancel} />;

@@ -137,7 +137,7 @@ Athlepolis promises to do with it. The contract is owned by the project owner: d
 - Athlethera does not track whether chests were collected. There is no "collected" state in the save.
 - If something fails on the Athlepolis side (lost connection, Google sign-in cancelled), the player taps the same
   button again.
-- The "Chests earned today" button is always in the path's top bar and on the done screen. It
+- The "Chests earned today" button is always in the path's top bar. It
   shows the chests earned today out of the most today can give (`0/3` on a 7th day with two active exercises, `2/3`
   after the first one).
 
@@ -164,8 +164,11 @@ bar.
     stand at random spots (tried again until they all fit), so they never touch; plants never hide them.
   - A tap on a cube opens a bubble above it with the name, the summary ("3 sets of 30 s, 30 s rest") and a teal ▶
     button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
-  - Back on the path after a run that counted, today's island shows what changed: the new plant and its flowers spring
-    up, and after the day's first exercise the grass turns from yellow to green. It plays once (`uiStore.growth`).
+  - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`).
+    The new plant and its flowers grow on today's island for 5 s, and after the day's first exercise the grass turns
+    from yellow to green over the same time. Each chest earned pops out of the exercise's cube and flies to the chest
+    in the top bar, one after the other. The top bar's count leaves a chest out until it lands, then pops. The streak
+    pill also holds the old number until the first chest lands, then pops to the new one.
   - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - After a run cancelled by leaving the app, a notice above the path says "Bridge cancelled: you left the app." until
@@ -178,10 +181,11 @@ bar.
   give up"); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
-- **Done** (overlay): "Bridge done!", the streak pill, then the wooden chest dropping in with ×n, "You earned 2
-  chests" and the bonus reason ("7-day streak bonus") when the run earned chests, or a line saying why it earned none
-  ("Already done today.", "Only today's exercises earn chests." or "You already have today's 3 chests."). Then the
-  "Chests earned today" button, "Your chests open on Athlepolis." and "Back to path".
+- **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned, each in a white card
+  dropping in: "Streak +1" (the day's first exercise only), "Plants growing", and "2 chests earned" with the bonus
+  reason ("(7-day bonus)") when there is one. With today's 3 chests already earned, the chests line is left out.
+  Then a "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why
+  ("Already done today." or "Only today's exercises earn chests.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
   first and newest first: name (with a yellow "New" tag when it was put on today today and is not done yet), summary,
   instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green
@@ -219,7 +223,8 @@ bar.
   player recognises it there.
 - Layout: portrait phones first, 360 px wide and up; the path is laid out on 360 px (`PATH_WIDTH`) and centred, so
   wider screens just get more sky. Safe areas (notch, home bar) are respected. Motion is limited to the cubes still
-  to do, the island growing after a run, the chest drop and button presses, and `prefers-reduced-motion` turns it off
+  to do, the rewards of a run (the done screen's list dropping in, the island growing, the chests flying to the top
+  bar and its counts popping) and button presses, and `prefers-reduced-motion` turns it off
   (delays included).
 - Every visual change is checked with `npm run shots` (360×640, 375×667, 390×844, 430×932), which also fails on
   horizontal scroll. It runs with reduced motion, so the screenshots are steady and the hopping cubes can be tapped.
@@ -234,7 +239,7 @@ bar.
   would wipe the real one.
 - `src/state/saveStore.ts` wraps the repository: every action is one `update()`, and a failed read or write switches
   the app to the storage error screen. `uiStore` holds what is on screen only (tab, overlay, editor, the notice over
-  the path, the growth to animate) and is never saved.
+  the path, the rewards to play) and is never saved.
 - Components stay thin: they read the stores through `useSave`, `useUi` and `useToday` (the day key, re-read every
   30 s so the app turns over at midnight) and call store actions.
 

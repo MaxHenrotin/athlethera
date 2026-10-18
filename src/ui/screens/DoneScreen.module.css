@@ -1,18 +1,17 @@
 .screen {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: linear-gradient(var(--sky), var(--sky-pale) 60%);
-  display: flex; flex-direction: column; align-items: center; gap: 16px; padding: calc(28px + var(--safe-t)) 16px calc(24px + var(--safe-b)); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 20px; padding: calc(28px + var(--safe-t)) 16px calc(24px + var(--safe-b)); text-align: center;
 }
 .title { font: 36px/1.05 var(--font-display); color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
-.chestBox { position: relative; width: 150px; height: 150px; animation: drop .7s cubic-bezier(.3, 1.6, .5, 1) both .15s; }
-.chestBox img { width: 100%; height: 100%; filter: drop-shadow(0 6px 0 rgba(42, 35, 64, .35)); }
-.chestCount {
-  position: absolute; right: -4px; bottom: 6px; background: var(--ink); color: #fff; border: 3px solid #fff;
-  border-radius: 14px; padding: 4px 10px 2px; font: 26px var(--font-display);
+.rewards { width: 100%; max-width: 380px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.reward {
+  display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; text-align: left;
+  background: #fff; border: var(--outline); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); font: 20px/1.2 var(--font-display);
+  animation: drop .5s cubic-bezier(.3, 1.6, .5, 1) backwards;
 }
-@keyframes drop { from { transform: translateY(-80px) scale(.6); opacity: 0; } }
-.earned { font: 22px/1.2 var(--font-display); }
-.bonus { font: 800 15px var(--font-body); margin-top: 2px; }
-.collect { width: 100%; max-width: 380px; font-size: 20px; padding: 12px 16px 12px 10px; }
-.hint { max-width: 380px; font: 700 13px/1.4 var(--font-body); color: var(--ink); opacity: .8; }
+.reward:nth-child(2) { animation-delay: .15s; }
+.reward:nth-child(3) { animation-delay: .3s; }
+@keyframes drop { from { transform: translateY(-30px) scale(.8); opacity: 0; } }
+.icon { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; font-size: 24px; background: #ffe1d1; object-fit: contain; }
 .text { max-width: 380px; font: 700 16px/1.4 var(--font-body); }
-.actions { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 14px; }
+.action { width: 100%; max-width: 380px; }
