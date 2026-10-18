@@ -153,8 +153,9 @@ bar.
   voxel island per day on a dashed white trail, scrolled so today is centred on open, with the date on a tag above
   each island ("Today" in yellow on ink) and the bonus chest (+1, +2) beside it.
   - An island is drawn from its day (`src/ui/island.ts`): a lumpy, random shape that never changes for that day, made
-    of 16 px voxels with a side and rock showing at its lower edge. It grows with the exercises of the day, so they
-    always fit (7 at most).
+    of 16 px voxels with a side and rock showing at its lower edge. Under it, two darker rows of rock, at three
+    quarters then under half its width, show a little of its underside, as on the app icon. It grows with the
+    exercises of the day, so they always fit (7 at most).
   - Its look is the day's status. Today, before anything is done: pale, yellowish grass and nothing growing. Once an
     exercise is done that day: green grass, and for each exercise done a tree or a bush plus three pink, yellow or
     white flowers (drawn from the day and the exercise), so the island fills up and blooms as the day goes. A past day
@@ -229,8 +230,8 @@ bar.
   for the rest screen and the exercise summaries. The islands' grass, earth, ash and cloud colours live in
   `PathScreen.tsx` (`PALETTE`).
 - The path is the memorable part: a chain of floating voxel islands, like the world of Athlepolis, that come to life
-  as exercises are done and die when a day is missed. Each island is three box-shadow layers (top, side, rock) on a
-  zero-size element, so even a long path stays light.
+  as exercises are done and die when a day is missed. Each island is five box-shadow layers (top, side, rock and the
+  two rows under it) on zero-size elements, so even a long path stays light.
 - The app icon (`public/icon.svg`) is a floating voxel island on the sky with the game's green done cube on it. `npm run
   icons` turns it into the favicon and the PWA and home-screen icons (`pwa-assets.config.ts`).
 - The wooden chest image (`src/assets/chest-wood.webp`) is the one Athlepolis uses for the chests it opens, so the

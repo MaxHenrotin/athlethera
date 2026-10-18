@@ -23,6 +23,15 @@ describe('island', () => {
     expect(island('2026-10-16', 4, 'alive', ['e1'])).toEqual(island('2026-10-16', 4, 'alive', ['e1']));
     expect(island('2026-10-16', 4, 'alive', [])).not.toEqual(island('2026-10-17', 4, 'alive', []));
   });
+  it('tapers underneath: each row of rock below it is narrower than the one above', () => {
+    const width = (cells: Spot[]) => Math.max(...cells.map((c) => c.x)) - Math.min(...cells.map((c) => c.x));
+    for (const day of DAYS) {
+      const { cells, underside } = island(day, 3, 'alive', []);
+      expect(underside).toHaveLength(2);
+      expect(width(underside[0])).toBeLessThan(width(cells));
+      expect(width(underside[1])).toBeLessThan(width(underside[0]));
+    }
+  });
   it('is made of whole voxels around its centre', () => {
     const { cells } = island('2026-10-16', 3, 'neutral', []);
     expect(cells.length).toBeGreaterThan(20);

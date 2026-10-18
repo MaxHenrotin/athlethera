@@ -7,6 +7,8 @@ export const PATH_WIDTH = 360;
 const MIN_LUMP = 0.9;
 export const MAX_LUMP = 1.08;
 const LUMPS = 9;
+/** The rows of rock under an island, as a share of its width: it tapers underneath, like an upside-down hill. */
+const UNDERSIDE = [0.75, 0.45];
 
 /** Room for the exercises of a day: the more there are, the bigger the island. */
 export const islandRadius = (count: number) => 72 + 12 * Math.max(count, 1);
@@ -90,6 +92,8 @@ function cubeSpots(r: number, count: number, rand: () => number): Spot[] {
 export interface Island {
   /** The top-left corners of its voxels, from the island's centre, on a grid of VOXEL. */
   cells: { x: number; y: number; alt: boolean }[];
+  /** The rows of rock under it, narrower and narrower, on the same grid (one list of cells per row, top first). */
+  underside: Island['cells'][];
   /** Where each exercise's cube stands (its foot), in the order of the exercises. */
   cubes: Spot[];
   /** A tree or a bush for each exercise done, in the order they were done, with the exercise that grew it. */
@@ -114,15 +118,21 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
     const i = Math.floor(f);
     return r * (lumps[i % LUMPS] * (1 - (f - i)) + lumps[(i + 1) % LUMPS] * (f - i));
   };
-  const cells: Island['cells'] = [];
-  const span = Math.ceil((r * MAX_LUMP) / VOXEL);
-  for (let j = -span; j < span; j++) {
-    for (let i = -span; i < span; i++) {
-      const dx = (i + 0.5) * VOXEL;
-      const dy = ((j + 0.5) * VOXEL) / SQUASH;
-      if (Math.hypot(dx, dy) < edge(Math.atan2(dy, dx))) cells.push({ x: i * VOXEL, y: j * VOXEL, alt: (i + j) % 2 !== 0 });
+  /** The voxels inside the island's edge once squeezed to `width` of its width (keeping its height). */
+  const footprint = (width: number) => {
+    const inside: Island['cells'] = [];
+    const span = Math.ceil((r * MAX_LUMP) / VOXEL);
+    for (let j = -span; j < span; j++) {
+      for (let i = -span; i < span; i++) {
+        const dx = ((i + 0.5) * VOXEL) / width;
+        const dy = ((j + 0.5) * VOXEL) / SQUASH;
+        if (Math.hypot(dx, dy) < edge(Math.atan2(dy, dx))) inside.push({ x: i * VOXEL, y: j * VOXEL, alt: (i + j) % 2 !== 0 });
+      }
     }
-  }
+    return inside;
+  };
+  const cells = footprint(1);
+  const underside = UNDERSIDE.map(footprint);
   const cubes = cubeSpots(r, count, rand);
   const taken = cubes.map((c) => boxOf('cube', c));
   const plants: Island['plants'] = [];
@@ -147,7 +157,7 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
       if (spot) decor.push({ ...spot, kind });
     }
   }
-  return { cells, cubes, plants, flowers, decor };
+  return { cells, underside, cubes, plants, flowers, decor };
 }
 
 export interface IslandPlace { top: number; cx: number; cy: number; r: number; height: number }

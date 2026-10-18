@@ -23,12 +23,15 @@ const STATUS: Record<ExerciseStatus, string> = { done: 'done', missed: 'missed',
 const DAY_STATUS: Record<PathDay['status'], string> = { done: 'done', missed: 'missed', today: 'to do', locked: 'locked' };
 const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'dead', today: 'neutral', locked: 'cloud' };
 
-/** Each island is three layers of voxels: the top, then the side and the rock below, showing at its lower edge. */
-const PALETTE: Record<IslandMode, { top: [string, string]; side: string; base: string }> = {
-  alive: { top: ['#7ed957', '#77d351'], side: '#8b5a2b', base: '#5d6470' },
-  neutral: { top: ['#dcd59b', '#d7d095'], side: '#a88b62', base: '#8a8f99' },
-  dead: { top: ['#6e655e', '#776a58'], side: '#3e332c', base: '#26222a' },
-  cloud: { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6' },
+/**
+ * Each island is layers of voxels: the top, then the side and the rock below, showing at its lower edge, then the
+ * narrower rows of rock under it, darker and darker.
+ */
+const PALETTE: Record<IslandMode, { top: [string, string]; side: string; base: string; under: [string, string] }> = {
+  alive: { top: ['#7ed957', '#77d351'], side: '#8b5a2b', base: '#5d6470', under: ['#535a66', '#4a505b'] },
+  neutral: { top: ['#dcd59b', '#d7d095'], side: '#a88b62', base: '#8a8f99', under: ['#7d828c', '#71767f'] },
+  dead: { top: ['#6e655e', '#776a58'], side: '#3e332c', base: '#26222a', under: ['#1f1b22', '#18151b'] },
+  cloud: { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6', under: ['#c3cfdc', '#b8c5d3'] },
 };
 
 /** One layer as box shadows of a zero-size element: each shadow, spread to a voxel, is one cell. */
@@ -73,7 +76,7 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
 }) {
   const label = day.isToday ? 'Today' : dayLabel(day.day);
   const mode = MODE[day.status];
-  const { cells, cubes, plants, flowers, decor } = island(day.day, day.exercises.length, mode, done);
+  const { cells, underside, cubes, plants, flowers, decor } = island(day.day, day.exercises.length, mode, done);
   const colors = PALETTE[mode];
   const { cx, cy, r } = place;
   const at = (p: { x: number; y: number }) => ({ left: cx + p.x, top: cy + p.y });
@@ -84,6 +87,9 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
   ].sort((a, b) => a.y - b.y);
   return (
     <div className={s.day} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
+      {underside.map((row, k) => (
+        <span key={k} className={s.voxels} style={{ left: cx, top: cy, boxShadow: layer(row, 24 + 8 * k, () => colors.under[k]) }} />
+      )).reverse()}
       <span className={s.voxels} style={{ left: cx, top: cy, boxShadow: layer(cells, 16, () => colors.base) }} />
       <span className={s.voxels} style={{ left: cx, top: cy, boxShadow: layer(cells, 8, () => colors.side) }} />
       <span className={s.voxels} style={{ left: cx, top: cy, boxShadow: layer(cells, 0, (alt) => colors.top[alt ? 1 : 0]) }} />
