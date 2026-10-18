@@ -165,8 +165,9 @@ bar.
   - A tap on a cube opens a bubble above it with the name, the summary ("3 sets of 30 s, 30 s rest") and a teal ▶
     button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`).
-    The new plant and its flowers grow on today's island for 5 s, and after the day's first exercise the grass turns
-    from yellow to green over the same time. Each chest earned pops out of the exercise's cube and flies to the chest
+    The new plant and its flowers shoot up on today's island to twice their final size over 4 s, then shrink back to
+    it in the last second. After the day's first exercise, the grass turns from yellow to green over the same 5 s.
+    Each chest earned pops out of the exercise's cube and flies to the chest
     in the top bar, one after the other. The top bar's count leaves a chest out until it lands, then pops. The streak
     pill also holds the old number until the first chest lands, then pops to the new one.
   - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
@@ -181,9 +182,9 @@ bar.
   give up"); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
-- **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned, each in a white card
-  dropping in: "Streak +1" (the day's first exercise only), "Plants growing", and "2 chests earned" with the bonus
-  reason ("(7-day bonus)") when there is one. With today's 3 chests already earned, the chests line is left out.
+- **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned in one white card,
+  each line dropping in: "Streak +1" (the day's first exercise only), "Plants growing", and "2 chests earned" with
+  the bonus reason ("(7-day bonus)") when there is one. With today's 3 chests already earned, the chests line is left out.
   Then a "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why
   ("Already done today." or "Only today's exercises earn chests.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
