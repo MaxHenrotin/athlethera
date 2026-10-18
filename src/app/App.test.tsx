@@ -3,6 +3,7 @@ import 'fake-indexeddb/auto';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { exercisesOn } from '../game/schedule';
+import { tones } from '../test/audio';
 import { exercise, rec, stateWith } from '../test/fixtures';
 import { renderApp, TEST_ATHLEPOLIS_URL } from '../test/renderApp';
 
@@ -94,11 +95,14 @@ describe('a run', () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
     expect(screen.getByText('Get ready')).toBeTruthy();
+    expect(screen.getByText('Get in position')).toBeTruthy();
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Give up']);
     await wait(3);
     expect(screen.getByText('Set 1 of 2')).toBeTruthy();
+    expect(screen.getByText('As many good reps as you can')).toBeTruthy();
     await wait(10);
     expect(screen.getByText('Rest')).toBeTruthy();
+    expect(screen.getByText('Up next: set 2 of 2')).toBeTruthy();
     await wait(5);
     expect(screen.getByText('Set 2 of 2')).toBeTruthy();
     await wait(10);
@@ -108,6 +112,27 @@ describe('a run', () => {
     expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], chests: 1 });
     await click(button('Collect rewards'));
     expect(button('Bridge, today: done')).toBeTruthy();
+  });
+  it('beeps on the last 3 seconds of every countdown, then a longer, higher beep when it ends', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
+    tones.length = 0;
+    await wait(3);
+    expect(tones).toEqual([880, 880, 880, 1320]);
+    await wait(6);
+    expect(tones).toHaveLength(4);
+    await wait(4);
+    expect(tones).toEqual([880, 880, 880, 1320, 880, 880, 880, 1320]);
+  });
+  it('counts down the time left on the whole run', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
+    const left = () => screen.getByRole('timer', { name: 'Time left' }).textContent;
+    expect(left()).toBe('0:28');
+    await wait(3);
+    expect(left()).toBe('0:25');
+    await wait(4);
+    expect(left()).toBe('0:21');
   });
   it('plays the rewards on the path: the plant grows, the chest flies to the top bar and the streak goes up', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });

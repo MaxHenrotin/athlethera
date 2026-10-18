@@ -9,6 +9,7 @@ import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
 import { StreakPill } from '../components/StreakPill';
 import { dayLabel } from '../format';
 import { island, islandLayout, PATH_WIDTH, SQUASH, VOXEL, type Island, type IslandMode, type IslandPlace } from '../island';
+import { unlockSound } from '../sound';
 import s from './PathScreen.module.css';
 
 /** Room under the last island, where the trail fades out: the path goes on, but no further than three weeks ahead. */
@@ -211,7 +212,10 @@ export function PathScreen() {
                 <h3 className={s.bubbleName}>{opened.name}</h3>
                 <ExerciseChips exercise={opened} />
               </div>
-              <button className={s.play} aria-label={`Start ${opened.name}`} onClick={() => ui.getState().setOverlay({ screen: 'run', id: opened.id, day: open.day })}>
+              <button className={s.play} aria-label={`Start ${opened.name}`} onClick={() => {
+                unlockSound();
+                ui.getState().setOverlay({ screen: 'run', id: opened.id, day: open.day });
+              }}>
                 <Play />
               </button>
             </div>

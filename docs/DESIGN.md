@@ -176,10 +176,16 @@ bar.
   - After a run cancelled by leaving the app, a notice above the path says "Bridge cancelled: you left the app." until
     the next tap.
   - Below the last island, the trail fades out.
-- **Run** (overlay): a "Give up" button and a progress bar (countdowns played), the name, the instruction card, one
-  dot per set (done, current, to do), "Get ready" or "Set 2 of 3", a countdown ring, and "As many good reps as you
-  can." During a rest the whole screen turns deep green with "Rest", the ring and "Next: set 3 of 3". The phone
-  vibrates (where supported) when a countdown ends. "Give up" asks first ("Give up Bridge?", "Keep going" or "Yes,
+- **Run** (overlay): a "Give up" button, a progress bar over the whole run's time and the time left on it ("2:29").
+  Then the exercise's name in grey, a big title for the step ("Get ready", "Set 2 of 3" or "Rest"), one dot per set
+  (done, current, to do), a countdown ring, a cue in big letters and the instruction card. The bar and the ring move
+  at an even pace (CSS animations, kept under reduced motion since they show the time). The cue says what to do:
+  "Get in position" to get ready, "As many good reps as you can" during a set, "Breathe and shake it out" during a
+  rest. During a rest the whole screen turns deep green and the card starts with "Up next: set 3 of 3". The last
+  3 seconds of every countdown stand out: one short beep each, the ring turns orange, the time gives way to one big
+  digit that pops in, and the cue becomes "Almost there!" in a set or "Get in position" in a rest. A longer, higher
+  beep and a vibration (where supported) mark the end. Sound goes through Web Audio, unlocked by the tap on ▶ (a
+  phone's silent mode can still mute it). "Give up" asks first ("Give up Bridge?", "Keep going" or "Yes,
   give up"); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).

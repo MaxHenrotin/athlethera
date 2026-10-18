@@ -1,19 +1,33 @@
 import { useEffect, useState } from 'react';
-import { phases, runOutcome } from '../../game/run';
+import { phases, runOutcome, type Phase } from '../../game/run';
 import type { Exercise } from '../../game/state';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
 import sheet from '../components/Sheet.module.css';
 import { formatSeconds } from '../format';
-import { useCountdown } from '../useCountdown';
+import { FINAL_SECONDS, useCountdown } from '../useCountdown';
 import s from './RunScreen.module.css';
 
-function Ring({ seconds, onDone, onFrozen }: { seconds: number; onDone: () => void; onFrozen: () => void }) {
-  const left = useCountdown(seconds, onDone, onFrozen);
+const sum = (list: Phase[]) => list.reduce((total, p) => total + p.seconds, 0);
+
+/** What to do right now, in a few words. */
+function cue(kind: Phase['kind'], left: number): string {
+  if (kind === 'set') return left > FINAL_SECONDS ? 'As many good reps as you can' : 'Almost there!';
+  return kind === 'rest' && left > FINAL_SECONDS ? 'Breathe and shake it out' : 'Get in position';
+}
+
+/** The countdown ring: it drains smoothly, and its last seconds show as one big number each. */
+function Dial({ seconds, left }: { seconds: number; left: number }) {
+  const final = left <= FINAL_SECONDS;
   return (
     <div className={s.target}>
-      <div className={s.ring} style={{ '--p': left / seconds } as React.CSSProperties}>
-        <div className={s.ringInner}>{formatSeconds(left)}</div>
+      <div className={`${s.ring} ${final ? s.final : ''}`}>
+        <svg className={s.dial} viewBox="0 0 100 100" aria-hidden="true">
+          <circle className={s.arc} cx="50" cy="50" r="41.5" pathLength="1" style={{ '--d': `${seconds}s` } as React.CSSProperties} />
+        </svg>
+        <div className={s.ringInner}>
+          {final ? <span key={left} className={s.count}>{left}</span> : formatSeconds(left)}
+        </div>
       </div>
     </div>
   );
@@ -26,6 +40,43 @@ function SetDots({ exercise, done }: { exercise: Exercise; done: number }) {
         <span key={i} className={`${s.dot} ${i < done ? s.dotDone : i === done ? s.dotNow : ''}`} />
       ))}
     </div>
+  );
+}
+
+/** One countdown of the run. Remounted for each (React `key`), so that its timer and its animations start over. */
+function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
+  exercise: Exercise; steps: Phase[]; at: number; onDone: () => void; onFrozen: () => void; onGiveUp: () => void;
+}) {
+  const phase = steps[at];
+  const left = useCountdown(phase.seconds, onDone, onFrozen);
+  const total = sum(steps);
+  const before = sum(steps.slice(0, at));
+  const rest = phase.kind === 'rest';
+  const bar = { '--from': before / total, '--to': (before + phase.seconds) / total, '--d': `${phase.seconds}s` };
+
+  return (
+    <section className={`${s.screen} ${rest ? s.rest : ''}`}>
+      <div className={s.top}>
+        <button className={`${c.btn} ${c.btnWhite} ${c.btnSmall}`} onClick={onGiveUp}>Give up</button>
+        <div className={s.bar} role="progressbar" aria-label="Progress" aria-valuenow={Math.round((before / total) * 100)}>
+          <div className={s.fill} style={bar as React.CSSProperties} />
+        </div>
+        <span className={s.left} role="timer" aria-label="Time left">{formatSeconds(total - before - phase.seconds + left)}</span>
+      </div>
+      <div className={s.body}>
+        <p className={s.name}>{exercise.name}</p>
+        <h2 className={s.phase}>{phase.kind === 'ready' ? 'Get ready' : rest ? 'Rest' : `Set ${phase.set} of ${exercise.sets}`}</h2>
+        <SetDots exercise={exercise} done={phase.set - 1} />
+        <Dial seconds={phase.seconds} left={left} />
+        <p className={s.cue}>{cue(phase.kind, left)}</p>
+        {(rest || exercise.instruction) && (
+          <div className={`${c.card} ${s.instruction}`}>
+            {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}
+            {exercise.instruction && <p>{exercise.instruction}</p>}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -66,7 +117,6 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
   }, [ui, name]);
 
   if (!exercise) return null;
-  const phase = steps[at];
 
   async function finish() {
     const before = save.getState().save;
@@ -77,33 +127,10 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
     ui.getState().setOverlay({ screen: 'done', id, outcome });
   }
   const next = () => (at + 1 < steps.length ? setAt(at + 1) : void finish());
-  const ring = <Ring key={at} seconds={phase.seconds} onDone={next} onFrozen={cancel} />;
-  const setLabel = `set ${phase.set} of ${exercise.sets}`;
 
   return (
-    <section className={`${s.screen} ${phase.kind === 'rest' ? s.rest : ''}`}>
-      <div className={s.top}>
-        <button className={`${c.btn} ${c.btnWhite} ${c.btnSmall}`} onClick={() => setConfirming(true)}>Give up</button>
-        <div className={s.bar} role="progressbar" aria-label="Progress" aria-valuenow={Math.round((at / steps.length) * 100)}>
-          <div className={s.fill} style={{ width: `${(at / steps.length) * 100}%` }} />
-        </div>
-      </div>
-      {phase.kind === 'rest' ? (
-        <div className={s.body}>
-          <p className={s.restTitle}>Rest</p>
-          {ring}
-          <p className={s.setLabel}>Next: {setLabel}</p>
-        </div>
-      ) : (
-        <div className={s.body}>
-          <h2 className={s.name}>{exercise.name}</h2>
-          {exercise.instruction && <p className={`${c.card} ${s.instruction}`}>{exercise.instruction}</p>}
-          <SetDots exercise={exercise} done={phase.set - 1} />
-          <p className={s.setLabel}>{phase.kind === 'ready' ? 'Get ready' : `Set ${phase.set} of ${exercise.sets}`}</p>
-          {ring}
-          <p className={s.hint}>As many good reps as you can.</p>
-        </div>
-      )}
+    <>
+      <PhaseView key={at} exercise={exercise} steps={steps} at={at} onDone={next} onFrozen={cancel} onGiveUp={() => setConfirming(true)} />
       {confirming && (
         <div className={sheet.backdrop}>
           <div className={`${sheet.sheet} ${sheet.confirm}`} role="dialog" aria-modal="true" aria-labelledby="give-up-title">
@@ -115,6 +142,6 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
           </div>
         </div>
       )}
-    </section>
+    </>
   );
 }
