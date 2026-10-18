@@ -8,7 +8,7 @@ import { CollectLink } from '../components/CollectLink';
 import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
 import { StreakPill } from '../components/StreakPill';
 import { dayLabel } from '../format';
-import { island, islandLayout, PATH_WIDTH, SQUASH, VOXEL, type Island, type IslandMode, type IslandPlace } from '../island';
+import { island, islandLayout, PATH_WIDTH, skyClouds, SQUASH, VOXEL, type Island, type IslandMode, type IslandPlace } from '../island';
 import { unlockSound } from '../sound';
 import s from './PathScreen.module.css';
 
@@ -198,6 +198,9 @@ export function PathScreen() {
       {notice && <p className={s.notice} role="alert" onClick={dismiss}>{notice}</p>}
       <div className={s.scroll} aria-label="Your path" onClick={dismiss}>
         <div className={s.column} style={{ height: last.top + last.height + TAIL }}>
+          {skyClouds(days.map((d) => d.day), places).map(({ x, y, cells }, i) => (
+            <span key={i} className={`${s.voxels} ${s.cloud}`} style={{ left: x, top: y, boxShadow: layer(cells, 0, (alt) => (alt ? '#e3ebf3' : '#fff')) }} />
+          ))}
           <svg className={s.trail} aria-hidden="true">
             <path d={trail(places)} />
           </svg>

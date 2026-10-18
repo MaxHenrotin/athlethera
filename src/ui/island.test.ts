@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOX, island, islandLayout, islandRadius, MAX_LUMP, PATH_WIDTH, SQUASH, VOXEL } from './island';
+import { BOX, island, islandLayout, islandRadius, MAX_LUMP, PATH_WIDTH, skyClouds, SQUASH, VOXEL } from './island';
 
 const DAYS = ['2026-10-16', '2026-11-02', '2027-01-01', '2026-12-31', '2026-03-29'];
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `e${i}`);
@@ -105,5 +105,20 @@ describe('islandLayout', () => {
       expect(l.cx - l.r * MAX_LUMP).toBeGreaterThanOrEqual(8);
       expect(l.cx + l.r * MAX_LUMP).toBeLessThanOrEqual(PATH_WIDTH - 8);
     }
+  });
+});
+
+describe('skyClouds', () => {
+  it('puts a cloud beside each island, on the side it sways away from, the same every time', () => {
+    const places = islandLayout([1, 3, 7, 2, 5]);
+    const clouds = skyClouds(DAYS, places);
+    expect(clouds).toEqual(skyClouds(DAYS, places));
+    expect(clouds).toHaveLength(DAYS.length);
+    clouds.forEach((c, i) => {
+      expect(c.x < PATH_WIDTH / 2).toBe(i % 2 === 1);
+      expect(c.y).toBeGreaterThanOrEqual(places[i].top);
+      expect(c.y).toBeLessThan(places[i].top + places[i].height);
+      expect(c.cells.length).toBeGreaterThan(4);
+    });
   });
 });

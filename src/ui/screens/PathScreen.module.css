@@ -22,6 +22,8 @@
 /* A day: its island of voxels, the date above it, and what stands on it. */
 .day { position: absolute; left: 0; width: 100%; }
 .voxels { position: absolute; width: 0; height: 0; }
+/* The sky's clouds, a little faded, behind the trail and the islands. */
+.cloud { opacity: .85; }
 .greening { animation: greening 5s ease-in-out .3s forwards; }
 @keyframes greening { to { opacity: 0; } }
 .label {

@@ -174,3 +174,24 @@ export function islandLayout(counts: number[]): IslandPlace[] {
     return place;
   });
 }
+
+/** The shapes of the clouds in the sky, as rows of voxels: white on top, shaded underneath. */
+const CLOUD_SHAPES = [
+  [' ## ', '####', ' == '],
+  ['  ##  ', ' #### ', '######', ' ==== '],
+];
+
+/** A cloud of the sky: its top centre, and its voxels from there (`alt` for the shaded ones). */
+export interface SkyCloud { x: number; y: number; cells: Island['cells'] }
+
+/** A cloud beside each day's island, on the side it sways away from, drawn from the day so it never moves. */
+export function skyClouds(days: string[], places: IslandPlace[]): SkyCloud[] {
+  return places.map((p, i) => {
+    const rand = random(`${days[i]} sky`);
+    const shape = CLOUD_SHAPES[Math.floor(rand() * CLOUD_SHAPES.length)];
+    const offset = 24 + rand() * 32;
+    const cells = shape.flatMap((row, j) => [...row].flatMap((ch, k) =>
+      ch === ' ' ? [] : [{ x: (k - row.length / 2) * VOXEL, y: j * VOXEL, alt: ch === '=' }]));
+    return { x: Math.round(i % 2 ? offset : PATH_WIDTH - offset), y: Math.round(p.top + p.height * (0.2 + rand() * 0.6)), cells };
+  });
+}

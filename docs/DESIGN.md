@@ -177,6 +177,8 @@ bar.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - After a run cancelled by leaving the app, a light red notice above the path says "Bridge cancelled: you left the
     app!" in big dark letters, centred, until the next tap.
+  - Beside each island, on the side it sways away from, a white voxel cloud floats in the sky, a little faded and
+    behind the trail and the islands (`skyClouds`). It is drawn from the day, so it never moves.
   - Below the last island, the trail fades out.
 - **Run** (overlay): a "Give up" button, a progress bar over the whole run's time and the time left on it ("2:29").
   Below, one white card with the exercise's name as a big title ("Rest" during a rest) over its instruction, a
