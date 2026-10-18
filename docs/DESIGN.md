@@ -166,7 +166,7 @@ bar.
     button that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`).
     The new plant and its flowers shoot up on today's island to twice their final size over 4 s, then shrink back to
-    it in the last second. After the day's first exercise, the grass turns from yellow to green over the same 5 s.
+    it in the last second, in front of the cubes. After the day's first exercise, the grass turns from yellow to green over the same 5 s.
     Each chest earned pops out of the exercise's cube and flies to the chest
     in the top bar, one after the other. The top bar's count leaves a chest out until it lands, then pops. The streak
     pill also holds the old number until the first chest lands, then pops to the new one.

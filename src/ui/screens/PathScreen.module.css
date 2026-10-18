@@ -63,8 +63,8 @@
 .deadTree::before { content: ''; position: absolute; left: -11px; top: 6px; width: 14px; height: 4px; background: #3d3431; transform: rotate(-35deg); }
 .deadTree::after { content: ''; position: absolute; left: 4px; top: 12px; width: 12px; height: 4px; background: #3d3431; transform: rotate(30deg); }
 .tuft { width: 3px; height: 9px; background: #b9a36a; box-shadow: 4px 2px 0 #a8935c, -4px 3px 0 #c4ae74; }
-/* A new plant shoots up to twice its size for 4 s, then settles back in the last second. */
-.sprout { transform-origin: 50% 100%; animation: sprout 5s .3s backwards; }
+/* A new plant shoots up to twice its size for 4 s, then settles back in the last second, in front of the cubes. */
+.sprout { z-index: 2; transform-origin: 50% 100%; animation: sprout 5s .3s backwards; }
 @keyframes sprout {
   from { scale: 0; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
   80% { scale: 2; animation-timing-function: ease-in-out; }
