@@ -62,18 +62,16 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
         <span className={s.left} role="timer" aria-label="Time left">{formatSeconds(total - before - phase.seconds + left)}</span>
       </div>
       <div className={s.body}>
-        <p className={s.cue}>{cue(phase.kind, left)}</p>
+        <div className={`${c.card} ${s.card}`}>
+          <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
+          {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}
+          {exercise.instruction && <p className={s.instruction}>{exercise.instruction}</p>}
+        </div>
         <div className={s.target}>
           <Dial seconds={phase.seconds} left={left} />
           <SetDots exercise={exercise} done={phase.set - 1} />
+          <p className={s.cue}>{cue(phase.kind, left)}</p>
         </div>
-        <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
-        {(rest || exercise.instruction) && (
-          <div className={`${c.card} ${s.instruction}`}>
-            {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}
-            {exercise.instruction && <p>{exercise.instruction}</p>}
-          </div>
-        )}
       </div>
     </section>
   );
