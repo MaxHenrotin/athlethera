@@ -28,8 +28,8 @@ async function seedHistory(page: Page) {
       ({ id, name, instruction, sets, seconds, restSeconds, addedAt });
     // 12 days ago to yesterday: one missed day, then 6 days in a row, so today is day 7.
     const days: Record<string, unknown> = {};
-    for (const n of [12, 11, 10, 9, 8]) days[ago(n)] = { done: ['a', 'b'], chests: 2 };
-    for (const n of [6, 5, 4, 3, 2, 1]) days[ago(n)] = { done: n % 2 ? ['a'] : ['a', 'b', 'c'], chests: n % 2 ? 1 : 3 };
+    for (const n of [12, 11, 10, 9, 8]) days[ago(n)] = { done: ['a', 'b'] };
+    for (const n of [6, 5, 4, 3, 2, 1]) days[ago(n)] = { done: n % 2 ? ['a'] : ['a', 'b', 'c'] };
     const state = {
       version: 3, firstDay: ago(12), days,
       // Short sets on the last two, so a run reaches its rest and its end quickly.

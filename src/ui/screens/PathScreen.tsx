@@ -2,15 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import ball from '../../assets/brand/floe-ball.svg';
 import wordmarkDark from '../../assets/brand/floe-wordmark-reverse.svg';
 import wordmark from '../../assets/brand/floe-wordmark.svg';
-import chestUrl from '../../assets/chest-wood.webp';
 import { pathDays, type ExerciseStatus, type PathDay } from '../../game/path';
 import type { Exercise } from '../../game/state';
 import { currentStreak } from '../../game/streak';
 import { useApp, useSave, useToday, useUi } from '../../state/StoreProvider';
-import { CollectLink } from '../components/CollectLink';
 import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
 import { Icon } from '../components/Icon';
 import { StreakPill } from '../components/StreakPill';
+import { TodayProgress } from '../components/TodayProgress';
 import { dayLabel } from '../format';
 import { island, islandLayout, PATH_WIDTH, skyClouds, SQUASH, VOXEL, type Island, type IslandMode, type IslandPlace } from '../island';
 import { unlockSound } from '../sound';
@@ -145,7 +144,7 @@ function Rules() {
       </h3>
       <ul className={s.rulesList}>
         <li><span className={`${s.ruleIcon} ${s.ruleArm}`}><Icon name="exercise" /></span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
-        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest (max 3/day) and piles up snow on today's island.</li>
+        <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>❄️</span>Each exercise done piles up snow on today's island.</li>
         <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going.</li>
         <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="calendar" /></span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
@@ -170,17 +169,17 @@ export function PathScreen() {
   /** The one bubble open: a cube's, or the rules under the streak. */
   const [open, setOpen] = useState<Open | 'rules' | null>(null);
   const todayRef = useRef<HTMLDivElement>(null);
-  /** The chest of the rewards flies from the cube of its exercise to the chest of the top bar. */
+  /** When the streak goes up, the ball flies from the cube of the exercise to the ball of the streak. */
   const fromRef = useRef<HTMLButtonElement>(null);
-  const chestRef = useRef<HTMLImageElement>(null);
+  const ballRef = useRef<HTMLImageElement>(null);
   const [flight, setFlight] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
-  /** Whether the chest reached the top bar: until then, its counts leave it out. */
+  /** Whether the ball reached the streak: until then, the streak keeps its old number. */
   const [landed, setLanded] = useState(false);
 
   useEffect(() => {
     todayRef.current?.scrollIntoView?.({ block: 'center' });
     const from = fromRef.current?.getBoundingClientRect();
-    const to = chestRef.current?.getBoundingClientRect();
+    const to = ballRef.current?.getBoundingClientRect();
     if (from && to) {
       const x = from.left + from.width / 2;
       const y = from.top + from.height / 2;
@@ -215,11 +214,11 @@ export function PathScreen() {
     <section className={s.screen}>
       <header className={s.hud}>
         <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed} unseen={!state.rulesSeen}
-          open={open === 'rules'} onClick={toggleRules} />
-        <CollectLink hidden={rewards?.chest && !landed} bump={landed} chestRef={chestRef} />
+          open={open === 'rules'} onClick={toggleRules} ballRef={ballRef} />
+        <TodayProgress />
       </header>
-      {flight && rewards?.chest && !landed && (
-        <img className={s.flying} src={chestUrl} alt="" onAnimationEnd={() => setLanded(true)}
+      {flight && rewards?.first && !landed && (
+        <img className={s.flying} src={ball} alt="" onAnimationEnd={() => setLanded(true)}
           style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px` } as React.CSSProperties} />
       )}
       {open === 'rules' && <Rules />}

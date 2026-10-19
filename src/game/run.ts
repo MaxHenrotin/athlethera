@@ -1,4 +1,3 @@
-import { dayChests } from './chests';
 import { dayKey } from './clock';
 import { exercisesOn } from './schedule';
 import type { Exercise, SaveState } from './state';
@@ -41,6 +40,6 @@ export function validateExercise(state: SaveState, id: string, now: number): Sav
   const day = dayKey(now);
   if (runOutcome(state, id, day, day) !== 'counts') return state;
   const done = state.days[day]?.done ?? [];
-  const record = { done: [...done, id], chests: dayChests(done.length + 1) };
+  const record = { done: [...done, id] };
   return { ...state, days: { ...state.days, [day]: record } };
 }

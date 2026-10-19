@@ -58,7 +58,7 @@ describe('saveExercise', () => {
     expect(on(s, '2026-10-15')).toEqual(['a', 'b']);
   });
   it('keeps the old version today when the exercise is already done today', () => {
-    const s = saveExercise({ ...base, days: { [TODAY]: rec(1, ['a']) } }, exercise('a2'), 'a', TODAY, BOTH);
+    const s = saveExercise({ ...base, days: { [TODAY]: rec(['a']) } }, exercise('a2'), 'a', TODAY, BOTH);
     expect(on(s, TODAY)).toEqual(['a', 'b']);
     expect(on(s, TOMORROW)).toEqual(['a2', 'b']);
   });
@@ -100,10 +100,10 @@ describe('canLeaveToday and canJoinToday', () => {
     expect(canLeaveToday(s, 'n', TODAY)).toBe(true);
   });
   it('keeps an exercise done today on today', () => {
-    expect(canLeaveToday({ ...withNew(), days: { [TODAY]: rec(1, ['n']) } }, 'n', TODAY)).toBe(false);
+    expect(canLeaveToday({ ...withNew(), days: { [TODAY]: rec(['n']) } }, 'n', TODAY)).toBe(false);
   });
   it('keeps a new version of an exercise done today off today', () => {
-    const s = saveExercise({ ...base, days: { [TODAY]: rec(1, ['a']) } }, exercise('a2'), 'a', TODAY, BOTH);
+    const s = saveExercise({ ...base, days: { [TODAY]: rec(['a']) } }, exercise('a2'), 'a', TODAY, BOTH);
     expect(canJoinToday(s, 'a2', TODAY)).toBe(false);
     expect(canJoinToday(s, 'b', TODAY)).toBe(true);
   });
@@ -115,7 +115,7 @@ describe('removeExercise', () => {
     expect([s.list, on(s, TODAY)]).toEqual([['a', 'b'], ['a', 'b']]);
   });
   it('leaves today an exercise put there today but already done', () => {
-    const s = removeExercise({ ...withNew(), days: { [TODAY]: rec(1, ['n']) } }, 'n', TODAY);
+    const s = removeExercise({ ...withNew(), days: { [TODAY]: rec(['n']) } }, 'n', TODAY);
     expect([on(s, TODAY), on(s, TOMORROW)]).toEqual([['a', 'b', 'n'], ['a', 'b']]);
   });
   it('takes a planned exercise out of the list and of the days from tomorrow on', () => {
@@ -137,6 +137,6 @@ describe('exerciseList', () => {
     expect(exerciseList(s, TODAY).map((x) => [x.exercise.id, x.plan, x.newToday])).toEqual([
       ['n', BOTH, true], ['b', BOTH, false], ['a', { today: true, next: false }, false],
     ]);
-    expect(exerciseList({ ...s, days: { [TODAY]: rec(1, ['n']) } }, TODAY)[0].newToday).toBe(false);
+    expect(exerciseList({ ...s, days: { [TODAY]: rec(['n']) } }, TODAY)[0].newToday).toBe(false);
   });
 });

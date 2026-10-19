@@ -8,11 +8,9 @@ export type AppStores = {
   save: StoreApi<SaveStoreState>;
   ui: StoreApi<UiState>;
   clock: Clock;
-  /** Where the day's chests are collected. */
-  athlepolisUrl: string;
 };
 
-export function createAppStores(opts: { repo: SaveRepository; clock?: Clock; athlepolisUrl: string }): AppStores {
+export function createAppStores(opts: { repo: SaveRepository; clock?: Clock }): AppStores {
   const clock = opts.clock ?? systemClock;
-  return { save: createSaveStore({ repo: opts.repo, clock }), ui: createUiStore(), clock, athlepolisUrl: opts.athlepolisUrl };
+  return { save: createSaveStore({ repo: opts.repo, clock }), ui: createUiStore(), clock };
 }

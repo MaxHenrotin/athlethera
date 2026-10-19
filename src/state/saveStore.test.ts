@@ -45,7 +45,7 @@ describe('saveStore', () => {
     const store = make(repo);
     await store.getState().init();
     await store.getState().validateExercise('a');
-    expect(store.getState().save.days['2026-10-16']).toEqual({ done: ['a'], chests: 1 });
+    expect(store.getState().save.days['2026-10-16']).toEqual({ done: ['a'] });
     expect((await repo.load()).days['2026-10-16']).toBeDefined();
   });
   it('edits the exercise list, from today or tomorrow', async () => {

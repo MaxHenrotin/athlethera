@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { exercise, rec, stateWith } from '../test/fixtures';
+import { exercise, stateWith } from '../test/fixtures';
 import { exerciseSeconds, phases, READY_SECONDS, runOutcome, validateExercise } from './run';
 
 const at = (d: number, h = 18) => new Date(2026, 9, d, h).getTime(); // October 2026, local time
@@ -29,21 +29,16 @@ describe('exerciseSeconds', () => {
 });
 
 describe('validateExercise', () => {
-  it('starts today\'s record with one chest', () => {
-    expect(validate(base, 'a').days[TODAY]).toEqual({ done: ['a'], chests: 1 });
+  it('starts today\'s record with the exercise', () => {
+    expect(validate(base, 'a').days[TODAY]).toEqual({ done: ['a'] });
   });
-  it('gives one more chest per other exercise, up to 3', () => {
-    expect(validate(base, 'a', 'b').days[TODAY]).toEqual({ done: ['a', 'b'], chests: 2 });
-    expect(validate(base, 'a', 'b', 'c', 'd').days[TODAY]).toEqual({ done: ['a', 'b', 'c', 'd'], chests: 3 });
+  it('adds each other exercise once, in the order they were done', () => {
+    expect(validate(base, 'a', 'b').days[TODAY]).toEqual({ done: ['a', 'b'] });
+    expect(validate(base, 'a', 'b', 'c', 'd').days[TODAY]).toEqual({ done: ['a', 'b', 'c', 'd'] });
   });
   it('gives nothing more for an exercise done again', () => {
     const once = validate(base, 'a');
     expect(validateExercise(once, 'a', at(16, 20))).toBe(once);
-  });
-  it('gives one chest per exercise on every day of a streak, the 7th too', () => {
-    const days = Object.fromEntries([10, 11, 12, 13, 14, 15].map((d) => [`2026-10-${d}`, rec()]));
-    expect(validate({ ...base, days }, 'a').days[TODAY].chests).toBe(1);
-    expect(validate({ ...base, days }, 'a', 'b').days[TODAY].chests).toBe(2);
   });
   it('counts on the day it is validated', () => {
     expect(Object.keys(validateExercise(base, 'a', at(17, 0)).days)).toEqual(['2026-10-17']);

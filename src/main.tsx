@@ -11,7 +11,7 @@ import { createAppStores } from './app/bootstrap';
 import { IndexedDbRepository } from './persistence/indexedDbRepository';
 import { StoreProvider } from './state/StoreProvider';
 
-const stores = createAppStores({ repo: new IndexedDbRepository(), athlepolisUrl: import.meta.env.VITE_ATHLEPOLIS_URL });
+const stores = createAppStores({ repo: new IndexedDbRepository() });
 void stores.save.getState().init();
 
 createRoot(document.getElementById('root')!).render(

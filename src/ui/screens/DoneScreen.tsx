@@ -1,5 +1,4 @@
 import ball from '../../assets/brand/floe-ball.svg';
-import chestUrl from '../../assets/chest-wood.webp';
 import sealCelebrate from '../../assets/mascot/seal-celebrate.svg';
 import sealNeutral from '../../assets/mascot/seal-neutral.svg';
 import { useApp, useSave, useUi } from '../../state/StoreProvider';
@@ -8,7 +7,7 @@ import s from './DoneScreen.module.css';
 
 const NO_REWARD = {
   again: 'Already done today.',
-  otherDay: "Only today's exercises earn chests.",
+  otherDay: "Only today's exercises count.",
 };
 
 /** The end of a run: the rewards it earned, which the path then plays, or why it earned none. */
@@ -34,9 +33,6 @@ export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'a
               <li className={s.reward}><img className={s.icon} src={ball} alt="" />Streak +1</li>
             )}
             <li className={s.reward}><span className={s.icon} aria-hidden="true">❄️</span>Snow piling up</li>
-            {rewards.chest && (
-              <li className={s.reward}><img className={s.icon} src={chestUrl} alt="" />1 chest earned</li>
-            )}
           </ul>
           <button className={`${c.btn} ${c.btnReward} ${s.action}`} onClick={back}>Collect rewards</button>
         </>

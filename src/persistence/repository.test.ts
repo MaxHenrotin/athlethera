@@ -8,7 +8,7 @@ import { migrate, UnsupportedSaveVersionError, type SaveRepository } from './rep
 
 const saved = stateWith({
   active: [exercise('a', { addedAt: 1 }), exercise('b', { seconds: 45, addedAt: 2 })],
-  days: { '2026-10-15': rec(2, ['a', 'b']) },
+  days: { '2026-10-15': rec(['a', 'b']) },
 });
 
 describe('migrate', () => {
@@ -30,6 +30,10 @@ describe('migrate', () => {
   it('keeps whether the rules were opened', () => {
     expect(migrate({ ...saved, rulesSeen: true }).rulesSeen).toBe(true);
   });
+  it('reads a version 5 save: the chests of each day are dropped', () => {
+    const v5 = { ...saved, version: 5, days: { '2026-10-15': { done: ['a', 'b'], chests: 2 } } };
+    expect(migrate(v5)).toEqual(saved);
+  });
   it('reads a version 4 save: the rules were never opened', () => {
     const v4 = { ...saved, version: 4, rulesSeen: undefined };
     expect(migrate(v4)).toEqual({ ...saved, rulesSeen: false });
@@ -50,7 +54,7 @@ describe('migrate', () => {
       exercises: [...saved.exercises, { id: 'x', name: 'No sets' }, null],
       list: ['a', 'b', 'x', 3],
       schedule: { '2026-10-01': ['a', 'b', 'x'], '2026-10-05': 'b' },
-      days: { '2026-10-15': saved.days['2026-10-15'], '2026-10-14': { chests: 'two' } },
+      days: { '2026-10-15': saved.days['2026-10-15'], '2026-10-14': { done: 'two' } },
       firstDay: 42,
     };
     expect(migrate(raw)).toEqual({ ...saved, firstDay: null });
@@ -72,7 +76,7 @@ describe('migrate', () => {
       ],
       list: ['a', 'p'],
       schedule: { '2026-10-01': ['a'] },
-      days: { '2026-10-15': { done: ['a'], chests: 1 } },
+      days: { '2026-10-15': { done: ['a'] } },
     }));
   });
   it('keeps at most 7 version 2 exercises active, pausing the others', () => {
@@ -94,7 +98,7 @@ describe('migrate', () => {
       exercises: [{ id: 't', name: 'Plank', instruction: 'Straight', sets: 2, seconds: 45, restSeconds: 20, addedAt: 0, replaces: null }],
       list: ['t'],
       schedule: { '2026-10-01': ['t'] },
-      days: { '2026-10-15': { done: ['r'], chests: 2 } },
+      days: { '2026-10-15': { done: ['r'] } },
     }));
   });
 });

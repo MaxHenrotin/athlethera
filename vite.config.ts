@@ -13,7 +13,7 @@ export default defineConfig({
       manifest: {
         name: 'Floe',
         short_name: 'Floe',
-        description: 'Do your physio exercises every day and earn chests.',
+        description: 'Do your physio exercises every day, and keep the ball up.',
         theme_color: '#eaf4fb',
         background_color: '#eaf4fb',
         display: 'standalone',

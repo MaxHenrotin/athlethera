@@ -75,7 +75,7 @@
   to { scale: 1; }
 }
 
-/* A chest of a run's rewards, flying from its exercise's cube to the top bar: it pops out, then dives in. */
+/* The ball of a run that kept the streak going, flying from its exercise's cube to the streak: it pops out, then dives in. */
 .flying {
   position: fixed; z-index: 5; width: 48px; height: 48px; margin: -24px 0 0 -24px; pointer-events: none;
   filter: drop-shadow(0 3px 0 rgba(14, 42, 71, .25)); animation: fly 1.3s ease-out .5s both;

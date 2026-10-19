@@ -3,7 +3,7 @@ import { exerciseSeconds } from './run';
 import { addFrom, exercisesOn, MAX_ACTIVE_EXERCISES, removeFrom, replaceFrom, replaceOn, setOn, tooManyActive } from './schedule';
 import type { Exercise, SaveState } from './state';
 
-/** The shortest run an exercise may have, sets and rests together, so a chest always takes a couple of minutes. */
+/** The shortest run an exercise may have, sets and rests together, so a day in the streak always takes a couple of minutes. */
 export const MIN_EXERCISE_SECONDS = 120;
 
 const inRange = (n: number, min: number, max: number) => Number.isInteger(n) && n >= min && n <= max;
@@ -55,7 +55,7 @@ export function canLeaveToday(state: SaveState, id: string, today: string): bool
     && !versions(state, id).some((v) => planned.includes(v));
 }
 
-/** An exercise joins today unless an older version of it is already done today: editing it earns no second chest. */
+/** An exercise joins today unless an older version of it is already done today: editing it cannot count it twice. */
 export function canJoinToday(state: SaveState, id: string, today: string): boolean {
   return !versions(state, id).some((v) => v !== id && state.days[today]?.done.includes(v));
 }
@@ -74,7 +74,7 @@ export function setPlan(state: SaveState, id: string, plan: Plan, today: string)
 
 /**
  * Saves a new exercise, or a new version of `replaces`, then plans it. A new version takes the old one's place, today
- * too unless the old one is already done today (so editing it cannot earn a second chest).
+ * too unless the old one is already done today (so editing it cannot count it twice).
  */
 export function saveExercise(state: SaveState, e: Exercise, replaces: string | null, today: string, plan: Plan): SaveState {
   const s = remember(state, today);

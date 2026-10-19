@@ -25,7 +25,7 @@ const isExercise = (v: unknown): v is Exercise =>
   isObj(v) && isStr(v.id) && isStr(v.name) && isStr(v.instruction) && isNum(v.sets) && isNum(v.seconds)
   && isNum(v.restSeconds) && isNum(v.addedAt) && (v.replaces === null || isStr(v.replaces));
 
-const isDayRecord = (v: unknown): v is DayRecord => isObj(v) && isStrList(v.done) && isNum(v.chests);
+const isDayRecord = (v: unknown): v is DayRecord => isObj(v) && isStrList(v.done);
 
 const objects = (v: unknown) => (Array.isArray(v) ? v.filter(isObj) : []);
 
@@ -51,7 +51,8 @@ const fromV3 = (raw: Record<string, unknown>) => ({ ...raw, exercises: objects(r
 /** Copies only the current fields, so nothing left from an older version stays in the save. */
 const exercise = ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }: Exercise): Exercise =>
   ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces });
-const dayRecord = ({ done, chests }: DayRecord): DayRecord => ({ done, chests });
+/** Version 5 to 6 needs no step of its own: copying only `done` drops the chests each day used to record. */
+const dayRecord = ({ done }: DayRecord): DayRecord => ({ done });
 
 /** Validates unknown stored data, from this version or an older one. Anything unreadable is dropped (a fresh state if
  *  nothing is left); a newer version throws. */

@@ -1,4 +1,4 @@
-export const STATE_VERSION = 5;
+export const STATE_VERSION = 6;
 
 /**
  * One version of a timed exercise: each set lasts `seconds`, and the player does as many good reps as they can in that
@@ -24,8 +24,6 @@ export interface Exercise {
 export interface DayRecord {
   /** Exercises validated that day, each once, in the order they were first validated. */
   done: string[];
-  /** Chests earned that day (1 to 3). */
-  chests: number;
 }
 
 export interface SaveState {
@@ -42,7 +40,7 @@ export interface SaveState {
   firstDay: string | null;
   /** Today's exercises as planned before the first change made today; only these can never leave today. */
   planned: { day: string; ids: string[] } | null;
-  /** Whether the rules were ever opened: until then, the streak wears a red "!". */
+  /** Whether the rules were ever opened: until then, the streak wears a blue "!". */
   rulesSeen: boolean;
 }
 

@@ -1,18 +1,18 @@
 # Floe design
 
-The app shows itself as **Floe**. The repo, the package, the Vercel URL, the IndexedDB database and the Athlepolis
-link keep the name "athlethera", and so does this file when it speaks of the app's side of the contract.
+The app shows itself as **Floe**. The repo, the package, the Vercel URL and the IndexedDB database keep the name
+"athlethera"; so does the code where it names the app.
 
 This file describes the app as it is now. Update it whenever a rule, a screen or a visual changes.
 
 ## 1. What it is
 
-Physio exercises only help if you do them every day, and most people stop after a week. Athlethera makes each
+Physio exercises only help if you do them every day, and most people stop after a week. Floe makes each
 exercise easy to start and worth finishing. Every exercise runs on a timer: you start it, the app plays the sets and
 the rests on its own, and you do as many good reps as you can until each set ends. There is no way to skip ahead, so
-the reward only goes to an exercise done to the end. Each day with an exercise done extends a visible path and a
-streak. The reward lives outside the app: exercises earn chests in Athlepolis, a separate game where players collect
-real athletes (section 3).
+an exercise only counts when it is done to the end. Each day with an exercise done extends a visible path and a
+streak. The rewards live in the app: snow piling up on the day's floe and the streak, kept up like the seal's ball.
+(The app used to send chests to Athlepolis, an external game; that link is gone.)
 
 The MVP is fully local: no backend, no account, no network calls, and one save in the browser's IndexedDB.
 
@@ -34,7 +34,7 @@ streak freezes, sound.
   in seconds. Every exercise is timed: the player does as many good reps as they can in each set.
 - Limits: a name is required; sets 1 to 20; seconds per set 1 to 999; rest 0 to 600 s; whole numbers only. Texts are
   trimmed. New exercises default to 3 sets of 30 s with 30 s rest.
-- A run lasts 2 min at least, sets and rests together (`MIN_EXERCISE_SECONDS`), so a chest always takes a couple of
+- A run lasts 2 min at least, sets and rests together (`MIN_EXERCISE_SECONDS`), so a day in the streak always takes a couple of
   minutes in the app: "2 min at least in all." Exercises saved before this rule still run as they are, but saving a
   change to one asks for the 2 min.
 - An exercise never changes once saved. Changing its settings saves a new version that replaces it in the list; past
@@ -45,7 +45,7 @@ streak freezes, sound.
   included.
 - Each exercise is planned with two switches (`Plan`, `setPlan`): on today's island, and on the islands of the next
   days. "Next days" always changes freely. "Today" can always come on, except for a new version of an exercise
-  already done today (it would earn a second chest, `canJoinToday`). It can only go off for an exercise put on today
+  already done today (it would count twice, `canJoinToday`). It can only go off for an exercise put on today
   today and not done yet (`canLeaveToday`): what was planned before today stays on today.
 - To tell the two apart, the save keeps today's exercises as they stood before the first change made today
   (`planned`). A new version of an exercise that was planned counts as planned too, so editing it then switching it
@@ -77,7 +77,7 @@ streak freezes, sound.
   today, or one from another day, even if the same exercise is also on today) can be done but changes nothing.
 - A run lives only on screen; the save holds no running state. Reloading the page during a run cancels it too.
 - A day's record (`days[day]`) is created by its first validated exercise. It lists the exercises validated that day,
-  each once, and the chests earned.
+  each once.
 
 ### Streak (`streak.ts`)
 
@@ -86,15 +86,10 @@ streak freezes, sound.
 - The streak shown today counts up to today once an exercise is validated today, otherwise up to yesterday. So it
   holds all day while nothing is validated yet, and drops to 0 once a whole day is missed.
 
-### Chests (`chests.ts`)
+### Today's progress (`progress.ts`)
 
-- Each exercise validated for the first time in a day earns 1 chest.
-- A day never gives more than 3 chests (`MAX_CHESTS_PER_DAY`), which is also the most Athlepolis accepts per day. So
-  a day's chests are `min(exercises validated, 3)` (`dayChests`).
-- Every day is the same: the streak earns no extra chest.
-- The count is updated in the day's record each time an exercise is validated.
-- Today's "earned/max" (`todayChests`): earned is what today's record holds; max is what today would give once every
-  exercise of today is validated.
+- Today's "done/total" (`todayProgress`): the exercises validated today, out of today's exercises plus any validated
+  today without being one of them.
 
 ### The path (`path.ts`)
 
@@ -104,51 +99,15 @@ streak freezes, sound.
 - Each day lists its exercises (those of its schedule entry, then any validated that day without being in it), each
   `done`, `missed` (a past day), `todo` (today) or `locked`.
 
-## 3. The Athlepolis contract
-
-Athlepolis (https://athlepolis.com) is an external game. Athlethera only knows the one link below and what
-Athlepolis promises to do with it. The contract is owned by the project owner: do not change it without them.
-
-### The link
-
-```
-<ATHLEPOLIS_URL>/?reward=athlethera&today=<n>
-```
-
-- `ATHLEPOLIS_URL` comes from `VITE_ATHLEPOLIS_URL`: `https://athlepolis.com` in development and in production
-  (`.env.development`, `.env.production`).
-- `n` is the **total** number of chests Athlethera gave **today**, an integer from 1 to 3. It is not the number of
-  new chests: if today's record says 2 chests, the link says `today=2`.
-- Before today's first exercise is validated, no chest was given yet: the link is just `<ATHLEPOLIS_URL>/`, with no
-  reward.
-- It opens in the same tab: a plain link, never `target="_blank"`.
-- Built by `collectUrl()` in `src/game/chests.ts`, shown by `CollectLink`.
-
-### What Athlepolis does with it
-
-- It opens the chests still missing: `today` minus the ones it already received from Athlethera that day, at most 3 a
-  day. They are always wooden chests.
-- They go to Google accounts only. A guest is asked to sign in with Google, and the chest waits for them.
-- Then it shows a "Back to Athlethera" button that leads to the live app, https://athlethera.vercel.app.
-
-### What this means for Athlethera
-
-- The link is safe to open again: it never gives more than what is missing.
-- Athlethera does not track whether chests were collected. There is no "collected" state in the save.
-- If something fails on the Athlepolis side (lost connection, Google sign-in cancelled), the player taps the same
-  button again.
-- The "Chests earned today" button is always in the path's top bar. It
-  shows the chests earned today out of the most today can give (`0/2` with two active exercises, `1/2` after the
-  first one).
-
-## 4. Screens
+## 3. Screens
 
 There is no router. `uiStore` holds the tab (`path` or `exercises`), the overlay (`run` or `done`, with their data,
 or none), the exercise being edited and the notice shown over the path. An overlay replaces the tabs and the bottom
 bar.
 
-- **Path** (home tab): a top bar with the streak chip (the coral ball and the number) on the left and, on the right, the "Chests
-  earned today" button (wooden chest, text, earned/max) that links to Athlepolis. The top bar floats over the path,
+- **Path** (home tab): a top bar with the streak chip (the coral ball and the number) on the left and, on the right, today's progress
+  (Floe's ProgressFloe: "Today", a floe track filled in brand, and "1/3"), which is not a button. The top bar floats
+  over the path,
   which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the
   path is one floating voxel island of ice (a floe) per day on a dotted floe-blue trail, scrolled so today is centred
   on open, with the date on a white pill above each island ("Today" in white on brand).
@@ -171,15 +130,14 @@ bar.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
     new spire or mound and its sparkles shoot up on today's island to twice their final size over 4 s, then shrink
     back to it in the last second. After the day's first exercise, the floe turns from pale to bright ice blue over
-    the same 5 s. The chest
-    earned pops out of the exercise's cube and flies to the chest in the top bar. The top bar's count leaves it out
-    until it lands, then pops. The streak pill also holds the old number until the chest lands, then pops to the new
-    one.
+    the same 5 s. When it was the day's first exercise, the ball pops out of the exercise's cube and flies to the ball
+    of the streak chip, which holds the old number until it lands, then pops to the new one. Today's progress shows
+    the new count at once.
   - An exercise put on today today wears a small "New" tag (brand-deep on brand-soft) on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - A tap on the streak pill opens a bubble under it, "How Floe works", with a line behind each icon (💪, a
-    exercise icon, the chest, the ball, blue ▶, calendar, install icon), titled with the Floe wordmark: "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
-    which ones.", "Each exercise done earns a chest (max 3/day) and piles up snow on today's island.", "One exercise a
+    exercise icon, ❄️, the ball, blue ▶, calendar, install icon), titled with the Floe wordmark: "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
+    which ones.", "Each exercise done piles up snow on today's island.", "One exercise a
     day keeps your streak going.", "Do each exercise to the end. Leaving the app
     cancels it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
     (not once installed, `display-mode: standalone`), "Add Floe to your home screen: Share › Add to Home Screen
@@ -208,11 +166,10 @@ bar.
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
 - **Done** (overlay): the seal (`seal-celebrate` for a run that counted, `seal-neutral` otherwise) over "Bridge
-  done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️, the chest) on a surface disc, each
-  line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up", and "1 chest earned". With today's 3
-  chests already earned, the chest line is left out. Then a
+  done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️) on a surface disc, each
+  line dropping in: "Streak +1" (the day's first exercise only) and "Snow piling up". Then a
   "Collect rewards" button (Floe's Reward button, coral) back to the path, where the rewards play. A run that changed nothing shows why ("Already done
-  today." or "Only today's exercises earn chests.") and "Back to path".
+  today." or "Only today's exercises count.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "Add" button (plus icon) and a card per exercise, those of the next days
   first and newest first: the time column, name in Nunito 800 (with an uppercase "NEW" tag on brand-soft when it was put on today today and is not done yet), summary
   chips, instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", good green on good-soft
@@ -231,7 +188,7 @@ bar.
 - **Storage error**: shown when the save cannot be read or written, or was written by a newer version: a title
   ("Your progress can't be loaded", "Your progress can't be saved", "Floe was updated") under the encouraging seal, and a Reload button.
 
-## 5. Visual direction
+## 4. Visual direction
 
 - Copy is as short as it can be while staying clear. A control that is greyed out explains itself, with no sentence
   saying why.
@@ -245,7 +202,7 @@ bar.
   the alternative), Reward (coral, `--on-coral` text, coral-deep edge: only to collect a reward) and Stop (surface,
   2 px `--stop` border and text, no edge, no motion: the safety exit). Cards are surface with a 2 px `--line`
   border, 24 px round. The streak chip is coral-soft with the ball (`floe-ball.svg`) and the count in coral-ink;
-  the chest button is Quiet, today's chest count coral-ink on coral-soft. The bottom bar is surface over a `--line`
+  today's progress is a surface pill with a `--line` border. The bottom bar is surface over a `--line`
   rule, the active tab brand on brand-soft. Switches are brand when on, floe when off; steppers have round 48 px −
   and + buttons; sheets are surface over a 60 % ink veil; the summary chips are pills (sets on brand-soft); the time
   column sits on floe, in ink.
@@ -275,17 +232,15 @@ bar.
   cobalt square, both inside the maskable safe circle. `npm run icons` turns it into the favicon and the PWA and
   home-screen icons (`pwa-assets.config.ts`, cobalt `#2D5BFF` behind them). The browser bar is ice in the light theme
   and the dark ice `#0B1A2B` in the dark one (`index.html`); the PWA manifest keeps ice.
-- The wooden chest image (`src/assets/chest-wood.webp`) is the one Athlepolis uses for the chests it opens, so the
-  player recognises it there.
 - Layout: portrait phones first, 360 px wide and up; the path is laid out on 360 px (`PATH_WIDTH`) and centred, so
   wider screens just get more sky. Safe areas (notch, home bar) are respected. Motion is limited to the cubes still
-  to do, the rewards of a run (the done screen's list dropping in, the island growing, the chest flying to the top
-  bar and its counts popping) and button presses, and `prefers-reduced-motion` turns it off
+  to do, the rewards of a run (the done screen's list dropping in, the island growing, the ball flying to the
+  streak and its count popping) and button presses, and `prefers-reduced-motion` turns it off
   (delays included).
 - Every visual change is checked with `npm run shots` (360×640, 375×667, 390×844, 430×932), which also fails on
   horizontal scroll. It runs with reduced motion, so the screenshots are steady and the hopping cubes can be tapped.
 
-## 6. Architecture
+## 5. Architecture
 
 - `src/game/` is pure TypeScript (no React, no DOM) and holds every rule, with its tests next to it. Functions take
   the save and return a new one; the time comes in as a parameter (`now`), never from `Date.now()` inside a rule.
@@ -303,11 +258,11 @@ bar.
 
 ```ts
 {
-  version: 5,
+  version: 6,
   exercises: { id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }[],  // every version ever saved
   list: string[],                       // the Exercises tab: current versions, active or paused
   schedule: Record<'YYYY-MM-DD', string[]>,  // the exercises of each day, from that key on
-  days: Record<'YYYY-MM-DD', { done: string[], chests }>,
+  days: Record<'YYYY-MM-DD', { done: string[] }>,
   firstDay: 'YYYY-MM-DD' | null,       // set on the first load
   planned: { day, ids } | null,        // today's exercises before the first change made today
   rulesSeen: boolean,                  // the rules were opened once: the streak drops its "!"
@@ -315,7 +270,7 @@ bar.
 ```
 
 `migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save if
-nothing is left). It also reads the older versions. Version 4 had no `rulesSeen` (false). Version 3 had no `replaces` (none is known) and no `planned`.
+nothing is left). It also reads the older versions. Version 5 also kept the chests of each day (dropped). Version 4 had no `rulesSeen` (false). Version 3 had no `replaces` (none is known) and no `planned`.
 Version 2 had an `active` flag on each exercise and no schedule: every exercise goes in the list and the active ones
 (the first 7) are on every day since `firstDay`. Version 1 also had exercises counted in reps (dropped), the time per
 set in `amount`, more fields in each day's record, and a running session (dropped). A save with a higher version

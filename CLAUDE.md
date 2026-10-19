@@ -1,6 +1,6 @@
 # Athlethera: notes for Claude Code
 
-Read `README.md` (setup, scripts, layout) and `docs/DESIGN.md` (current rules, screens, the Athlepolis contract) first.
+Read `README.md` (setup, scripts, layout) and `docs/DESIGN.md` (current rules, screens, visuals) first.
 
 @docs/PRODUCT.md
 
@@ -24,14 +24,10 @@ changes against its guardrails.
   (MaxHenrotin/athlethera): never push without asking. A push to `main` deploys production on Vercel
   (https://athlethera.vercel.app), so run the tests, typecheck and build first.
 
-## The Athlepolis contract
-- Athlepolis is an external game reached only through `collectUrl()` (`src/game/chests.ts`):
-  `<VITE_ATHLEPOLIS_URL>/?reward=athlethera&today=<n>`, n = today's **total** chests (1 to 3), same tab, no
-  `target="_blank"`. With no chest yet today, the link is just `<VITE_ATHLEPOLIS_URL>/`. DESIGN §3 has the full
-  contract. Do not change it without the owner.
-- Athlethera keeps no "collected" state: the link can be opened again safely.
-- Athlepolis's "Back to Athlethera" button points at the live app, https://athlethera.vercel.app. The dev server
-  keeps port 5174 (`strictPort`) because `npm run shots` expects it.
+## Dev server
+- `npm run dev` keeps port 5174 (`strictPort`) because `npm run shots` expects it. The live app is
+  https://athlethera.vercel.app. The app used to link to the Athlepolis game for its rewards; that link was removed
+  (2026-10-19, with Max), and the rewards now live in the app.
 
 ## Pitfalls
 - Days follow the device's local time zone. Tests pin it to Europe/Brussels through the `npm test` script; running

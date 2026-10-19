@@ -5,7 +5,7 @@ export const exercise = (id: string, over: Partial<Exercise> = {}): Exercise => 
   id, name: `Exercise ${id}`, instruction: 'Slowly', sets: 3, seconds: 30, restSeconds: 30, addedAt: 0, replaces: null, ...over,
 });
 
-export const rec = (chests = 1, done = ['a']): DayRecord => ({ done, chests });
+export const rec = (done = ['a']): DayRecord => ({ done });
 
 /** A save whose exercises are all in the list and on every day since `from`. */
 export const stateWith = (over: Partial<SaveState> & { active?: Exercise[]; from?: string } = {}): SaveState => {

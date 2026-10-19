@@ -17,7 +17,7 @@ describe('pathDays', () => {
     expect(pathDays(stateWith({ firstDay: null }), TODAY)[0]).toMatchObject({ day: TODAY, status: 'today', isToday: true, exercises: [] });
   });
   it('marks each exercise of a past day done or missed, and the day itself', () => {
-    const days = pathDays({ ...ab, days: { '2026-10-14': rec(1, ['b']) } }, TODAY);
+    const days = pathDays({ ...ab, days: { '2026-10-14': rec(['b']) } }, TODAY);
     expect(days[0]).toEqual({
       day: '2026-10-14', status: 'done', isToday: false,
       exercises: [{ id: 'a', status: 'missed', fresh: false }, { id: 'b', status: 'done', fresh: false }],
@@ -26,7 +26,7 @@ describe('pathDays', () => {
   });
   it('shows today\'s exercises to do, and today done once one is validated', () => {
     expect(pathDays(ab, TODAY)[2]).toMatchObject({ status: 'today', exercises: [{ id: 'a', status: 'todo' }, { id: 'b', status: 'todo' }] });
-    const done = pathDays({ ...ab, days: { [TODAY]: rec(1, ['a']) } }, TODAY)[2];
+    const done = pathDays({ ...ab, days: { [TODAY]: rec(['a']) } }, TODAY)[2];
     expect(done).toMatchObject({ status: 'done', isToday: true, exercises: [{ id: 'a', status: 'done' }, { id: 'b', status: 'todo' }] });
   });
   it('marks today\'s exercises that were put there today', () => {
@@ -34,7 +34,7 @@ describe('pathDays', () => {
     expect(pathDays(fresh, TODAY)[2].exercises).toEqual([
       { id: 'a', status: 'todo', fresh: false }, { id: 'b', status: 'todo', fresh: false }, { id: 'n', status: 'todo', fresh: true },
     ]);
-    const done = pathDays({ ...fresh, days: { [TODAY]: rec(1, ['n']) } }, TODAY)[2].exercises;
+    const done = pathDays({ ...fresh, days: { [TODAY]: rec(['n']) } }, TODAY)[2].exercises;
     expect(done.find((e) => e.id === 'n')).toEqual({ id: 'n', status: 'done', fresh: false });
   });
   it('locks the days to come, with the exercises they will have', () => {
@@ -42,7 +42,7 @@ describe('pathDays', () => {
     expect(days[3]).toMatchObject({ day: '2026-10-17', status: 'locked', exercises: [{ id: 'b', status: 'locked' }] });
   });
   it('keeps an exercise validated on a day it is no longer scheduled', () => {
-    const days = pathDays({ ...ab, days: { '2026-10-14': rec(1, ['x']) } }, TODAY);
+    const days = pathDays({ ...ab, days: { '2026-10-14': rec(['x']) } }, TODAY);
     expect(days[0].exercises.map((e) => e.id)).toEqual(['a', 'b', 'x']);
   });
 });
