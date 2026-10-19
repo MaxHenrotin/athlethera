@@ -201,7 +201,7 @@ bar.
   give up"); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
-- **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned in one white card, each
+- **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon on a white disc, each
   line dropping in: "Streak +1" (the day's first exercise only), "Plants growing", and "1 chest earned". With today's 3
   chests already earned, the chest line is left out. Then a
   "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why ("Already done

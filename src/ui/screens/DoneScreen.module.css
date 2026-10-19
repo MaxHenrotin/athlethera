@@ -1,19 +1,20 @@
 .screen {
-  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: linear-gradient(var(--sky), var(--sky-pale) 60%);
+  flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ice);
   display: flex; flex-direction: column; align-items: center; gap: 20px; padding: calc(28px + var(--safe-t)) 16px calc(24px + var(--safe-b)); text-align: center;
 }
 .title { font: 36px/1.05 var(--font-display); }
+/* What the run earned: a reward, so coral. */
 .rewards {
-  width: 100%; max-width: 380px; margin: 0; padding: 8px; list-style: none; display: flex; flex-direction: column; gap: 4px;
-  background: #fff; border: var(--outline); border-radius: 18px; box-shadow: 0 5px 0 var(--ink);
+  width: 100%; max-width: 380px; margin: 0; padding: 10px; list-style: none; display: flex; flex-direction: column; gap: 6px;
+  background: var(--coral-soft); color: var(--coral-ink); border-radius: var(--r-lg);
 }
 .reward {
-  display: flex; align-items: center; gap: 12px; padding: 4px 6px 4px 0; text-align: left; font: 20px/1.2 var(--font-display);
+  display: flex; align-items: center; gap: 12px; padding: 2px 6px 2px 0; text-align: left; font: 20px/1.2 var(--font-display);
   animation: drop .5s cubic-bezier(.3, 1.6, .5, 1) backwards;
 }
 .reward:nth-child(2) { animation-delay: .15s; }
 .reward:nth-child(3) { animation-delay: .3s; }
 @keyframes drop { from { transform: translateY(-30px) scale(.8); opacity: 0; } }
-.icon { width: 44px; height: 44px; flex: none; border-radius: 12px; display: grid; place-items: center; font-size: 24px; background: #ffe1d1; object-fit: contain; }
+.icon { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: var(--surface); object-fit: contain; }
 .text { max-width: 380px; font: 700 16px/1.4 var(--font-body); }
 .action { width: 100%; max-width: 380px; }
