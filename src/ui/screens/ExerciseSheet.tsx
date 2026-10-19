@@ -73,7 +73,7 @@ export function ExerciseSheet({ id }: { id: string }) {
           <div className={sheet.confirm}>
             <h2 id="exercise-sheet-title" className={s.confirmTitle}>Delete {existing.name}?</h2>
             <div className={sheet.buttons}>
-              <button className={`${c.btn} ${c.btnWhite}`} onClick={() => setConfirming(false)}>Cancel</button>
+              <button className={`${c.btn} ${c.btnQuiet}`} onClick={() => setConfirming(false)}>Cancel</button>
               <button className={c.btn} onClick={() => void remove()}>Yes, delete</button>
             </div>
           </div>

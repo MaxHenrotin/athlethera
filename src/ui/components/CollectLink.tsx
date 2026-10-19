@@ -16,7 +16,7 @@ export function CollectLink({ hidden = false, bump = false, chestRef }: { hidden
   const { earned, max } = todayChests(state, useToday());
   const shown = hidden ? earned - 1 : earned;
   return (
-    <a className={`${c.btn} ${c.btnWhite} ${s.link}`} href={collectUrl(athlepolisUrl, earned)}>
+    <a className={`${c.btn} ${c.btnQuiet} ${s.link}`} href={collectUrl(athlepolisUrl, earned)}>
       <img key={`chest${shown}`} ref={chestRef} className={`${s.chest} ${bump ? c.bump : ''}`} src={chestUrl} alt="" />
       <span>Chests earned today</span>
       <span key={shown} className={`${s.count} ${bump ? c.bump : ''}`}>{shown}/{max}</span>

@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { phases, runOutcome, type Phase } from '../../game/run';
 import type { Exercise } from '../../game/state';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
+import sealRest from '../../assets/mascot/seal-rest.svg';
 import c from '../components/chunky.module.css';
+import { Icon } from '../components/Icon';
 import sheet from '../components/Sheet.module.css';
 import { formatSeconds } from '../format';
 import { FINAL_SECONDS, useCountdown } from '../useCountdown';
@@ -55,7 +57,7 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
   return (
     <section className={`${s.screen} ${rest ? s.rest : ''}`}>
       <div className={s.top}>
-        <button className={`${c.btn} ${c.btnWhite} ${c.btnSmall}`} onClick={onGiveUp}>Stop</button>
+        <button className={`${c.btn} ${c.btnStop} ${c.btnSmall}`} onClick={onGiveUp}><Icon name="stop" className={c.btnIcon} />Stop</button>
         <div className={s.bar} role="progressbar" aria-label="Progress" aria-valuenow={Math.round((before / total) * 100)}>
           <div className={s.fill} style={bar as React.CSSProperties} />
         </div>
@@ -63,6 +65,7 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
       </div>
       <div className={s.body}>
         <div className={`${c.card} ${s.card}`}>
+          {rest && <img className={s.seal} src={sealRest} alt="" />}
           <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
           {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}
           {exercise.instruction && <p className={s.instruction}>{exercise.instruction}</p>}
@@ -133,8 +136,8 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
           <div className={`${sheet.sheet} ${sheet.confirm}`} role="dialog" aria-modal="true" aria-labelledby="give-up-title">
             <h2 id="give-up-title" className={s.confirmTitle}>Stop {exercise.name}?</h2>
             <div className={sheet.buttons}>
-              <button className={`${c.btn} ${c.btnWhite}`} onClick={() => setConfirming(false)}>Keep going</button>
-              <button className={c.btn} onClick={() => ui.getState().setOverlay(null)}>Yes, stop</button>
+              <button className={c.btn} onClick={() => setConfirming(false)}>Keep going</button>
+              <button className={`${c.btn} ${c.btnStop}`} onClick={() => ui.getState().setOverlay(null)}>Yes, stop</button>
             </div>
           </div>
         </div>

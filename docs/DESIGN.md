@@ -147,7 +147,7 @@ There is no router. `uiStore` holds the tab (`path` or `exercises`), the overlay
 or none), the exercise being edited and the notice shown over the path. An overlay replaces the tabs and the bottom
 bar.
 
-- **Path** (home tab): a top bar with the streak pill (🔥 and the number) on the left and, on the right, the "Chests
+- **Path** (home tab): a top bar with the streak chip (the coral ball and the number) on the left and, on the right, the "Chests
   earned today" button (wooden chest, text, earned/max) that links to Athlepolis. The top bar floats over the path,
   which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the
   path is one floating voxel island of ice (a floe) per day on a dotted floe-blue trail, scrolled so today is centred
@@ -178,7 +178,7 @@ bar.
   - An exercise put on today today wears a small "New" tag (brand-deep on brand-soft) on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - A tap on the streak pill opens a bubble under it, "How Floe works", with a line behind each icon (💪, a
-    chest, 🔥, blue ▶, 🗓️, 📲): "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
+    exercise icon, the chest, the ball, blue ▶, calendar, install icon), titled with the Floe wordmark: "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
     which ones.", "Each exercise done earns a chest (max 3/day) and piles up snow on today's island.", "One exercise a
     day keeps your streak going.", "Do each exercise to the end. Leaving the app
     cancels it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
@@ -191,7 +191,7 @@ bar.
   - Beside each island, on the side it sways away from, a white voxel cloud floats in the sky, a little faded and
     behind the trail and the islands (`skyClouds`). It is drawn from the day, so it never moves.
   - Below the last island, the trail fades out.
-- **Run** (overlay): a "Stop" button, a progress bar over the whole run's time and the time left on it ("2:29").
+- **Run** (overlay): a "Stop" button (Floe's Stop: red outline and icon, never filled, never moving), a progress bar over the whole run's time and the time left on it ("2:29").
   Below, one white card with the exercise's name as a big title ("Rest" during a rest) over its instruction, a
   countdown ring (a brand arc on a white disc around the time), one dot per set (done in good green, current in
   brand, to do in white; screen readers get "Set 2 of 3") and a cue in big letters.
@@ -199,28 +199,29 @@ bar.
   and the bottom. The bar and the ring move
   at an even pace (CSS animations, kept under reduced motion since they show the time). The cue says what to do:
   "Get in position" to get ready, "Do your reps, stay in the app" during a set, "Breathe and shake it out" during a
-  rest. During a rest the whole screen turns deep blue (`--brand-deep`) and the card adds "Up next: set 3 of 3" under its title; the bar fills in white there. The
+  rest. During a rest the whole screen turns deep blue (`--brand-deep`) and the card shows the resting seal (`seal-rest`) above "Rest" and adds "Up next: set 3 of 3" under its title; the bar fills in white there. The
   last 3 seconds of every countdown stand out: one short beep each, the ring turns good green, the time gives way to one big
   digit that pops in, and the cue becomes "Almost there!" in a set or "Get in position" in a rest. A longer, higher
   beep and a vibration (where supported) mark the end. Sound goes through Web Audio, unlocked by the tap on ▶ (a
-  phone's silent mode can still mute it). "Stop" asks first ("Stop Bridge?", "Keep going" or "Yes,
-  stop"); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
+  phone's silent mode can still mute it). "Stop" asks first ("Stop Bridge?", "Keep going" as the primary button or "Yes,
+  stop" as a Stop button); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
-- **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon on a white disc, each
+- **Done** (overlay): the seal (`seal-celebrate` for a run that counted, `seal-neutral` otherwise) over "Bridge
+  done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️, the chest) on a surface disc, each
   line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up", and "1 chest earned". With today's 3
   chests already earned, the chest line is left out. Then a
-  "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why ("Already done
+  "Collect rewards" button (Floe's Reward button, coral) back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises earn chests.") and "Back to path".
-- **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
-  first and newest first: the time column, name (with a blue "New" tag when it was put on today today and is not done yet), summary
-  chips, instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green
-  when it is on the next days), and a big ✎ button centred on the right to edit. A paused exercise's card fades,
-  except its ✎ button. Cards and the path's bubble share two pieces. On the left, a full-height floe-blue column:
-  ⏱️ over the whole run's time in m:ss ("2:30", sets and rests, getting ready aside), even for
-  a single set. Then the summary chips: "3 × 30 s" on brand-soft and "☕ 30 s" for the rest, left out for a single set or
-  a rest of 0 s. Screen readers get "3 sets of 30 s, 30 s rest" and "2:30 in all". The empty state says "No exercises
-  yet" over a big "+ Add" button.
+- **Exercises** (second tab): "My exercises" with an "Add" button (plus icon) and a card per exercise, those of the next days
+  first and newest first: the time column, name in Nunito 800 (with an uppercase "NEW" tag on brand-soft when it was put on today today and is not done yet), summary
+  chips, instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", good green on good-soft
+  when it is on the next days), and a big Quiet button with the edit icon, centred on the right. A paused exercise's card fades,
+  except its edit button. Cards and the path's bubble share two pieces. On the left, a full-height floe-blue column:
+  the timer icon over the whole run's time in m:ss ("2:30", sets and rests, getting ready aside), even for
+  a single set. Then the summary chips: "3 × 30 s" on brand-soft and the rest icon with "30 s", left out for a single set or
+  a rest of 0 s. Screen readers get "3 sets of 30 s, 30 s rest" and "2:30 in all". The empty state shows the encouraging seal
+  (`seal-encourage`) over "No exercises yet" and a big "Add" button.
 - **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
   (steps of 5), then a box with the "Today" and "Next days" switches (both on for a new exercise). A "Today" the rules
   lock is simply greyed out. Changed settings on an exercise done today add "Changes start tomorrow." Then Save, and
@@ -228,7 +229,7 @@ bar.
   X?", Cancel or "Yes, delete"). Errors show under the fields; "7 active exercises at most." when the switches go over
   the limit. Escape or a tap outside closes it.
 - **Storage error**: shown when the save cannot be read or written, or was written by a newer version: a title
-  ("Your progress can't be loaded", "Your progress can't be saved", "Floe was updated") and a Reload button.
+  ("Your progress can't be loaded", "Your progress can't be saved", "Floe was updated") under the encouraging seal, and a Reload button.
 
 ## 5. Visual direction
 
@@ -238,13 +239,21 @@ bar.
 - Floe shapes: everything round, flat and without blurry shadows. Fredoka SemiBold for titles and numbers and Nunito
   for text, both bundled with `@fontsource` for offline use. Tokens are in `src/ui/theme.css`, shared button and card
   styles in `src/ui/components/chunky.module.css`.
-- The shared pieces have no outline. A button stands on a solid edge (`--press`, 4 px, 3 px for small ones) that goes
-  away on tap: primary buttons are brand with white text on a brand-deep edge; secondary ones are white with a 2 px
-  floe border on a floe edge. Cards are white, 24 px round, flat. The streak pill and the chest button are white on a
-  floe edge, the streak's icon on coral-soft, today's chest count coral-ink on coral-soft (a reward). The bottom bar
-  is white over a floe line, the active tab brand on brand-soft. Switches are brand when on, floe when off; steppers
-  have round − and + buttons; sheets are white over a 60 % ink veil, with a round close button; the summary chips are
-  pills (sets on brand-soft) and the time column sits on floe. Nothing in the app has an ink outline any more.
+- The shared pieces follow the Floe components (`docs/brand/components.md`) and have no ink outline. Buttons are at
+  least 48 px tall, labelled in Nunito 800 16 px, and stand on a solid edge that goes away on tap: Primary (brand,
+  `--on-brand` text, brand-deep edge), Quiet (surface, 2 px `--line-strong` border, `--line` edge: the way out or
+  the alternative), Reward (coral, `--on-coral` text, coral-deep edge: only to collect a reward) and Stop (surface,
+  2 px `--stop` border and text, no edge, no motion: the safety exit). Cards are surface with a 2 px `--line`
+  border, 24 px round. The streak chip is coral-soft with the ball (`floe-ball.svg`) and the count in coral-ink;
+  the chest button is Quiet, today's chest count coral-ink on coral-soft. The bottom bar is surface over a `--line`
+  rule, the active tab brand on brand-soft. Switches are brand when on, floe when off; steppers have round 48 px −
+  and + buttons; sheets are surface over a 60 % ink veil; the summary chips are pills (sets on brand-soft); the time
+  column sits on floe, in ink.
+- Icons are the Floe set in `src/assets/icons/` (24 px, stroke 2), drawn by `Icon` (`src/ui/components/Icon.tsx`)
+  as a CSS mask over `currentColor`, so they take the text colour and the theme. Only ❄️ (snow) and ✕ (close) are
+  still characters.
+- The seal (`src/assets/mascot/`) appears on the done screen, the empty Exercises tab, the rest card and the storage
+  error, never sad. The wordmark (`src/assets/brand/`) titles the rules bubble, reversed in the dark theme.
 - Colours, radii and spacing are the Floe tokens of `docs/brand/floe-tokens.json`, written out as custom properties in
   `src/ui/theme.css`; `theme.test.ts` fails when the two differ. Main colours: `--ice` (page background, also the
   PWA theme colour), `--surface` (cards), `--floe` (soft fills, tracks), `--line` and `--line-strong` (dividers,
@@ -254,7 +263,9 @@ bar.
   `--radius-sm/md/lg/pill` (10, 16, 24, pill), spacing `--space-1` to `--space-12`, and `--press` for the edge.
 - Light and dark themes: the dark values apply when the system asks for dark, unless `<html>` carries
   `data-theme="light"`; `data-theme="dark"` forces dark. The only other colours are the path's own shades (the ice,
-  the snow, the cubes' edges).
+  the snow, the cubes' edges), which stay light ice in both themes; on the dark ice the sky's clouds and the days to
+  come fade (`--path-cloud`, `--path-later`). `npm run shots` takes the light screenshots; `SHOTS_SCHEME=dark npm run
+  shots` takes the same in dark (`shots/dark-*`).
 - Focus shows as a 3 px `--focus` (brand) ring, 2 px off the control.
 - The path is the memorable part: a chain of floating voxel floes where snow piles up as exercises are done, and
   that stay calm, never dead, when a day is missed. Each floe is five box-shadow layers (top, side, ice and the two

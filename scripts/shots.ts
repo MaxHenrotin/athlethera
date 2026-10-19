@@ -4,6 +4,9 @@ import { chromium, type Page } from 'playwright';
 // Usage: npm run shots [base-url]  (expects `npm run dev`). Walks through the main screens on several phone sizes,
 // saves screenshots into shots/, and fails if a screen scrolls horizontally.
 const base = process.argv[2] ?? 'http://localhost:5174/';
+// SHOTS_SCHEME=dark takes the same screenshots in the dark theme, named dark-<size>-<screen>.png.
+const scheme = process.env.SHOTS_SCHEME === 'dark' ? 'dark' : 'light';
+const prefix = scheme === 'dark' ? 'dark-' : '';
 const executablePath = process.env.CHROME_PATH ?? '/usr/bin/google-chrome';
 const PHONES: [string, number, number][] = [['360x640', 360, 640], ['375x667', 375, 667], ['390x844', 390, 844], ['430x932', 430, 932]];
 
@@ -58,7 +61,7 @@ async function main() {
   const browser = await chromium.launch({ executablePath });
   for (const [name, width, height] of PHONES) {
     // Reduced motion stills the animations, so screenshots are steady and moving buttons can be tapped.
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce' });
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce', colorScheme: scheme });
     // tsx compiles named functions with an `__name` helper that pages lack: page.evaluate callbacks need it there.
     await context.addInitScript('window.__name = (f) => f');
     const page = await context.newPage();
@@ -66,7 +69,7 @@ async function main() {
     const shot = async (screen: string) => {
       await page.waitForTimeout(450);
       await noHorizontalScroll(page, `${name}/${screen}`);
-      await page.screenshot({ path: `shots/${name}-${screen}.png` });
+      await page.screenshot({ path: `shots/${prefix}${name}-${screen}.png` });
     };
     const tap = (label: string | RegExp) => page.getByRole('button', { name: label }).first().click();
 

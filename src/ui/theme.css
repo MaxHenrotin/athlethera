@@ -39,6 +39,9 @@
   --space-8: 32px;
   --space-12: 48px;
   --press: 4px;           /* the solid edge under a button, gone while it is pressed */
+  /* The path's sky: how strongly its clouds and the days to come show (fainter on the dark ice). */
+  --path-cloud: .85;
+  --path-later: 1;
   --font-display: 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif;
   --font-body: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
@@ -69,6 +72,8 @@
     --adjust-soft: #3E2A0A;
     --stop: #FF8F87;
     --stop-soft: #4A1616;
+    --path-cloud: .14;
+    --path-later: .35;
   }
 }
 :root[data-theme="dark"] {
@@ -94,6 +99,8 @@
   --adjust-soft: #3E2A0A;
   --stop: #FF8F87;
   --stop-soft: #4A1616;
+  --path-cloud: .14;
+  --path-later: .35;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }

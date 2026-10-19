@@ -1,7 +1,8 @@
 .screen {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ice);
-  display: flex; flex-direction: column; align-items: center; gap: 20px; padding: calc(28px + var(--safe-t)) 16px calc(24px + var(--safe-b)); text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 20px; padding: calc(16px + var(--safe-t)) 16px calc(24px + var(--safe-b)); text-align: center;
 }
+.seal { width: 160px; height: 160px; margin-bottom: -12px; }
 .title { font: 36px/1.05 var(--font-display); }
 /* What the run earned: a reward, so coral. */
 .rewards {

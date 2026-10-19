@@ -10,9 +10,9 @@ export function Stepper({ label, value, step, onChange }: { label: string; value
     <div className={s.field}>
       <label className={s.label} htmlFor={id}>{label}</label>
       <span className={s.control}>
-        <button type="button" className={`${c.btn} ${c.btnWhite} ${c.btnSmall} ${s.step}`} aria-label={`Less: ${label}`} onClick={() => bump(-step)}>−</button>
+        <button type="button" className={`${c.btn} ${c.btnQuiet} ${c.btnSmall} ${s.step}`} aria-label={`Less: ${label}`} onClick={() => bump(-step)}>−</button>
         <input id={id} className={s.input} type="number" inputMode="numeric" value={value} onChange={(e) => onChange(e.target.value)} />
-        <button type="button" className={`${c.btn} ${c.btnWhite} ${c.btnSmall} ${s.step}`} aria-label={`More: ${label}`} onClick={() => bump(step)}>+</button>
+        <button type="button" className={`${c.btn} ${c.btnQuiet} ${c.btnSmall} ${s.step}`} aria-label={`More: ${label}`} onClick={() => bump(step)}>+</button>
       </span>
     </div>
   );

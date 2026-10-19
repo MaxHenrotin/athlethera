@@ -1,4 +1,7 @@
+import ball from '../../assets/brand/floe-ball.svg';
 import chestUrl from '../../assets/chest-wood.webp';
+import sealCelebrate from '../../assets/mascot/seal-celebrate.svg';
+import sealNeutral from '../../assets/mascot/seal-neutral.svg';
 import { useApp, useSave, useUi } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
 import s from './DoneScreen.module.css';
@@ -17,24 +20,25 @@ export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'a
   const back = () => ui.getState().setOverlay(null);
   return (
     <section className={s.screen}>
+      <img className={s.seal} src={outcome === 'counts' ? sealCelebrate : sealNeutral} alt="" />
       <h2 className={s.title}>{name} done!</h2>
       {outcome !== 'counts' ? (
         <>
           <p className={s.text}>{NO_REWARD[outcome]}</p>
-          <button className={`${c.btn} ${c.btnWhite} ${s.action}`} onClick={back}>Back to path</button>
+          <button className={`${c.btn} ${c.btnQuiet} ${s.action}`} onClick={back}>Back to path</button>
         </>
       ) : rewards && (
         <>
           <ul className={s.rewards} aria-label="Rewards">
             {rewards.first && (
-              <li className={s.reward}><span className={s.icon} aria-hidden="true">🔥</span>Streak +1</li>
+              <li className={s.reward}><img className={s.icon} src={ball} alt="" />Streak +1</li>
             )}
             <li className={s.reward}><span className={s.icon} aria-hidden="true">❄️</span>Snow piling up</li>
             {rewards.chest && (
               <li className={s.reward}><img className={s.icon} src={chestUrl} alt="" />1 chest earned</li>
             )}
           </ul>
-          <button className={`${c.btn} ${s.action}`} onClick={back}>Collect rewards</button>
+          <button className={`${c.btn} ${c.btnReward} ${s.action}`} onClick={back}>Collect rewards</button>
         </>
       )}
     </section>

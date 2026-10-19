@@ -34,8 +34,8 @@ Every SVG: optimised with SVGO, no embedded raster image, no font (text turned i
   checks `theme.css` against it)
   Landed as `docs/brand/floe-tokens.json` (the design system's own format: light and dark values, `line`,
   `line-strong`, `on-brand`, `coral-deep`, `on-coral`, the three `-soft` feedback fills, type scale, spacing, the
-  three press edges). `tokens.json` is left as it is so the tests stay green: fold the new tokens into it and into
-  `theme.css` (with the dark theme) in one step.
+  three press edges). Folded in: `floe-tokens.json` is now the only token file, `theme.css` holds its light and dark
+  values and `theme.test.ts` checks them; the typed-in `tokens.json` is gone.
 - [x] **Component specs**: Button, StreakChip, ProgressFloe, ExerciseCard, CoachBubble, FormFeedback (sizes, states,
   colours per state, press edge).
   → `docs/brand/components.md`, screenshots in `docs/brand/specs/`

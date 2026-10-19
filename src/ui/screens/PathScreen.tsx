@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import ball from '../../assets/brand/floe-ball.svg';
+import wordmarkDark from '../../assets/brand/floe-wordmark-reverse.svg';
+import wordmark from '../../assets/brand/floe-wordmark.svg';
 import chestUrl from '../../assets/chest-wood.webp';
 import { pathDays, type ExerciseStatus, type PathDay } from '../../game/path';
 import type { Exercise } from '../../game/state';
@@ -6,6 +9,7 @@ import { currentStreak } from '../../game/streak';
 import { useApp, useSave, useToday, useUi } from '../../state/StoreProvider';
 import { CollectLink } from '../components/CollectLink';
 import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
+import { Icon } from '../components/Icon';
 import { StreakPill } from '../components/StreakPill';
 import { dayLabel } from '../format';
 import { island, islandLayout, PATH_WIDTH, skyClouds, SQUASH, VOXEL, type Island, type IslandMode, type IslandPlace } from '../island';
@@ -39,16 +43,8 @@ const PALETTE: Record<IslandMode, { top: [string, string]; side: string; base: s
 const layer = (cells: Island['cells'], dy: number, color: (alt: boolean) => string) =>
   cells.map((c) => `${c.x + VOXEL / 2}px ${c.y + VOXEL / 2 + dy}px 0 ${VOXEL / 2}px ${color(c.alt)}`).join(',');
 
-const Play = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
-  </svg>
-);
-const Check = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
+const Play = () => <Icon name="play" />;
+const Check = () => <Icon name="check" />;
 /** A missed exercise: a quiet dot, not a cross. */
 const Dot = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -87,7 +83,7 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
     ...sparkles.map(({ id, color, ...p }, k) => ({ ...p, key: `s${k}`, cls: `${s.sparkle} ${s[`sparkle${color}`]}`, sprout: growth?.id === id })),
   ].sort((a, b) => a.y - b.y);
   return (
-    <div className={s.day} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
+    <div className={`${s.day} ${day.status === 'locked' ? s.later : ''}`} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
       {underside.map((row, k) => (
         <span key={k} className={s.voxels} style={{ left: cx, top: cy, boxShadow: layer(row, 24 + 8 * k, () => colors.under[k]) }} />
       )).reverse()}
@@ -127,7 +123,7 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
             ev.stopPropagation();
             onAdd();
           }}>
-          <span aria-hidden="true">+</span>
+          <Icon name="plus" />
         </button>
       )}
     </div>
@@ -139,15 +135,22 @@ function Rules() {
   const installed = window.matchMedia('(display-mode: standalone)').matches;
   return (
     <div className={s.rules} role="dialog" aria-labelledby="rules-title">
-      <h3 id="rules-title" className={s.rulesTitle}>How Floe works</h3>
+      <h3 id="rules-title" className={s.rulesTitle}>
+        How{' '}
+        <picture>
+          <source srcSet={wordmarkDark} media="(prefers-color-scheme: dark)" />
+          <img className={s.wordmark} src={wordmark} alt="Floe" />
+        </picture>{' '}
+        works
+      </h3>
       <ul className={s.rulesList}>
-        <li><span className={`${s.ruleIcon} ${s.ruleArm}`}>💪</span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
+        <li><span className={`${s.ruleIcon} ${s.ruleArm}`}><Icon name="exercise" /></span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
         <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest (max 3/day) and piles up snow on today's island.</li>
-        <li><span className={`${s.ruleIcon} ${s.ruleFire}`}>🔥</span>One exercise a day keeps your streak going.</li>
+        <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going.</li>
         <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
-        <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🗓️</span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
+        <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="calendar" /></span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
         {!installed && (
-          <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>📲</span>
+          <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="install" /></span>
             Add Floe to your home screen: Share › Add to Home Screen on iPhone, menu › Install app on Android.</li>
         )}
       </ul>

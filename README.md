@@ -33,7 +33,7 @@ Athlepolis sends players back to the live app, https://athlethera.vercel.app.
 | `npm run dev` / `build` / `preview` | Vite dev server / production build / serve `dist/` |
 | `npm test` / `test:watch` | Vitest (node, and jsdom for the UI tests) |
 | `npm run typecheck` | `tsc --noEmit` (strict, no unused locals or params) |
-| `npm run shots` | Playwright screenshots of every screen on four phone sizes into `shots/`; fails if a screen scrolls sideways (needs `npm run dev` running) |
+| `npm run shots` | Playwright screenshots of every screen on four phone sizes into `shots/`; fails if a screen scrolls sideways (needs `npm run dev` running). `SHOTS_SCHEME=dark` takes them in the dark theme |
 | `npm run icons` | Regenerates the PWA icons and favicon from `public/icon.svg` |
 
 The screenshots use the system Chrome (`/usr/bin/google-chrome`; set `CHROME_PATH` to use another one).
@@ -67,7 +67,7 @@ src/
   ui/               screens/ (Path, Run, Done, Exercises, ExerciseSheet, StorageError), components/ (buttons,
                     streak pill, collect link, stepper, switch, bottom nav), island.ts (each day's island),
                     theme.css (design tokens), formatters, the countdown hook
-  assets/           images bundled by Vite (the wooden chest)
+  assets/           images bundled by Vite: the wooden chest, the Floe logo (brand/), the seal (mascot/), the icons
   test/             test helpers: fixtures, renderApp (the whole app over an in-memory save)
 public/             icon.svg (the logo) and the generated PWA icons
 scripts/shots.ts    the Playwright screenshots

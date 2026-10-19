@@ -1,13 +1,13 @@
 .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--ice); overflow-y: auto; overflow-x: hidden; }
 .top { display: flex; align-items: center; gap: 10px; padding: calc(14px + var(--safe-t)) 16px 6px; }
 /* The whole run's time: the fill crosses each countdown's share of it at an even pace. */
-.bar { flex: 1; height: 18px; border-radius: var(--radius-pill); background: var(--floe); overflow: hidden; }
+.bar { flex: 1; height: 14px; border-radius: var(--radius-pill); background: var(--floe); overflow: hidden; }
 .fill {
   height: 100%; width: calc(var(--to) * 100%); background: var(--brand); border-radius: var(--radius-pill);
   animation: fill var(--d) linear both;
 }
 @keyframes fill { from { width: calc(var(--from) * 100%); } }
-.left { font: 20px var(--font-display); min-width: 44px; text-align: right; }
+.left { font: 20px var(--font-display); font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
 
 .body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 16px calc(20px + var(--safe-b)); text-align: center; }
 /* The card sits halfway between the top bar and the ring, the cue halfway between the dots and the bottom. */
@@ -15,6 +15,7 @@
 /* What to do: the exercise's name (or "Rest") and its instruction, in one card above the ring. */
 .card { width: 100%; max-width: 440px; padding: 14px 18px; color: var(--ink); }
 .title { font: 38px/1.05 var(--font-display); overflow-wrap: anywhere; }
+.seal { display: block; width: 88px; height: 88px; margin: -6px auto 0; }
 .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--floe); background: var(--surface); }
 .dotDone { background: var(--good); border-color: var(--good); }
@@ -37,7 +38,7 @@
 .final .arc { stroke: var(--good); }
 .ringInner {
   position: absolute; inset: 15%; border-radius: 50%; background: var(--ice);
-  display: grid; place-items: center; font: 52px var(--font-display); color: var(--ink);
+  display: grid; place-items: center; font: 52px var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink);
 }
 .count { font-size: 92px; line-height: 1; animation: count .35s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes count { from { scale: 1.5; opacity: .4; } }
@@ -47,7 +48,7 @@
 .next { margin-top: 2px; font: 18px var(--font-display); color: var(--brand); }
 
 /* A rest: the whole screen turns deep blue. */
-.rest { background: var(--brand-deep); color: #fff; }
+.rest { background: var(--brand-deep); color: var(--on-brand); }
 .rest .bar { background: rgba(255, 255, 255, .25); }
 .rest .fill { background: var(--surface); }
 .rest .dot { border-color: rgba(255, 255, 255, .5); background: transparent; }
