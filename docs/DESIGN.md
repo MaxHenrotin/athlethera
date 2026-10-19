@@ -241,18 +241,14 @@ bar.
   floe edge, the streak's icon on coral-soft, today's chest count coral-ink on coral-soft (a reward). The bottom bar
   is white over a floe line, the active tab brand on brand-soft. Switches are brand when on, floe when off; steppers
   have round − and + buttons; sheets are white over a 60 % ink veil, with a round close button; the summary chips are
-  pills (sets on brand-soft) and the time column sits on floe. The screens' own boxes (bubbles, tags, cubes, the run's
-  ring and bar, form fields) still wear the 3 px ink outline (`--outline`) until they move over.
+  pills (sets on brand-soft) and the time column sits on floe. Nothing in the app has an ink outline any more.
 - Colours are the Floe palette "Océan" (light), as tokens in `src/ui/theme.css`: `--ice` (page background, also the
   PWA theme colour), `--surface`, `--floe`, `--ink`, `--ink-muted`, `--brand`, `--brand-deep`, `--brand-soft`,
   `--coral` (rewards only), `--coral-soft`, `--coral-ink`, `--good`, `--adjust`, `--stop` (the only red: pain and
   safety), with the radii `--r-sm/md/lg/pill` (10, 16, 24, pill) and `--press`. Their source is
   `docs/brand/tokens.json`, and `theme.test.ts` fails when the two differ. The dark theme is not designed in yet.
-  While the screens move to Floe, the old names still work as aliases: `--sky`, `--sky-pale` and `--paper` are ice,
-  `--teal` brand (play buttons, run progress), `--sun` brand-soft (main buttons), `--leaf` good (done, switches on),
-  `--stone` floe (switches off), `--mint-deep` brand-deep (rest screen, exercise times), `--muted` ink-muted. Some
-  colours are still written in the screens' CSS (the yellow "Today" and "New" tags, the red missed cube and "!", the
-  error text). The islands' grass, earth, ash and cloud colours live in `PathScreen.tsx` (`PALETTE`).
+  The only other colours are the path's own shades (the ice, the snow, the cubes' edges) and white.
+- Focus shows as a 3 px brand ring around the control.
 - The path is the memorable part: a chain of floating voxel floes where snow piles up as exercises are done, and
   that stay calm, never dead, when a day is missed. Each floe is five box-shadow layers (top, side, ice and the two
   rows under it) on zero-size elements, so even a long path stays light. The ice colours live in `PathScreen.tsx`

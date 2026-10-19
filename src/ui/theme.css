@@ -19,18 +19,6 @@
   --r-lg: 24px;
   --r-pill: 999px;
   --press: 4px;           /* the solid edge under a button, gone while it is pressed */
-
-  /* The Athlethera names, mapped onto Floe while the screens move over one by one. Remove once nothing uses them. */
-  --paper: var(--ice);
-  --muted: var(--ink-muted);
-  --sky: var(--ice);
-  --sky-pale: var(--ice);
-  --teal: var(--brand);
-  --mint-deep: var(--brand-deep);
-  --leaf: var(--good);
-  --stone: var(--floe);
-  --sun: var(--brand-soft);
-  --outline: 3px solid var(--ink);
   --font-display: 'Fredoka', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
@@ -48,13 +36,13 @@ html, body, #root { height: 100%; margin: 0; }
 body {
   font-family: var(--font-body);
   color: var(--ink);
-  background: var(--sky);
+  background: var(--ice);
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
 button, input, textarea { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
-button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px dashed var(--ink); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
