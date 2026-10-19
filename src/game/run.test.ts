@@ -30,11 +30,11 @@ describe('exerciseSeconds', () => {
 
 describe('validateExercise', () => {
   it('starts today\'s record with the exercise', () => {
-    expect(validate(base, 'a').days[TODAY]).toEqual({ done: ['a'] });
+    expect(validate(base, 'a').days[TODAY]).toEqual({ done: ['a'], goal: false });
   });
   it('adds each other exercise once, in the order they were done', () => {
-    expect(validate(base, 'a', 'b').days[TODAY]).toEqual({ done: ['a', 'b'] });
-    expect(validate(base, 'a', 'b', 'c', 'd').days[TODAY]).toEqual({ done: ['a', 'b', 'c', 'd'] });
+    expect(validate(base, 'a', 'b').days[TODAY]).toEqual({ done: ['a', 'b'], goal: false });
+    expect(validate(base, 'a', 'b', 'c', 'd').days[TODAY]).toEqual({ done: ['a', 'b', 'c', 'd'], goal: true });
   });
   it('gives nothing more for an exercise done again', () => {
     const once = validate(base, 'a');

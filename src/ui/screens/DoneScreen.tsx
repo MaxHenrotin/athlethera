@@ -33,6 +33,12 @@ export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'a
               <li className={s.reward}><img className={s.icon} src={ball} alt="" />Streak +1</li>
             )}
             <li className={s.reward}><span className={s.icon} aria-hidden="true">❄️</span>Snow piling up</li>
+            {rewards.fish > 0 && (
+              <li className={s.reward}><span className={s.icon} aria-hidden="true">🐟</span>+{rewards.fish} fish</li>
+            )}
+            {rewards.goal > 0 && (
+              <li className={s.reward}><span className={s.icon} aria-hidden="true">🎁</span>Today's goal: +{rewards.goal} fish</li>
+            )}
           </ul>
           <button className={`${c.btn} ${c.btnReward} ${s.action}`} onClick={back}>Collect rewards</button>
         </>

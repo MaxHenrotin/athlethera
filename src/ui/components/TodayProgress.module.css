@@ -1,9 +1,14 @@
 .progress {
-  flex: 1; max-width: 240px; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  flex: 1; min-width: 0; max-width: 240px; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
   background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-pill);
 }
 .label { font: 800 15px/20px var(--font-body); }
+/* No room for the word on the narrowest phones: the track and the count say it. */
+@media (max-width: 380px) { .label { display: none; } }
 /* ProgressFloe: a rounded floe track filled with brand. */
 .track { flex: 1; height: 14px; border-radius: var(--radius-pill); background: var(--floe); overflow: hidden; }
 .fill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--brand); transition: width .3s ease-out; }
 .count { font: 18px var(--font-display); font-variant-numeric: tabular-nums; }
+/* The chest of today's goal: faded until it opens. */
+.chest { font-size: 20px; line-height: 1; opacity: .35; filter: grayscale(1); }
+.open { opacity: 1; filter: none; }

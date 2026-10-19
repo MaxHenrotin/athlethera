@@ -77,7 +77,7 @@ streak freezes, sound.
   today, or one from another day, even if the same exercise is also on today) can be done but changes nothing.
 - A run lives only on screen; the save holds no running state. Reloading the page during a run cancels it too.
 - A day's record (`days[day]`) is created by its first validated exercise. It lists the exercises validated that day,
-  each once.
+  each once, and whether the day's goal was reached.
 
 ### Streak (`streak.ts`)
 
@@ -90,6 +90,15 @@ streak freezes, sound.
 
 - Today's "done/total" (`todayProgress`): the exercises validated today, out of today's exercises plus any validated
   today without being one of them.
+
+### Fish and today's goal (`fish.ts`)
+
+- Fish are the currency, apart from the streak (the streak is the ball). They reward showing up, not doing more.
+- Each exercise validated pays 10 fish (`FISH_PER_EXERCISE`), for the first 3 of a day only (`PAID_EXERCISES_PER_DAY`).
+- Today's goal is reached when every exercise of the day is done (`goalReached`, from `todayProgress`). The
+  exercise that reaches it also opens the day's chest: 15, 20, 25 or 30 fish, drawn from the day (`goalBonus`), so the
+  same every time. A day's chest opens once (`goal` in its record), even if an exercise joins the day afterwards.
+- The save keeps the balance (`fish`); `validateExercise` adds to it. Nothing spends fish yet: the shop is coming soon.
 
 ### The path (`path.ts`)
 
@@ -105,8 +114,10 @@ There is no router. `uiStore` holds the tab (`path` or `exercises`), the overlay
 or none), the exercise being edited and the notice shown over the path. An overlay replaces the tabs and the bottom
 bar.
 
-- **Path** (home tab): a top bar with the streak chip (the coral ball and the number) on the left and, on the right, today's progress
-  (Floe's ProgressFloe: "Today", a floe track filled in brand, and "1/3"), which is not a button. The top bar floats
+- **Path** (home tab): a top bar with the streak chip (the coral ball and the number) on the left, then the fish counter (🐟 and
+  the number, a button that opens the shop) and today's progress (Floe's ProgressFloe: "Today", a floe track filled
+  in brand, "1/3" and the chest of today's goal, faded until it opens), which is not a button. Under 380 px the word
+  "Today" is left out. The top bar floats
   over the path,
   which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the
   path is one floating voxel island of ice (a floe) per day on a dotted floe-blue trail, scrolled so today is centred
@@ -130,14 +141,15 @@ bar.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
     new spire or mound and its sparkles shoot up on today's island to twice their final size over 4 s, then shrink
     back to it in the last second. After the day's first exercise, the floe turns from pale to bright ice blue over
-    the same 5 s. When it was the day's first exercise, the ball pops out of the exercise's cube and flies to the ball
+    the same 5 s. The fish counter pops to the new balance. When it was the day's first exercise, the ball pops out of the exercise's cube and flies to the ball
     of the streak chip, which holds the old number until it lands, then pops to the new one. Today's progress shows
     the new count at once.
   - An exercise put on today today wears a small "New" tag (brand-deep on brand-soft) on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - A tap on the streak pill opens a bubble under it, "How Floe works", with a line behind each icon (💪, a
     exercise icon, ❄️, the ball, blue ▶, calendar, install icon), titled with the Floe wordmark: "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
-    which ones.", "Each exercise done piles up snow on today's island.", "One exercise a
+    which ones.", "Each exercise done piles up snow on today's island.", "It also gives 10 fish, 3 times a day. Finish all of
+    today's to open a chest.", "One exercise a
     day keeps your streak going.", "Do each exercise to the end. Leaving the app
     cancels it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
     (not once installed, `display-mode: standalone`), "Add Floe to your home screen: Share › Add to Home Screen
@@ -149,6 +161,8 @@ bar.
   - Beside each island, on the side it sways away from, a white voxel cloud floats in the sky, a little faded and
     behind the trail and the islands (`skyClouds`). It is drawn from the day, so it never moves.
   - Below the last island, the trail fades out.
+  - The shop (from the fish counter) is a "coming soon" sheet: the happy seal, "Shop", what fish will buy, and "Seal
+    costumes" and "Custom balls" each tagged "Soon", then "Got it". `ComingSoon` draws every such sheet.
 - **Run** (overlay): a "Stop" button (Floe's Stop: red outline and icon, never filled, never moving), a progress bar over the whole run's time and the time left on it ("2:29").
   Below, one white card with the exercise's name as a big title ("Rest" during a rest) over its instruction, a
   countdown ring (a brand arc on a white disc around the time), one dot per set (done in good green, current in
@@ -167,7 +181,8 @@ bar.
   message; mobile browsers often skip it).
 - **Done** (overlay): the seal (`seal-celebrate` for a run that counted, `seal-neutral` otherwise) over "Bridge
   done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️) on a surface disc, each
-  line dropping in: "Streak +1" (the day's first exercise only) and "Snow piling up". Then a
+  line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up", "+10 fish" (🐟, left out past
+  the 3rd exercise of the day) and "Today's goal: +20 fish" (🎁, when this exercise opened the day's chest). Then a
   "Collect rewards" button (Floe's Reward button, coral) back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises count.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "Add" button (plus icon) and a card per exercise, those of the next days
@@ -258,19 +273,21 @@ bar.
 
 ```ts
 {
-  version: 6,
+  version: 7,
   exercises: { id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }[],  // every version ever saved
   list: string[],                       // the Exercises tab: current versions, active or paused
   schedule: Record<'YYYY-MM-DD', string[]>,  // the exercises of each day, from that key on
-  days: Record<'YYYY-MM-DD', { done: string[] }>,
+  days: Record<'YYYY-MM-DD', { done: string[], goal: boolean }>,
   firstDay: 'YYYY-MM-DD' | null,       // set on the first load
   planned: { day, ids } | null,        // today's exercises before the first change made today
   rulesSeen: boolean,                  // the rules were opened once: the streak drops its "!"
+  fish: number,                        // the balance of fish
 }
 ```
 
 `migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save if
-nothing is left). It also reads the older versions. Version 5 also kept the chests of each day (dropped). Version 4 had no `rulesSeen` (false). Version 3 had no `replaces` (none is known) and no `planned`.
+nothing is left). It also reads the older versions. Version 6 had no `goal` (false) and no `fish`: an older save is credited
+with what its days' exercises would have paid (10 for each of the first 3 a day, no chests). Version 5 also kept the chests of each day (dropped). Version 4 had no `rulesSeen` (false). Version 3 had no `replaces` (none is known) and no `planned`.
 Version 2 had an `active` flag on each exercise and no schedule: every exercise goes in the list and the active ones
 (the first 7) are on every day since `firstDay`. Version 1 also had exercises counted in reps (dropped), the time per
 set in `amount`, more fields in each day's record, and a running session (dropped). A save with a higher version

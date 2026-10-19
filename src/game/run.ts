@@ -1,4 +1,5 @@
 import { dayKey } from './clock';
+import { exerciseFish, goalBonus, goalReached } from './fish';
 import { exercisesOn } from './schedule';
 import type { Exercise, SaveState } from './state';
 
@@ -35,11 +36,20 @@ export function runOutcome(state: SaveState, id: string, day: string, today: str
   return state.days[today]?.done.includes(id) ? 'again' : 'counts';
 }
 
-/** Records a finished run on the day of `now`. Only an exercise of that day, not yet validated, earns anything. */
+/**
+ * Records a finished run on the day of `now`. Only an exercise of that day, not yet validated, earns anything: its
+ * fish, and the day's chest when it was the last exercise of the day still to do.
+ */
 export function validateExercise(state: SaveState, id: string, now: number): SaveState {
   const day = dayKey(now);
   if (runOutcome(state, id, day, day) !== 'counts') return state;
-  const done = state.days[day]?.done ?? [];
-  const record = { done: [...done, id] };
-  return { ...state, days: { ...state.days, [day]: record } };
+  const before = state.days[day];
+  const done = [...(before?.done ?? []), id];
+  const next = { ...state, days: { ...state.days, [day]: { done, goal: before?.goal ?? false } } };
+  const chest = !next.days[day].goal && goalReached(next, day);
+  return {
+    ...next,
+    days: { ...next.days, [day]: { done, goal: next.days[day].goal || chest } },
+    fish: state.fish + exerciseFish(done.length) + (chest ? goalBonus(day) : 0),
+  };
 }

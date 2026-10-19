@@ -30,13 +30,21 @@ describe('migrate', () => {
   it('keeps whether the rules were opened', () => {
     expect(migrate({ ...saved, rulesSeen: true }).rulesSeen).toBe(true);
   });
+  it('keeps the fish saved', () => {
+    expect(migrate({ ...saved, fish: 35 }).fish).toBe(35);
+    expect(migrate({ ...saved, fish: -3 }).fish).toBe(0);
+  });
+  it('reads a version 6 save: no goal reached yet, and the fish its days would have paid', () => {
+    const v6 = { ...saved, version: 6, fish: undefined, days: { '2026-10-15': { done: ['a', 'b'] }, '2026-10-14': { done: ['a', 'b', 'c', 'd'] } } };
+    expect(migrate(v6)).toEqual({ ...saved, fish: 50, days: { '2026-10-15': rec(['a', 'b']), '2026-10-14': rec(['a', 'b', 'c', 'd']) } });
+  });
   it('reads a version 5 save: the chests of each day are dropped', () => {
-    const v5 = { ...saved, version: 5, days: { '2026-10-15': { done: ['a', 'b'], chests: 2 } } };
-    expect(migrate(v5)).toEqual(saved);
+    const v5 = { ...saved, version: 5, fish: undefined, days: { '2026-10-15': { done: ['a', 'b'], chests: 2 } } };
+    expect(migrate(v5)).toEqual({ ...saved, fish: 20 });
   });
   it('reads a version 4 save: the rules were never opened', () => {
-    const v4 = { ...saved, version: 4, rulesSeen: undefined };
-    expect(migrate(v4)).toEqual({ ...saved, rulesSeen: false });
+    const v4 = { ...saved, version: 4, rulesSeen: undefined, fish: undefined };
+    expect(migrate(v4)).toEqual({ ...saved, rulesSeen: false, fish: 20 });
   });
   it('reads a version 3 save: no version replaced another, nothing planned yet', () => {
     const v3 = {
@@ -76,7 +84,7 @@ describe('migrate', () => {
       ],
       list: ['a', 'p'],
       schedule: { '2026-10-01': ['a'] },
-      days: { '2026-10-15': { done: ['a'] } },
+      days: { '2026-10-15': rec(['a']) }, fish: 10,
     }));
   });
   it('keeps at most 7 version 2 exercises active, pausing the others', () => {
@@ -98,7 +106,7 @@ describe('migrate', () => {
       exercises: [{ id: 't', name: 'Plank', instruction: 'Straight', sets: 2, seconds: 45, restSeconds: 20, addedAt: 0, replaces: null }],
       list: ['t'],
       schedule: { '2026-10-01': ['t'] },
-      days: { '2026-10-15': { done: ['r'] } },
+      days: { '2026-10-15': rec(['r']) }, fish: 10,
     }));
   });
 });

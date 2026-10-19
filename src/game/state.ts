@@ -1,4 +1,4 @@
-export const STATE_VERSION = 6;
+export const STATE_VERSION = 7;
 
 /**
  * One version of a timed exercise: each set lasts `seconds`, and the player does as many good reps as they can in that
@@ -24,6 +24,8 @@ export interface Exercise {
 export interface DayRecord {
   /** Exercises validated that day, each once, in the order they were first validated. */
   done: string[];
+  /** Whether that day's goal was reached (every exercise of the day done): its chest opened, once. */
+  goal: boolean;
 }
 
 export interface SaveState {
@@ -42,7 +44,9 @@ export interface SaveState {
   planned: { day: string; ids: string[] } | null;
   /** Whether the rules were ever opened: until then, the streak wears a blue "!". */
   rulesSeen: boolean;
+  /** The fish the player has, earned by exercises and chests, to spend in the shop. */
+  fish: number;
 }
 
 export const createInitialState = (): SaveState =>
-  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false });
+  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0 });

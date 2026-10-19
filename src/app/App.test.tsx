@@ -2,6 +2,7 @@
 import 'fake-indexeddb/auto';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { goalBonus } from '../game/fish';
 import { exercisesOn } from '../game/schedule';
 import { tones } from '../test/audio';
 import { exercise, rec, stateWith } from '../test/fixtures';
@@ -29,6 +30,10 @@ const wait = async (seconds: number) => {
   });
 };
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
+/** The fish counter in the top bar, which opens the shop. */
+const fish = (n: number) => button(`${n} fish, open the shop`);
+/** The chest of today's goal, as the done screen lists it. */
+const GOAL = `Today's goal: +${goalBonus(TODAY)} fish`;
 /** Today's progress in the top bar. */
 const progress = () => screen.getByRole('img', { name: /^Today: \d+ of \d+ done$/ });
 /** The rewards listed on the done screen, without their icons. */
@@ -62,6 +67,16 @@ describe('the path', () => {
     expect(progress().getAttribute('aria-label')).toBe('Today: 1 of 1 done');
     expect(within(progress()).getByText('1/1')).toBeTruthy();
     expect(screen.queryByRole('link')).toBeNull();
+  });
+  it('shows the fish, and opens a shop that is coming soon', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge], fish: 30 }) });
+    await click(fish(30));
+    const shop = screen.getByRole('dialog', { name: 'Shop' });
+    expect(within(shop).getByText(/Seal costumes/)).toBeTruthy();
+    expect(within(shop).getByText(/Custom balls/)).toBeTruthy();
+    expect(within(shop).getAllByText('Soon').length).toBe(2);
+    await click(within(shop).getByRole('button', { name: 'Got it' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
   it('shows what is left to do today', async () => {
     await renderApp({ initial: stateWith({ active: [bridge, exercise('b')] }) });
@@ -148,9 +163,9 @@ describe('a run', () => {
     expect([title(), set()]).toEqual(['Bridge', 'Set 2 of 2']);
     await wait(10);
     expect(screen.getByRole('heading', { name: 'Bridge done!' })).toBeTruthy();
-    expect(rewards()).toEqual(['Streak +1', 'Snow piling up']);
+    expect(rewards()).toEqual(['Streak +1', 'Snow piling up', '+10 fish', GOAL]);
     expect(screen.queryByRole('link')).toBeNull();
-    expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'] });
+    expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], goal: true });
     await click(button('Collect rewards'));
     expect(button('Bridge, today: done')).toBeTruthy();
   });
@@ -196,7 +211,7 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active: [bridge], days }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(rewards()).toEqual(['Streak +1', 'Snow piling up']);
+    expect(rewards()).toEqual(['Streak +1', 'Snow piling up', '+10 fish', GOAL]);
     await click(button('Collect rewards'));
     expect(flying()).toHaveLength(1);
     fireEvent.animationEnd(flying()[0]);
@@ -206,10 +221,25 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], days: { [TODAY]: rec(['b']) } }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(rewards()).toEqual(['Snow piling up']);
+    expect(rewards()).toEqual(['Snow piling up', '+10 fish', GOAL]);
     await click(button('Collect rewards'));
     expect(flying()).toHaveLength(0);
     expect(within(progress()).getByText('2/2')).toBeTruthy();
+  });
+  it('pays the fish of an exercise, and keeps the chest until every exercise of today is done', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], fish: 5 }) });
+    await start('Bridge, today: to do');
+    await runThrough();
+    expect(rewards()).toEqual(['Streak +1', 'Snow piling up', '+10 fish']);
+    await click(button('Collect rewards'));
+    expect(fish(15)).toBeTruthy();
+  });
+  it('pays no fish past the 3rd exercise of the day, but still opens the chest', async () => {
+    const active = [exercise('x'), exercise('y'), exercise('z'), bridge];
+    await renderApp({ initial: stateWith({ active, days: { [TODAY]: rec(['x', 'y', 'z']) } }) });
+    await start('Bridge, today: to do');
+    await runThrough();
+    expect(rewards()).toEqual(['Snow piling up', GOAL]);
   });
   it('gives nothing more for an exercise already done today', async () => {
     await renderApp({ initial: stateWith({ active: [bridge], days: { [TODAY]: rec(['a']) } }) });

@@ -1,3 +1,4 @@
+import { dayFish } from '../game/fish';
 import { MAX_ACTIVE_EXERCISES } from '../game/schedule';
 import { createInitialState, STATE_VERSION, type DayRecord, type Exercise, type SaveState } from '../game/state';
 
@@ -51,8 +52,11 @@ const fromV3 = (raw: Record<string, unknown>) => ({ ...raw, exercises: objects(r
 /** Copies only the current fields, so nothing left from an older version stays in the save. */
 const exercise = ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }: Exercise): Exercise =>
   ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces });
-/** Version 5 to 6 needs no step of its own: copying only `done` drops the chests each day used to record. */
-const dayRecord = ({ done }: DayRecord): DayRecord => ({ done });
+/**
+ * Version 5 to 6 needs no step of its own: copying only `done` drops the chests each day used to record. Version 6 to
+ * 7: no goal was reached yet (`goal` false).
+ */
+const dayRecord = ({ done, goal }: DayRecord): DayRecord => ({ done, goal: goal === true });
 
 /** Validates unknown stored data, from this version or an older one. Anything unreadable is dropped (a fresh state if
  *  nothing is left); a newer version throws. */
@@ -66,14 +70,19 @@ export function migrate(stored: unknown): SaveState {
   const exercises = (Array.isArray(raw.exercises) ? raw.exercises : []).filter(isExercise).map(exercise);
   const known = (ids: string[]) => ids.filter((id) => exercises.some((e) => e.id === id));
   const entries = (v: unknown) => (isObj(v) ? Object.entries(v) : []);
+  const days: SaveState['days'] = Object.fromEntries(entries(raw.days).flatMap(([k, d]) => (isDayRecord(d) ? [[k, dayRecord(d)]] : [])));
+  // Before version 7 there were no fish: a save is credited with what its days' exercises would have paid.
+  const fish = stored.version < 7 ? Object.values(days).reduce((sum, d) => sum + dayFish(d.done.length), 0)
+    : isNum(raw.fish) && raw.fish >= 0 ? Math.floor(raw.fish) : 0;
   return {
     version: STATE_VERSION,
     exercises,
     list: Array.isArray(raw.list) ? known(raw.list.filter(isStr)) : [],
     schedule: Object.fromEntries(entries(raw.schedule).flatMap(([k, ids]) => (isStrList(ids) ? [[k, known(ids)]] : []))),
-    days: Object.fromEntries(entries(raw.days).flatMap(([k, d]) => (isDayRecord(d) ? [[k, dayRecord(d)]] : []))),
+    days,
     firstDay: isStr(raw.firstDay) ? raw.firstDay : null,
     planned: isObj(raw.planned) && isStr(raw.planned.day) && isStrList(raw.planned.ids) ? { day: raw.planned.day, ids: known(raw.planned.ids) } : null,
     rulesSeen: raw.rulesSeen === true,
+    fish,
   };
 }
