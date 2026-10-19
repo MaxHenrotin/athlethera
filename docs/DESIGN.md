@@ -207,7 +207,7 @@ bar.
   "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises earn chests.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "+ Add" button and a card per exercise, those of the next days
-  first and newest first: the time column, name (with a yellow "New" tag when it was put on today today and is not done yet), summary
+  first and newest first: the time column, name (with a blue "New" tag when it was put on today today and is not done yet), summary
   chips, instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green
   when it is on the next days), and a big ✎ button centred on the right to edit. A paused exercise's card fades,
   except its ✎ button. Cards and the path's bubble share two pieces. On the left, a full-height floe-blue column:
