@@ -1,7 +1,7 @@
 .form { display: flex; flex-direction: column; gap: 14px; }
 .text { display: flex; flex-direction: column; gap: 6px; font: 800 15px var(--font-body); }
 .text input, .text textarea {
-  border: 2px solid var(--floe); border-radius: var(--r-md); background: var(--surface); padding: 11px 13px; font: 700 16px var(--font-body); resize: none;
+  border: 2px solid var(--floe); border-radius: var(--radius-md); background: var(--surface); padding: 11px 13px; font: 700 16px var(--font-body); resize: none;
 }
 .text input:focus, .text textarea:focus { border-color: var(--brand); }
 .text textarea::placeholder { color: var(--ink-muted); opacity: .7; }
@@ -9,6 +9,6 @@
 .error { font: 800 14px var(--font-body); color: var(--adjust); }
 .delete { align-self: center; background: none; border: 0; padding: 6px; cursor: pointer; font: 800 15px var(--font-body); color: var(--ink-muted); text-decoration: underline; }
 .confirmTitle { font: 24px/1.1 var(--font-display); }
-.plan { display: flex; flex-direction: column; gap: 4px; border-radius: var(--r-md); background: var(--ice); padding: 10px 12px; }
+.plan { display: flex; flex-direction: column; gap: 4px; border-radius: var(--radius-md); background: var(--ice); padding: 10px 12px; }
 .switches { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .hint { font: 700 13px/1.35 var(--font-body); color: var(--ink-muted); }

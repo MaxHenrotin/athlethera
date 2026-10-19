@@ -245,13 +245,17 @@ bar.
   is white over a floe line, the active tab brand on brand-soft. Switches are brand when on, floe when off; steppers
   have round − and + buttons; sheets are white over a 60 % ink veil, with a round close button; the summary chips are
   pills (sets on brand-soft) and the time column sits on floe. Nothing in the app has an ink outline any more.
-- Colours are the Floe palette "Océan" (light), as tokens in `src/ui/theme.css`: `--ice` (page background, also the
-  PWA theme colour), `--surface`, `--floe`, `--ink`, `--ink-muted`, `--brand`, `--brand-deep`, `--brand-soft`,
-  `--coral` (rewards only), `--coral-soft`, `--coral-ink`, `--good`, `--adjust`, `--stop` (the only red: pain and
-  safety), with the radii `--r-sm/md/lg/pill` (10, 16, 24, pill) and `--press`. Their source is
-  `docs/brand/tokens.json`, and `theme.test.ts` fails when the two differ. The dark theme is not designed in yet.
-  The only other colours are the path's own shades (the ice, the snow, the cubes' edges) and white.
-- Focus shows as a 3 px brand ring around the control.
+- Colours, radii and spacing are the Floe tokens of `docs/brand/floe-tokens.json`, written out as custom properties in
+  `src/ui/theme.css`; `theme.test.ts` fails when the two differ. Main colours: `--ice` (page background, also the
+  PWA theme colour), `--surface` (cards), `--floe` (soft fills, tracks), `--line` and `--line-strong` (dividers,
+  control borders), `--ink` and `--ink-muted` (text), `--brand`, `--brand-deep`, `--brand-soft` and `--on-brand`
+  (actions), `--coral`, `--coral-deep`, `--coral-soft`, `--coral-ink` and `--on-coral` (rewards only), `--good`,
+  `--adjust` and `--stop` with their `-soft` fills (`--stop`, the only red, is for pain and safety). Radii
+  `--radius-sm/md/lg/pill` (10, 16, 24, pill), spacing `--space-1` to `--space-12`, and `--press` for the edge.
+- Light and dark themes: the dark values apply when the system asks for dark, unless `<html>` carries
+  `data-theme="light"`; `data-theme="dark"` forces dark. The only other colours are the path's own shades (the ice,
+  the snow, the cubes' edges).
+- Focus shows as a 3 px `--focus` (brand) ring, 2 px off the control.
 - The path is the memorable part: a chain of floating voxel floes where snow piles up as exercises are done, and
   that stay calm, never dead, when a day is missed. Each floe is five box-shadow layers (top, side, ice and the two
   rows under it) on zero-size elements, so even a long path stays light. The ice colours live in `PathScreen.tsx`

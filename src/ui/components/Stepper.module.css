@@ -3,7 +3,7 @@
 .control { display: flex; align-items: center; gap: 6px; flex: none; }
 .step { width: 40px; height: 40px; padding: 0; font-size: 22px; border-radius: 50%; }
 .input {
-  width: 64px; height: 40px; text-align: center; border: 2px solid var(--floe); border-radius: var(--r-sm); background: var(--surface);
+  width: 64px; height: 40px; text-align: center; border: 2px solid var(--floe); border-radius: var(--radius-sm); background: var(--surface);
   font: 20px var(--font-display); -moz-appearance: textfield;
 }
 .input::-webkit-inner-spin-button, .input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }

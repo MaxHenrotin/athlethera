@@ -1,34 +1,100 @@
-/* Floe tokens, palette Océan (light). Keep in sync with docs/brand/tokens.json: theme.test.ts checks it. */
+/*
+ * Floe tokens from docs/brand/floe-tokens.json (colours, radii, spacing), light theme here and dark theme below.
+ * theme.test.ts checks them against the JSON: change both together.
+ */
 :root {
-  --ice: #EAF4FB;         /* page background, PWA theme colour */
-  --surface: #FFFFFF;     /* cards */
-  --floe: #CFE6F7;        /* soft fills */
-  --ink: #0E2A47;         /* text */
-  --ink-muted: #3B5673;   /* secondary text */
-  --brand: #2D5BFF;       /* primary actions */
-  --brand-deep: #1A3FCC;  /* press edge, pressed state */
-  --brand-soft: #DCE5FF;  /* soft brand fills */
-  --coral: #FF6B57;       /* rewards only */
-  --coral-soft: #FFE3DE;  /* reward backgrounds */
-  --coral-ink: #8A2416;   /* text on coral-soft */
-  --good: #0A7360;        /* positive feedback */
-  --adjust: #8F4E00;      /* "adjust" feedback */
-  --stop: #C42B2B;        /* the only red: pain and safety */
-  --r-sm: 10px;
-  --r-md: 16px;
-  --r-lg: 24px;
-  --r-pill: 999px;
+  color-scheme: light dark;
+  --ice: #EAF4FB;
+  --surface: #FFFFFF;
+  --floe: #CFE6F7;
+  --line: #C3D9EA;
+  --line-strong: #5E86AB;
+  --ink: #0E2A47;
+  --ink-muted: #3B5673;
+  --brand: #2D5BFF;
+  --brand-deep: #1A3FCC;
+  --brand-soft: #DCE5FF;
+  --on-brand: #FFFFFF;
+  --coral: #FF6B57;
+  --coral-deep: #D94A37;
+  --coral-soft: #FFE3DE;
+  --coral-ink: #8A2416;
+  --on-coral: #3A0E07;
+  --good: #0A7360;
+  --good-soft: #D6F3EA;
+  --adjust: #8F4E00;
+  --adjust-soft: #FFEFD3;
+  --stop: #C42B2B;
+  --stop-soft: #FDE3E3;
+  --focus: var(--brand);
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
   --press: 4px;           /* the solid edge under a button, gone while it is pressed */
-  --font-display: 'Fredoka', system-ui, sans-serif;
-  --font-body: 'Nunito', system-ui, sans-serif;
+  --font-display: 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif;
+  --font-body: 'Nunito', ui-rounded, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
-/*
- * Dark theme: not designed into the app yet. When the Floe dark tokens land in docs/brand/tokens.json, redefine the
- * colours above under `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ... } }` and again
- * under `:root[data-theme="dark"]`, so a setting can force either theme.
- */
+/* The dark theme follows the system unless a page sets data-theme="light" or "dark" on <html>. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ice: #0B1A2B;
+    --surface: #13263B;
+    --floe: #1F3A56;
+    --line: #24405E;
+    --line-strong: #6C8FB3;
+    --ink: #EAF4FB;
+    --ink-muted: #A9BFD6;
+    --brand: #7A95FF;
+    --brand-deep: #4C6EF5;
+    --brand-soft: #1E2F66;
+    --on-brand: #0B1A2B;
+    --coral: #FF7D6B;
+    --coral-deep: #E35F4C;
+    --coral-soft: #4A1E17;
+    --coral-ink: #FFB8AC;
+    --on-coral: #3A0E07;
+    --good: #4FD8B4;
+    --good-soft: #0F3A31;
+    --adjust: #F5B54A;
+    --adjust-soft: #3E2A0A;
+    --stop: #FF8F87;
+    --stop-soft: #4A1616;
+  }
+}
+:root[data-theme="dark"] {
+  --ice: #0B1A2B;
+  --surface: #13263B;
+  --floe: #1F3A56;
+  --line: #24405E;
+  --line-strong: #6C8FB3;
+  --ink: #EAF4FB;
+  --ink-muted: #A9BFD6;
+  --brand: #7A95FF;
+  --brand-deep: #4C6EF5;
+  --brand-soft: #1E2F66;
+  --on-brand: #0B1A2B;
+  --coral: #FF7D6B;
+  --coral-deep: #E35F4C;
+  --coral-soft: #4A1E17;
+  --coral-ink: #FFB8AC;
+  --on-coral: #3A0E07;
+  --good: #4FD8B4;
+  --good-soft: #0F3A31;
+  --adjust: #F5B54A;
+  --adjust-soft: #3E2A0A;
+  --stop: #FF8F87;
+  --stop-soft: #4A1616;
+}
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 /* The visible viewport (iOS address bar) where supported. */
@@ -42,7 +108,7 @@ body {
 }
 button, input, textarea { font: inherit; color: inherit; }
 h1, h2, h3, p { margin: 0; }
-button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }

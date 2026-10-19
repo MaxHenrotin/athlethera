@@ -1,9 +1,9 @@
 .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--ice); overflow-y: auto; overflow-x: hidden; }
 .top { display: flex; align-items: center; gap: 10px; padding: calc(14px + var(--safe-t)) 16px 6px; }
 /* The whole run's time: the fill crosses each countdown's share of it at an even pace. */
-.bar { flex: 1; height: 18px; border-radius: var(--r-pill); background: var(--floe); overflow: hidden; }
+.bar { flex: 1; height: 18px; border-radius: var(--radius-pill); background: var(--floe); overflow: hidden; }
 .fill {
-  height: 100%; width: calc(var(--to) * 100%); background: var(--brand); border-radius: var(--r-pill);
+  height: 100%; width: calc(var(--to) * 100%); background: var(--brand); border-radius: var(--radius-pill);
   animation: fill var(--d) linear both;
 }
 @keyframes fill { from { width: calc(var(--from) * 100%); } }

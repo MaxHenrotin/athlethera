@@ -4,7 +4,7 @@
 }
 .tab {
   flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px;
-  border: 0; border-radius: var(--r-md); background: none; cursor: pointer;
+  border: 0; border-radius: var(--radius-md); background: none; cursor: pointer;
   font: 18px var(--font-display); color: var(--ink-muted);
 }
 .tab svg { width: 28px; height: 28px; }

@@ -7,7 +7,7 @@
 .hud > * { pointer-events: auto; }
 .notice {
   position: absolute; top: calc(80px + var(--safe-t)); left: 16px; right: 16px; z-index: 4; margin: 0; padding: 12px 16px;
-  border-radius: var(--r-md); background: var(--surface); box-shadow: 0 var(--press) 0 var(--floe);
+  border-radius: var(--radius-md); background: var(--surface); box-shadow: 0 var(--press) 0 var(--floe);
   font: 21px/1.2 var(--font-display); color: var(--ink); text-align: center; text-wrap: balance;
 }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-top: calc(80px + var(--safe-t)); }
@@ -28,7 +28,7 @@
 @keyframes greening { to { opacity: 0; } }
 .label {
   position: absolute; transform: translateX(-50%); white-space: nowrap; z-index: 2;
-  background: var(--surface); border-radius: var(--r-pill); box-shadow: 0 3px 0 var(--floe); padding: 2px 10px; font: 800 13px var(--font-body);
+  background: var(--surface); border-radius: var(--radius-pill); box-shadow: 0 3px 0 var(--floe); padding: 2px 10px; font: 800 13px var(--font-body);
 }
 .todayLabel { background: var(--brand); color: #fff; box-shadow: 0 3px 0 var(--brand-deep); font: 17px var(--font-display); padding: 2px 14px; }
 .lockedLabel { background: rgba(255, 255, 255, .75); box-shadow: none; color: var(--ink-muted); }
@@ -36,7 +36,7 @@
 /* An exercise: a cube standing on the island, its foot at its spot. */
 .cube {
   position: absolute; width: 42px; height: 38px; transform: translate(-50%, -100%); z-index: 1;
-  border: 0; border-radius: var(--r-sm); padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 0; border-radius: var(--radius-sm); padding: 0; display: grid; place-items: center; cursor: pointer;
   background: var(--face); box-shadow: 0 8px 0 var(--edge);
 }
 .cube svg { width: 22px; height: 22px; }
@@ -49,7 +49,7 @@
 .add { font: 30px/1 var(--font-display); color: var(--brand); width: 48px; height: 44px; }
 .newBadge {
   position: absolute; top: -12px; right: -14px; background: var(--brand-soft); color: var(--brand-deep);
-  border-radius: var(--r-pill); padding: 2px 6px 1px; font: 11px/1.2 var(--font-display); transform: rotate(8deg);
+  border-radius: var(--radius-pill); padding: 2px 6px 1px; font: 11px/1.2 var(--font-display); transform: rotate(8deg);
 }
 
 /* What piles up on a floe as exercises are done. Each stands on its foot, in front of the cubes. */
@@ -87,7 +87,7 @@
 /* The rules, in a bubble under the streak. */
 .rules {
   position: absolute; top: calc(68px + var(--safe-t)); left: 16px; right: 16px; max-width: 400px; z-index: 5;
-  background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 var(--press) 0 var(--floe); padding: 14px 16px;
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 var(--press) 0 var(--floe); padding: 14px 16px;
   transform-origin: 34px 0; animation: drop .18s ease-out;
 }
 .rules::before {
@@ -109,7 +109,7 @@
 /* The bubble over a tapped cube: what the exercise is, and the button that starts it. */
 .bubble {
   position: absolute; z-index: 3; width: 300px; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 10px;
-  background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 var(--press) 0 var(--floe); padding: 10px;
+  background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 var(--press) 0 var(--floe); padding: 10px;
   animation: pop .18s ease-out;
 }
 .bubble::after {
@@ -117,7 +117,7 @@
   border-radius: 0 0 3px 0; transform: translateX(-50%) rotate(45deg);
 }
 @keyframes pop { from { transform: translate(-50%, -100%) scale(.85); opacity: 0; } }
-.bubbleTime { margin: -10px 0 -10px -10px; border-radius: var(--r-lg) 0 0 var(--r-lg); }
+.bubbleTime { margin: -10px 0 -10px -10px; border-radius: var(--radius-lg) 0 0 var(--radius-lg); }
 .bubbleText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .bubbleName { font: 19px/1.1 var(--font-display); overflow-wrap: anywhere; }
 .play {

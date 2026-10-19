@@ -6,7 +6,7 @@
 /* What the run earned: a reward, so coral. */
 .rewards {
   width: 100%; max-width: 380px; margin: 0; padding: 10px; list-style: none; display: flex; flex-direction: column; gap: 6px;
-  background: var(--coral-soft); color: var(--coral-ink); border-radius: var(--r-lg);
+  background: var(--coral-soft); color: var(--coral-ink); border-radius: var(--radius-lg);
 }
 .reward {
   display: flex; align-items: center; gap: 12px; padding: 2px 6px 2px 0; text-align: left; font: 20px/1.2 var(--font-display);
