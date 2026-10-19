@@ -45,6 +45,8 @@
 
 .cue { font: min(26px, 6.5vw)/1.1 var(--font-display); text-wrap: balance; }
 .instruction { margin-top: 6px; font: 800 19px/1.35 var(--font-body); }
+/* Where AI will help: coming soon. The run keeps going behind it. */
+.ask { margin-top: 10px; }
 .next { margin-top: 2px; font: 18px var(--font-display); color: var(--brand); }
 
 /* A rest: the whole screen turns deep blue. */

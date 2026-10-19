@@ -152,7 +152,7 @@ describe('a run', () => {
     const set = () => screen.getByRole('img', { name: /^Set \d of 2$/ }).getAttribute('aria-label');
     expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
     expect(screen.getByText('Get in position')).toBeTruthy();
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Stop']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Stop', 'Ask the seal']);
     await wait(3);
     expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
     expect(screen.getByText('Do your reps, stay in the app')).toBeTruthy();
@@ -325,6 +325,31 @@ describe('a run', () => {
     const leave = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(leave);
     expect(leave.defaultPrevented).toBe(true);
+  });
+});
+
+describe('AI, coming soon', () => {
+  it('shows where AI will help in the editor, without closing it', async () => {
+    await renderApp();
+    await click(button('Add your exercises'));
+    await click(button('Add an exercise'));
+    await click(button('Describe it'));
+    const soon = screen.getByRole('dialog', { name: 'Describe it out loud' });
+    expect(within(soon).getByText('AI')).toBeTruthy();
+    await click(within(soon).getByRole('button', { name: 'Got it' }));
+    expect(screen.queryByRole('dialog', { name: 'Describe it out loud' })).toBeNull();
+    await click(button('Make a visual'));
+    await click(within(screen.getByRole('dialog', { name: 'A picture of the move' })).getByRole('button', { name: 'Got it' }));
+    expect(screen.getByRole('dialog', { name: 'New exercise' })).toBeTruthy();
+  });
+  it('lets the player ask the seal during a run, which keeps going', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
+    await click(button('Ask the seal'));
+    expect(screen.getByRole('dialog', { name: 'Ask the seal' })).toBeTruthy();
+    await wait(3);
+    await click(button('Got it'));
+    expect(screen.getByText('Do your reps, stay in the app')).toBeTruthy();
   });
 });
 

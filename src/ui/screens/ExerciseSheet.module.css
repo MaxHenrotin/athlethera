@@ -12,3 +12,6 @@
 .plan { display: flex; flex-direction: column; gap: 4px; border-radius: var(--radius-md); background: var(--ice); padding: 10px 12px; }
 .switches { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .hint { font: 700 13px/1.35 var(--font-body); color: var(--ink-muted); }
+/* Where AI will help: coming soon. */
+.ai { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
+.ai > button { flex: 1; padding: 0 10px; gap: 6px; font-size: 15px; white-space: nowrap; }

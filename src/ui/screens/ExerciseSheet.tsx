@@ -3,12 +3,26 @@ import { canJoinToday, canLeaveToday, exerciseError, limitError, planOf, saveExe
 import type { Exercise } from '../../game/state';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
+import { ComingSoon } from '../components/ComingSoon';
+import { Icon } from '../components/Icon';
 import sheet from '../components/Sheet.module.css';
 import { Stepper } from '../components/Stepper';
 import { Switch } from '../components/Switch';
 import s from './ExerciseSheet.module.css';
 
 const NEW: Exercise = { id: '', name: '', instruction: '', sets: 3, seconds: 30, restSeconds: 30, addedAt: 0, replaces: null };
+
+/** Where AI will help with an exercise: shown now, as coming soon. */
+const AI = {
+  describe: {
+    title: 'Describe it out loud',
+    text: 'Say the exercise the way your physio explained it, or let them say it, and AI fills in the name, the instruction, the sets and the times. You check it before saving.',
+  },
+  visual: {
+    title: 'A picture of the move',
+    text: "AI picks a picture of the movement from Floe's exercise library, or draws one. It shows the move; your physio's instructions come first.",
+  },
+};
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -37,6 +51,8 @@ export function ExerciseSheet({ id }: { id: string }) {
   const [rest, setRest] = useState(String(start.restSeconds));
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  /** The AI feature shown as coming soon, if any. */
+  const [soon, setSoon] = useState<keyof typeof AI | null>(null);
   const close = () => ui.getState().edit(null);
 
   const draft: Exercise = {
@@ -66,6 +82,7 @@ export function ExerciseSheet({ id }: { id: string }) {
   }
 
   return (
+    <>
     <div className={sheet.backdrop} onClick={(e) => e.target === e.currentTarget && close()} onKeyDown={(e) => e.key === 'Escape' && close()}>
       <div className={sheet.sheet} role="dialog" aria-modal="true" aria-labelledby="exercise-sheet-title">
         <button className={sheet.close} aria-label="Close" onClick={close}>✕</button>
@@ -80,6 +97,14 @@ export function ExerciseSheet({ id }: { id: string }) {
         ) : (
           <form className={s.form} onSubmit={(e) => void submit(e)} noValidate>
             <h2 id="exercise-sheet-title" className={sheet.title}>{existing ? 'Edit exercise' : 'New exercise'}</h2>
+            <div className={s.ai}>
+              <button type="button" className={`${c.btn} ${c.btnQuiet} ${c.btnSmall}`} onClick={() => setSoon('describe')}>
+                <Icon name="mic" className={c.btnIcon} />Describe it
+              </button>
+              <button type="button" className={`${c.btn} ${c.btnQuiet} ${c.btnSmall}`} onClick={() => setSoon('visual')}>
+                <Icon name="ai" className={c.btnIcon} />Make a visual
+              </button>
+            </div>
             <label className={s.text}>
               Name
               <input value={name} maxLength={40} autoFocus={!existing} onChange={(e) => setName(e.target.value)} />
@@ -108,5 +133,7 @@ export function ExerciseSheet({ id }: { id: string }) {
         )}
       </div>
     </div>
+    {soon && <ComingSoon ai {...AI[soon]} onClose={() => setSoon(null)} />}
+    </>
   );
 }

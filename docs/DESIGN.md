@@ -114,9 +114,9 @@ There is no router. `uiStore` holds the tab (`path` or `exercises`), the overlay
 or none), the exercise being edited and the notice shown over the path. An overlay replaces the tabs and the bottom
 bar.
 
-- **Path** (home tab): a top bar with the streak chip (the coral ball and the number) on the left, then the fish counter (🐟 and
+- **Path** (home tab): a top bar with the streak chip (the coral ball and the number) on the left, then the fish counter (the coral fish and
   the number, a button that opens the shop) and today's progress (Floe's ProgressFloe: "Today", a floe track filled
-  in brand, "1/3" and the chest of today's goal, faded until it opens), which is not a button. Under 380 px the word
+  in brand, "1/3" and the Floe chest of today's goal, closed and faded until it opens), which is not a button. Under 380 px the word
   "Today" is left out. The top bar floats
   over the path,
   which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the
@@ -162,7 +162,13 @@ bar.
     behind the trail and the islands (`skyClouds`). It is drawn from the day, so it never moves.
   - Below the last island, the trail fades out.
   - The shop (from the fish counter) is a "coming soon" sheet: the happy seal, "Shop", what fish will buy, and "Seal
-    costumes" and "Custom balls" each tagged "Soon", then "Got it". `ComingSoon` draws every such sheet.
+    costumes" (the scarf thumbnail) and "Custom balls" (the gold ball) each tagged "Soon", then "Got it".
+    `ComingSoon` draws every such sheet; Escape or a tap outside closes it.
+- **AI, coming soon**: where AI will plug in is shown now, each a Quiet button that opens a `ComingSoon` sheet with
+  the thinking seal and an "AI" tag (the AI icon), closed by "Got it" without closing what is behind. In the exercise
+  editor, under its title: "Describe it" (microphone: "Describe it out loud", AI fills in the exercise from the
+  physio's words) and "Make a visual" ("A picture of the move", from Floe's exercise library). In a run, under the
+  instruction: "Ask the seal" (help on how to do it, pointing back to the physio); the run keeps going behind it.
 - **Run** (overlay): a "Stop" button (Floe's Stop: red outline and icon, never filled, never moving), a progress bar over the whole run's time and the time left on it ("2:29").
   Below, one white card with the exercise's name as a big title ("Rest" during a rest) over its instruction, a
   countdown ring (a brand arc on a white disc around the time), one dot per set (done in good green, current in
@@ -181,8 +187,8 @@ bar.
   message; mobile browsers often skip it).
 - **Done** (overlay): the seal (`seal-celebrate` for a run that counted, `seal-neutral` otherwise) over "Bridge
   done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️) on a surface disc, each
-  line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up", "+10 fish" (🐟, left out past
-  the 3rd exercise of the day) and "Today's goal: +20 fish" (🎁, when this exercise opened the day's chest). Then a
+  line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up", "+10 fish" (the fish, left out past
+  the 3rd exercise of the day) and "Today's goal: +20 fish" (the open chest, when this exercise opened the day's chest). Then a
   "Collect rewards" button (Floe's Reward button, coral) back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises count.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "Add" button (plus icon) and a card per exercise, those of the next days
@@ -223,7 +229,9 @@ bar.
   column sits on floe, in ink.
 - Icons are the Floe set in `src/assets/icons/` (24 px, stroke 2), drawn by `Icon` (`src/ui/components/Icon.tsx`)
   as a CSS mask over `currentColor`, so they take the text colour and the theme. Only ❄️ (snow) and ✕ (close) are
-  still characters.
+  still characters. Rewards use the coloured art of `src/assets/brand/`: the ball, the fish, the chest (closed and
+  open); the shop shows a costume thumbnail and a custom ball. The rest of the second wave (ice block, costumes on the
+  seal, milestone badges, exercise illustrations, quest icon) is not used yet.
 - The seal (`src/assets/mascot/`) appears on the done screen, the empty Exercises tab, the rest card and the storage
   error, never sad. The wordmark (`src/assets/brand/`) titles the rules bubble, reversed in the dark theme.
 - Colours, radii and spacing are the Floe tokens of `docs/brand/floe-tokens.json`, written out as custom properties in

@@ -5,6 +5,7 @@ import type { Exercise } from '../../game/state';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import sealRest from '../../assets/mascot/seal-rest.svg';
 import c from '../components/chunky.module.css';
+import { ComingSoon } from '../components/ComingSoon';
 import { Icon } from '../components/Icon';
 import sheet from '../components/Sheet.module.css';
 import { formatSeconds } from '../format';
@@ -45,8 +46,8 @@ function SetDots({ exercise, done }: { exercise: Exercise; done: number }) {
 }
 
 /** One countdown of the run. Remounted for each (React `key`), so that its timer and its animations start over. */
-function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
-  exercise: Exercise; steps: Phase[]; at: number; onDone: () => void; onFrozen: () => void; onGiveUp: () => void;
+function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp, onAsk }: {
+  exercise: Exercise; steps: Phase[]; at: number; onDone: () => void; onFrozen: () => void; onGiveUp: () => void; onAsk: () => void;
 }) {
   const phase = steps[at];
   const left = useCountdown(phase.seconds, onDone, onFrozen);
@@ -70,6 +71,7 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
           <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
           {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}
           {exercise.instruction && <p className={s.instruction}>{exercise.instruction}</p>}
+          <button className={`${c.btn} ${c.btnQuiet} ${c.btnSmall} ${s.ask}`} onClick={onAsk}><Icon name="ai" className={c.btnIcon} />Ask the seal</button>
         </div>
         <div className={s.target}>
           <Dial seconds={phase.seconds} left={left} />
@@ -92,6 +94,7 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
   const [steps] = useState(() => (exercise ? phases(exercise) : []));
   const [at, setAt] = useState(0);
   const [confirming, setConfirming] = useState(false);
+  const [asking, setAsking] = useState(false);
   const name = exercise?.name;
 
   /** Leaving the app in any way cancels the run, like giving up. */
@@ -134,7 +137,11 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
 
   return (
     <>
-      <PhaseView key={at} exercise={exercise} steps={steps} at={at} onDone={next} onFrozen={cancel} onGiveUp={() => setConfirming(true)} />
+      <PhaseView key={at} exercise={exercise} steps={steps} at={at} onDone={next} onFrozen={cancel} onGiveUp={() => setConfirming(true)} onAsk={() => setAsking(true)} />
+      {asking && (
+        <ComingSoon ai title="Ask the seal" onClose={() => setAsking(false)}
+          text="Ask how to do this exercise, by voice or in writing, and the seal answers in a few words. It keeps to the basics and sends you back to your physio for the rest." />
+      )}
       {confirming && (
         <div className={sheet.backdrop}>
           <div className={`${sheet.sheet} ${sheet.confirm}`} role="dialog" aria-modal="true" aria-labelledby="give-up-title">

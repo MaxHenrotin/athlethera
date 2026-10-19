@@ -1,4 +1,6 @@
+import chestOpen from '../../assets/brand/chest-open.svg';
 import ball from '../../assets/brand/floe-ball.svg';
+import fish from '../../assets/brand/fish.svg';
 import sealCelebrate from '../../assets/mascot/seal-celebrate.svg';
 import sealNeutral from '../../assets/mascot/seal-neutral.svg';
 import { useApp, useSave, useUi } from '../../state/StoreProvider';
@@ -34,10 +36,10 @@ export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'a
             )}
             <li className={s.reward}><span className={s.icon} aria-hidden="true">❄️</span>Snow piling up</li>
             {rewards.fish > 0 && (
-              <li className={s.reward}><span className={s.icon} aria-hidden="true">🐟</span>+{rewards.fish} fish</li>
+              <li className={s.reward}><img className={s.icon} src={fish} alt="" />+{rewards.fish} fish</li>
             )}
             {rewards.goal > 0 && (
-              <li className={s.reward}><span className={s.icon} aria-hidden="true">🎁</span>Today's goal: +{rewards.goal} fish</li>
+              <li className={s.reward}><img className={s.icon} src={chestOpen} alt="" />Today's goal: +{rewards.goal} fish</li>
             )}
           </ul>
           <button className={`${c.btn} ${c.btnReward} ${s.action}`} onClick={back}>Collect rewards</button>

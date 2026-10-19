@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import gold from '../../assets/brand/balls/gold.svg';
 import ball from '../../assets/brand/floe-ball.svg';
+import fish from '../../assets/brand/fish.svg';
+import scarf from '../../assets/mascot/costumes/scarf-thumb.svg';
 import wordmarkDark from '../../assets/brand/floe-wordmark-reverse.svg';
 import wordmark from '../../assets/brand/floe-wordmark.svg';
 import { pathDays, type ExerciseStatus, type PathDay } from '../../game/path';
@@ -147,7 +150,7 @@ function Rules() {
       <ul className={s.rulesList}>
         <li><span className={`${s.ruleIcon} ${s.ruleArm}`}><Icon name="exercise" /></span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>❄️</span>Each exercise done piles up snow on today's island.</li>
-        <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🐟</span>It also gives 10 fish, 3 times a day. Finish all of today's to open a chest.</li>
+        <li><img className={s.ruleIcon} src={fish} alt="" />It also gives 10 fish, 3 times a day. Finish all of today's to open a chest.</li>
         <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going.</li>
         <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="calendar" /></span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
@@ -219,7 +222,7 @@ export function PathScreen() {
       <header className={s.hud}>
         <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed} unseen={!state.rulesSeen}
           open={open === 'rules'} onClick={toggleRules} ballRef={ballRef} />
-        <FishCount fish={state.fish} bump={!!rewards?.fish || !!rewards?.goal} onClick={() => { dismiss(); setShop(true); }} />
+        <FishCount count={state.fish} bump={!!rewards?.fish || !!rewards?.goal} onClick={() => { dismiss(); setShop(true); }} />
         <TodayProgress />
       </header>
       {flight && rewards?.first && !landed && (
@@ -229,7 +232,7 @@ export function PathScreen() {
       {open === 'rules' && <Rules />}
       {shop && (
         <ComingSoon title="Shop" text="Spend your fish on the seal: costumes to dress it up, and balls of your own for your streak."
-          items={['Seal costumes', 'Custom balls']} onClose={() => setShop(false)} />
+          items={[{ label: 'Seal costumes', image: scarf }, { label: 'Custom balls', image: gold }]} onClose={() => setShop(false)} />
       )}
       {notice && <p className={s.notice} role="alert" onClick={dismiss}>{notice}</p>}
       <div className={s.scroll} aria-label="Your path" onClick={dismiss}>

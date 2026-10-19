@@ -82,6 +82,9 @@ async function main() {
     await page.getByLabel('Name').fill('Glute bridge');
     await page.getByLabel('Instruction').fill('Lie on your back, knees bent. Lift your hips and hold for 2 seconds.');
     await shot('03-editor');
+    await tap('Describe it');
+    await shot('03b-ai-soon');
+    await tap('Got it');
 
     // Two weeks of history.
     await seedHistory(page);
@@ -89,6 +92,9 @@ async function main() {
     await shot('04-path-history');
     await page.getByLabel('Your path').evaluate((el) => el.scrollBy(0, -2350));
     await shot('04b-path-past');
+    await tap(/fish, open the shop$/);
+    await shot('04c-shop');
+    await tap('Got it');
     await tap(/^Exercises$/);
     await shot('05-exercises');
     await tap(/^Path$/);

@@ -1,8 +1,10 @@
+import ai from '../../assets/icons/ai.svg';
 import calendar from '../../assets/icons/calendar.svg';
 import check from '../../assets/icons/check.svg';
 import edit from '../../assets/icons/edit.svg';
 import exercise from '../../assets/icons/exercise.svg';
 import install from '../../assets/icons/install.svg';
+import mic from '../../assets/icons/mic.svg';
 import play from '../../assets/icons/play.svg';
 import plus from '../../assets/icons/plus.svg';
 import rest from '../../assets/icons/rest.svg';
@@ -10,7 +12,7 @@ import stop from '../../assets/icons/stop.svg';
 import timer from '../../assets/icons/timer.svg';
 import s from './Icon.module.css';
 
-const ICONS = { calendar, check, edit, exercise, install, play, plus, rest, stop, timer };
+const ICONS = { ai, calendar, check, edit, exercise, install, mic, play, plus, rest, stop, timer };
 export type IconName = keyof typeof ICONS;
 
 /**
