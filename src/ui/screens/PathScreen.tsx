@@ -16,21 +16,22 @@ import s from './PathScreen.module.css';
 const TAIL = 200;
 /** Half the bubble's width, plus a margin from the edge of the path. */
 const BUBBLE_HALF = 158;
-/** How long the path plays a run's rewards: the plant takes 5 s to grow. */
+/** How long the path plays a run's rewards: the snow takes 5 s to pile up. */
 const REWARDS_MS = 5500;
 
 const STATUS: Record<ExerciseStatus, string> = { done: 'done', missed: 'missed', todo: 'to do', locked: 'locked' };
 const DAY_STATUS: Record<PathDay['status'], string> = { done: 'done', missed: 'missed', today: 'to do', locked: 'locked' };
-const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'dead', today: 'neutral', locked: 'cloud' };
+const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'quiet', today: 'neutral', locked: 'cloud' };
 
 /**
- * Each island is layers of voxels: the top, then the side and the rock below, showing at its lower edge, then the
- * narrower rows of rock under it, darker and darker.
+ * Each island is a floe: layers of voxels, the top, then the side and the ice below, showing at its lower edge, then
+ * the narrower rows of ice under it, deeper and deeper blue. Bright ice blue once an exercise is done (where white
+ * snow piles up), pale today before that, a calm grey-blue on a missed day (never dead), clouds for the days to come.
  */
 const PALETTE: Record<IslandMode, { top: [string, string]; side: string; base: string; under: [string, string] }> = {
-  alive: { top: ['#7ed957', '#77d351'], side: '#8b5a2b', base: '#5d6470', under: ['#535a66', '#4a505b'] },
-  neutral: { top: ['#dcd59b', '#d7d095'], side: '#a88b62', base: '#8a8f99', under: ['#7d828c', '#71767f'] },
-  dead: { top: ['#6e655e', '#776a58'], side: '#3e332c', base: '#5d6470', under: ['#535a66', '#4a505b'] },
+  alive: { top: ['#bfe0f7', '#b4daf4'], side: '#8ec3ea', base: '#6ba2d0', under: ['#5a92c3', '#4c84b6'] },
+  neutral: { top: ['#e4f0f9', '#dcebf6'], side: '#a9d3f0', base: '#7fb3dd', under: ['#6ba2d0', '#5a92c3'] },
+  quiet: { top: ['#dce5ee', '#d5dfe9'], side: '#b9c8d7', base: '#9eb1c4', under: ['#91a5b9', '#8599ae'] },
   cloud: { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6', under: ['#c3cfdc', '#b8c5d3'] },
 };
 
@@ -48,12 +49,13 @@ const Check = () => (
     <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
-const Cross = () => (
+/** A missed exercise: a quiet dot, not a cross. */
+const Dot = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M7 7l10 10M17 7L7 17" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    <circle cx="12" cy="12" r="3.5" fill="currentColor" />
   </svg>
 );
-const ICONS = { todo: Play, done: Check, missed: Cross, locked: () => null };
+const ICONS = { todo: Play, done: Check, missed: Dot, locked: () => null };
 
 /** The trail through every island, and one step further, where it fades out. */
 function trail(places: IslandPlace[]): string {
@@ -76,14 +78,13 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
 }) {
   const label = day.isToday ? 'Today' : dayLabel(day.day);
   const mode = MODE[day.status];
-  const { cells, underside, cubes, plants, flowers, decor } = island(day.day, day.exercises.length, mode, done);
+  const { cells, underside, cubes, growths, sparkles } = island(day.day, day.exercises.length, mode, done);
   const colors = PALETTE[mode];
   const { cx, cy, r } = place;
   const at = (p: { x: number; y: number }) => ({ left: cx + p.x, top: cy + p.y });
   const things = [
-    ...plants.map(({ id, kind, ...p }, k) => ({ ...p, key: `p${k}`, cls: s[kind], sprout: growth?.id === id })),
-    ...flowers.map(({ id, color, ...p }, k) => ({ ...p, key: `f${k}`, cls: `${s.flower} ${s[`flower${color}`]}`, sprout: growth?.id === id })),
-    ...decor.map(({ kind, ...p }, k) => ({ ...p, key: `d${k}`, cls: s[kind], sprout: false })),
+    ...growths.map(({ id, kind, ...p }, k) => ({ ...p, key: `g${k}`, cls: s[kind], sprout: growth?.id === id })),
+    ...sparkles.map(({ id, color, ...p }, k) => ({ ...p, key: `s${k}`, cls: `${s.sparkle} ${s[`sparkle${color}`]}`, sprout: growth?.id === id })),
   ].sort((a, b) => a.y - b.y);
   return (
     <div className={s.day} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
@@ -141,8 +142,8 @@ function Rules() {
       <h3 id="rules-title" className={s.rulesTitle}>How Athlethera works</h3>
       <ul className={s.rulesList}>
         <li><span className={`${s.ruleIcon} ${s.ruleArm}`}>💪</span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
-        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest (max 3/day) and grows plants on today's island.</li>
-        <li><span className={`${s.ruleIcon} ${s.ruleFire}`}>🔥</span>One exercise done a day keeps your streak. Miss a day and it's back to 0.</li>
+        <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest (max 3/day) and piles up snow on today's island.</li>
+        <li><span className={`${s.ruleIcon} ${s.ruleFire}`}>🔥</span>One exercise a day keeps your streak going.</li>
         <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🗓️</span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
         {!installed && (
@@ -223,7 +224,7 @@ export function PathScreen() {
       <div className={s.scroll} aria-label="Your path" onClick={dismiss}>
         <div className={s.column} style={{ height: last.top + last.height + TAIL }}>
           {skyClouds(days.map((d) => d.day), places).map(({ x, y, cells }, i) => (
-            <span key={i} className={`${s.voxels} ${s.cloud}`} style={{ left: x, top: y, boxShadow: layer(cells, 0, (alt) => (alt ? '#e3ebf3' : '#fff')) }} />
+            <span key={i} className={`${s.voxels} ${s.cloud}`} style={{ left: x, top: y, boxShadow: layer(cells, 0, (alt) => (alt ? '#dbe8f3' : '#fff')) }} />
           ))}
           <svg className={s.trail} aria-hidden="true">
             <path d={trail(places)} />

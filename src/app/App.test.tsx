@@ -148,7 +148,7 @@ describe('a run', () => {
     expect([title(), set()]).toEqual(['Bridge', 'Set 2 of 2']);
     await wait(10);
     expect(screen.getByRole('heading', { name: 'Bridge done!' })).toBeTruthy();
-    expect(rewards()).toEqual(['Streak +1', 'Plants growing', '1 chest earned']);
+    expect(rewards()).toEqual(['Streak +1', 'Snow piling up', '1 chest earned']);
     expect(screen.queryByRole('link')).toBeNull();
     expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], chests: 1 });
     await click(button('Collect rewards'));
@@ -175,7 +175,7 @@ describe('a run', () => {
     await wait(4);
     expect(left()).toBe('0:21');
   });
-  it('plays the rewards on the path: the plant grows, the chest flies to the top bar and the streak goes up', async () => {
+  it('plays the rewards on the path: the snow piles up, the chest flies to the top bar and the streak goes up', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
     await runThrough();
@@ -198,7 +198,7 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active: [bridge], days }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(rewards()).toEqual(['Streak +1', 'Plants growing', '1 chest earned']);
+    expect(rewards()).toEqual(['Streak +1', 'Snow piling up', '1 chest earned']);
     await click(button('Collect rewards'));
     expect(flying()).toHaveLength(1);
     fireEvent.animationEnd(flying()[0]);
@@ -209,7 +209,7 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], days: { [TODAY]: rec(1, ['b']) } }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(rewards()).toEqual(['Plants growing', '1 chest earned']);
+    expect(rewards()).toEqual(['Snow piling up', '1 chest earned']);
   });
   it('gives nothing more for an exercise already done today', async () => {
     await renderApp({ initial: stateWith({ active: [bridge], days: { [TODAY]: rec(1, ['a']) } }) });
@@ -251,7 +251,7 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active, days: { [TODAY]: rec(3, ['x', 'y', 'z']) } }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(rewards()).toEqual(['Plants growing']);
+    expect(rewards()).toEqual(['Snow piling up']);
     await click(button('Collect rewards'));
     expect(flying()).toHaveLength(0);
   });

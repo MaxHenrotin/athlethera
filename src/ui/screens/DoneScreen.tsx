@@ -29,7 +29,7 @@ export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'a
             {rewards.first && (
               <li className={s.reward}><span className={s.icon} aria-hidden="true">🔥</span>Streak +1</li>
             )}
-            <li className={s.reward}><span className={s.icon} aria-hidden="true">🌱</span>Plants growing</li>
+            <li className={s.reward}><span className={s.icon} aria-hidden="true">❄️</span>Snow piling up</li>
             {rewards.chest && (
               <li className={s.reward}><img className={s.icon} src={chestUrl} alt="" />1 chest earned</li>
             )}

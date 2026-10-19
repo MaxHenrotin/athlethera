@@ -146,42 +146,44 @@ bar.
 
 - **Path** (home tab): a top bar with the streak pill (🔥 and the number) on the left and, on the right, the "Chests
   earned today" button (wooden chest, text, earned/max) that links to Athlepolis. The top bar floats over the path,
-  which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the path is one floating
-  voxel island per day on a dashed white trail, scrolled so today is centred on open, with the date on a tag above
-  each island ("Today" in yellow on ink).
+  which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the
+  path is one floating voxel island of ice (a floe) per day on a dotted floe-blue trail, scrolled so today is centred
+  on open, with the date on a white pill above each island ("Today" in white on brand).
   - An island is drawn from its day (`src/ui/island.ts`): a lumpy, random shape that never changes for that day, made
-    of 16 px voxels with a side and rock showing at its lower edge. Under it, two darker rows of rock, at three
-    quarters then under half its width, show a little of its underside, as on the app icon. It grows with the
+    of 16 px voxels with a side and ice showing at its lower edge. Under it, two deeper blue rows of ice, at three
+    quarters then under half its width, show a little of its underside. It grows with the
     exercises of the day, so they always fit (7 at most).
-  - Its look is the day's status. Today, before anything is done: pale, yellowish grass and nothing growing. Once an
-    exercise is done that day: green grass, and for each exercise done a tree or a bush plus three pink, yellow or
-    white flowers (drawn from the day and the exercise), so the island fills up and blooms as the day goes. A past day
-    without any: a dead island, grey-brown ash with dead trees and dry grass, on the same grey rock as the others.
-    The days to come: white clouds.
-  - Each exercise of the day is a cube standing on the island: white with a blue ▶ and hopping when it is still to do
-    today, green with ✓ once done, red with ✗ when a past day missed it, a dashed outline on the days to come. Cubes
-    stand at random spots (tried again until they all fit), so they never touch. Plants never hide them, but stand in
-    front of them when they overlap (a plant growing).
+  - Its look is the day's status. Today, before anything is done: pale ice and nothing on it. Once an exercise is done
+    that day: bright ice blue, and for each exercise done an ice spire or a snow mound plus three white, blue or coral
+    sparkles (drawn from the day and the exercise), so snow piles up on the floe as the day goes. A past day without
+    any: a calm grey-blue floe with nothing on it, never dead (missed days stay neutral). The days to come: white
+    clouds.
+  - Each exercise of the day is a round-cornered cube standing on the island, with no outline: white with a blue ▶
+    and hopping when it is still to do today, good green with ✓ once done, pale grey-blue with a small dot when a past
+    day missed it (never red), a dashed outline on the days to come. Cubes stand at random spots (tried again until
+    they all fit), so they never touch. Snow never hides them, but stands in front of them when they overlap (snow
+    piling up).
   - A tap on a cube opens a bubble above it with the time column, the name, the summary chips and a blue ▶ button
     that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
-    new plant and its flowers shoot up on today's island to twice their final size over 4 s, then shrink back to it in
-    the last second. After the day's first exercise, the grass turns from yellow to green over the same 5 s. The chest
+    new spire or mound and its sparkles shoot up on today's island to twice their final size over 4 s, then shrink
+    back to it in the last second. After the day's first exercise, the floe turns from pale to bright ice blue over
+    the same 5 s. The chest
     earned pops out of the exercise's cube and flies to the chest in the top bar. The top bar's count leaves it out
     until it lands, then pops. The streak pill also holds the old number until the chest lands, then pops to the new
     one.
-  - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
+  - An exercise put on today today wears a small "New" tag (brand-deep on brand-soft) on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - A tap on the streak pill opens a bubble under it, "How Athlethera works", with a line behind each icon (💪, a
     chest, 🔥, blue ▶, 🗓️, 📲): "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
-    which ones.", "Each exercise done earns a chest (max 3/day) and grows plants on today's island.", "One exercise
-    done a day keeps your streak. Miss a day and it's back to 0.", "Do each exercise to the end. Leaving the app
+    which ones.", "Each exercise done earns a chest (max 3/day) and piles up snow on today's island.", "One exercise a
+    day keeps your streak going.", "Do each exercise to the end. Leaving the app
     cancels it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
     (not once installed, `display-mode: standalone`), "Add Athlethera to your home screen: Share › Add to Home Screen
     on iPhone, menu › Install app on Android." A tap anywhere else, or on the pill again, closes it. Until the rules
     are opened once (`rulesSeen` in the save), the pill wears a blue "!" on its corner, so the player knows it can be
     tapped. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
-  - After a run cancelled by leaving the app, a light red notice above the path says "Bridge stopped when you left the
+  - After a run cancelled by leaving the app, a white notice above the path says "Bridge stopped when you left the
     app. Start again anytime." in big dark letters, centred, until the next tap.
   - Beside each island, on the side it sways away from, a white voxel cloud floats in the sky, a little faded and
     behind the trail and the islands (`skyClouds`). It is drawn from the day, so it never moves.
@@ -203,7 +205,7 @@ bar.
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
 - **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon on a white disc, each
-  line dropping in: "Streak +1" (the day's first exercise only), "Plants growing", and "1 chest earned". With today's 3
+  line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up", and "1 chest earned". With today's 3
   chests already earned, the chest line is left out. Then a
   "Collect rewards" button back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises earn chests.") and "Back to path".
@@ -251,9 +253,10 @@ bar.
   `--stone` floe (switches off), `--mint-deep` brand-deep (rest screen, exercise times), `--muted` ink-muted. Some
   colours are still written in the screens' CSS (the yellow "Today" and "New" tags, the red missed cube and "!", the
   error text). The islands' grass, earth, ash and cloud colours live in `PathScreen.tsx` (`PALETTE`).
-- The path is the memorable part: a chain of floating voxel islands, like the world of Athlepolis, that come to life
-  as exercises are done and die when a day is missed. Each island is five box-shadow layers (top, side, rock and the
-  two rows under it) on zero-size elements, so even a long path stays light.
+- The path is the memorable part: a chain of floating voxel floes where snow piles up as exercises are done, and
+  that stay calm, never dead, when a day is missed. Each floe is five box-shadow layers (top, side, ice and the two
+  rows under it) on zero-size elements, so even a long path stays light. The ice colours live in `PathScreen.tsx`
+  (`PALETTE`) and the snow's in `PathScreen.module.css`. (The floes with the seal on them come with its artwork.)
 - The app icon (`public/icon.svg`) is a floating voxel island on the sky with the game's green done cube on it. `npm run
   icons` turns it into the favicon and the PWA and home-screen icons (`pwa-assets.config.ts`).
 - The wooden chest image (`src/assets/chest-wood.webp`) is the one Athlepolis uses for the chests it opens, so the

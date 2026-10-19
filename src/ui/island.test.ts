@@ -37,17 +37,17 @@ describe('island', () => {
     expect(cells.length).toBeGreaterThan(20);
     for (const c of cells) expect([c.x / VOXEL, c.y / VOXEL].every(Number.isInteger)).toBe(true);
   });
-  it('keeps up to 7 exercise cubes inside and apart, and grows a plant per exercise done without hiding them', () => {
+  it('keeps up to 7 exercise cubes inside and apart, and piles up snow for each exercise done without hiding them', () => {
     for (const day of DAYS) {
       for (let n = 1; n <= 7; n++) {
         const r = islandRadius(n);
-        const { cubes, plants } = island(day, n, 'alive', ids(n));
+        const { cubes, growths } = island(day, n, 'alive', ids(n));
         expect(cubes).toHaveLength(n);
-        expect(plants).toHaveLength(n);
-        for (const p of [...cubes, ...plants]) expect(inside(p, r)).toBe(true);
+        expect(growths).toHaveLength(n);
+        for (const p of [...cubes, ...growths]) expect(inside(p, r)).toBe(true);
         const cubeBoxes = cubes.map((c) => box('cube', c));
         cubeBoxes.forEach((a, i) => cubeBoxes.forEach((b, j) => i !== j && expect(apart(a, b)).toBe(true)));
-        for (const p of plants) for (const c of cubeBoxes) expect(apart(box(p.kind, p), c)).toBe(true);
+        for (const p of growths) for (const c of cubeBoxes) expect(apart(box(p.kind, p), c)).toBe(true);
       }
     }
   });
@@ -59,38 +59,39 @@ describe('island', () => {
     });
     expect(spread.length).toBeGreaterThanOrEqual(15);
   });
-  it('keeps each plant and flower where it grew when more exercises are done', () => {
+  it('keeps each pile and sparkle where it stands when more exercises are done', () => {
     const one = island('2026-10-16', 4, 'alive', ['e2']);
     const three = island('2026-10-16', 4, 'alive', ['e2', 'e0', 'e3']);
-    expect(three.plants[0]).toEqual(one.plants[0]);
-    expect(three.flowers.slice(0, 3)).toEqual(one.flowers);
+    expect(three.growths[0]).toEqual(one.growths[0]);
+    expect(three.sparkles.slice(0, 3)).toEqual(one.sparkles);
   });
-  it('blooms a few flowers with each exercise done, around the cubes', () => {
+  it('scatters a few sparkles with each exercise done, around the cubes', () => {
     for (const day of DAYS) {
-      const { cubes, flowers } = island(day, 5, 'alive', ['e0', 'e3']);
-      expect(flowers.map((f) => f.id)).toEqual(['e0', 'e0', 'e0', 'e3', 'e3', 'e3']);
-      for (const f of flowers) {
+      const { cubes, sparkles } = island(day, 5, 'alive', ['e0', 'e3']);
+      expect(sparkles.map((f) => f.id)).toEqual(['e0', 'e0', 'e0', 'e3', 'e3', 'e3']);
+      for (const f of sparkles) {
         expect(inside(f, islandRadius(5))).toBe(true);
-        for (const c of cubes) expect(apart(box('flower', f), box('cube', c))).toBe(true);
+        for (const c of cubes) expect(apart(box('sparkle', f), box('cube', c))).toBe(true);
       }
     }
-    expect(island('2026-10-16', 3, 'dead', []).flowers).toEqual([]);
+    expect(island('2026-10-16', 3, 'quiet', []).sparkles).toEqual([]);
   });
-  it('grows a tree or a bush for each exercise done, the same one every time', () => {
-    const { plants } = island('2026-10-16', 7, 'alive', ids(7));
-    expect(plants.map((p) => p.id)).toEqual(ids(7));
-    const kinds = plants.map((p) => p.kind);
-    expect(new Set(kinds)).toEqual(new Set(['tree', 'bush']));
+  it('piles up an ice spire or a snow mound for each exercise done, the same one every time', () => {
+    const { growths } = island('2026-10-16', 7, 'alive', ids(7));
+    expect(growths.map((p) => p.id)).toEqual(ids(7));
+    const kinds = growths.map((p) => p.kind);
+    expect(new Set(kinds)).toEqual(new Set(['spire', 'mound']));
   });
-  it('grows nothing on a missed day, only dead trees and dry grass', () => {
-    const dead = island('2026-10-16', 3, 'dead', []);
-    expect(dead.plants).toEqual([]);
-    expect(dead.flowers).toEqual([]);
-    expect(new Set(dead.decor.map((d) => d.kind))).toEqual(new Set(['deadTree', 'tuft']));
+  it('leaves a missed day bare and calm: nothing grows there, and nothing dies', () => {
+    const quiet = island('2026-10-16', 3, 'quiet', []);
+    expect(quiet.growths).toEqual([]);
+    expect(quiet.sparkles).toEqual([]);
   });
   it('leaves today bare until an exercise is done, and the days to come bare too', () => {
-    expect(island('2026-10-16', 3, 'neutral', []).decor).toEqual([]);
-    expect(island('2026-10-16', 3, 'cloud', []).decor).toEqual([]);
+    for (const mode of ['neutral', 'cloud'] as const) {
+      expect(island('2026-10-16', 3, mode, ['e0']).growths).toEqual([]);
+      expect(island('2026-10-16', 3, mode, ['e0']).sparkles).toEqual([]);
+    }
   });
 });
 

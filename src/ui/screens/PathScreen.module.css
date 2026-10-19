@@ -1,5 +1,5 @@
 /* The path scrolls under the whole screen; the top bar floats over it, so islands pass under it. */
-.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: linear-gradient(var(--sky), var(--sky-pale) 55%, #f2fbff); }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--ice); }
 .hud {
   position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: calc(12px + var(--safe-t)) 16px 12px; pointer-events: none;
@@ -7,7 +7,7 @@
 .hud > * { pointer-events: auto; }
 .notice {
   position: absolute; top: calc(80px + var(--safe-t)); left: 16px; right: 16px; z-index: 4; margin: 0; padding: 12px 16px;
-  border: var(--outline); border-radius: 16px; background: #ffb3ab; box-shadow: 0 5px 0 var(--ink);
+  border-radius: var(--r-md); background: var(--surface); box-shadow: 0 var(--press) 0 var(--floe);
   font: 21px/1.2 var(--font-display); color: var(--ink); text-align: center; text-wrap: balance;
 }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-top: calc(80px + var(--safe-t)); }
@@ -16,7 +16,7 @@
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible;
   -webkit-mask-image: linear-gradient(#000 calc(100% - 200px), transparent); mask-image: linear-gradient(#000 calc(100% - 200px), transparent);
 }
-.trail path { fill: none; stroke: rgba(255, 255, 255, .9); stroke-width: 8; stroke-dasharray: 8 10; }
+.trail path { fill: none; stroke: var(--floe); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 1 17; }
 .anchor { position: absolute; width: 1px; height: 1px; }
 
 /* A day: its island of voxels, the date above it, and what stands on it. */
@@ -28,45 +28,44 @@
 @keyframes greening { to { opacity: 0; } }
 .label {
   position: absolute; transform: translateX(-50%); white-space: nowrap; z-index: 2;
-  background: #fff; border: var(--outline); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); padding: 1px 10px; font: 800 13px var(--font-body);
+  background: var(--surface); border-radius: var(--r-pill); box-shadow: 0 3px 0 var(--floe); padding: 2px 10px; font: 800 13px var(--font-body);
 }
-.todayLabel { background: var(--ink); color: #ffd23f; font: 17px var(--font-display); padding: 1px 14px; }
-.lockedLabel { background: rgba(255, 255, 255, .75); border-color: rgba(42, 35, 64, .3); box-shadow: none; color: #7d8a9c; }
+.todayLabel { background: var(--brand); color: #fff; box-shadow: 0 3px 0 var(--brand-deep); font: 17px var(--font-display); padding: 2px 14px; }
+.lockedLabel { background: rgba(255, 255, 255, .75); box-shadow: none; color: var(--ink-muted); }
 
 /* An exercise: a cube standing on the island, its foot at its spot. */
 .cube {
   position: absolute; width: 42px; height: 38px; transform: translate(-50%, -100%); z-index: 1;
-  border: var(--outline); border-radius: 6px; padding: 0; display: grid; place-items: center; cursor: pointer;
-  background: var(--face); box-shadow: 0 9px 0 var(--edge), 0 9px 0 3px var(--ink);
+  border: 0; border-radius: var(--r-sm); padding: 0; display: grid; place-items: center; cursor: pointer;
+  background: var(--face); box-shadow: 0 8px 0 var(--edge);
 }
 .cube svg { width: 22px; height: 22px; }
-.cube_todo { --face: #fff; --edge: #c9d6e6; color: #3b78d8; animation: hop 1.2s ease-in-out infinite; }
+.cube_todo { --face: var(--surface); --edge: #9cc4e4; color: var(--brand); animation: hop 1.2s ease-in-out infinite; }
 @keyframes hop { 50% { translate: 0 -8px; } }
-.cube_done { --face: #2f9e44; --edge: #1f6f2f; }
-.cube_missed { --face: #d63d2b; --edge: #8f2619; }
-.cube_locked { --face: rgba(255, 255, 255, .6); --edge: rgba(200, 214, 230, .6); border: 2px dashed rgba(42, 35, 64, .3); box-shadow: none; cursor: default; width: 28px; height: 26px; }
-.add { font: 30px/1 var(--font-display); color: var(--ink); width: 48px; height: 44px; }
+.cube_done { --face: var(--good); --edge: #05493d; }
+/* A missed exercise is neutral, never red: red is for pain and safety only. */
+.cube_missed { --face: #eef3f8; --edge: #b9c8d7; color: var(--ink-muted); }
+.cube_locked { --face: rgba(255, 255, 255, .6); --edge: transparent; border: 2px dashed rgba(14, 42, 71, .3); box-shadow: none; cursor: default; width: 28px; height: 26px; }
+.add { font: 30px/1 var(--font-display); color: var(--brand); width: 48px; height: 44px; }
 .newBadge {
-  position: absolute; top: -12px; right: -14px; background: #ffd23f; color: var(--ink); border: 2px solid var(--ink);
-  border-radius: 8px; padding: 1px 5px 0; font: 11px/1.2 var(--font-display); transform: rotate(8deg);
+  position: absolute; top: -12px; right: -14px; background: var(--brand-soft); color: var(--brand-deep);
+  border-radius: var(--r-pill); padding: 2px 6px 1px; font: 11px/1.2 var(--font-display); transform: rotate(8deg);
 }
 
-/* What grows on a living island, and what is left on a dead one. Each stands on its foot, in front of the cubes. */
-.tree, .bush, .flower, .deadTree, .tuft { position: absolute; z-index: 2; transform: translate(-50%, -100%); }
-.tree { width: 8px; height: 14px; background: #7a4a24; }
-.tree::before { content: ''; position: absolute; left: -10px; bottom: 12px; width: 28px; height: 20px; background: #3fa34a; box-shadow: inset 0 -6px 0 #2f8a3b; }
-.tree::after { content: ''; position: absolute; left: -5px; bottom: 30px; width: 18px; height: 14px; background: #5cc463; box-shadow: inset 0 -4px 0 #3fa34a; }
-.bush { width: 24px; height: 14px; background: #49b553; box-shadow: inset 0 -5px 0 #2f8a3b; }
-.bush::after { content: ''; position: absolute; left: 6px; top: -6px; width: 12px; height: 6px; background: #5cc463; }
-.flower { width: 8px; height: 8px; background: var(--petal); box-shadow: 0 0 0 1px rgba(42, 35, 64, .3), 0 6px 0 -2px #2f8a3b; }
-.flower1 { --petal: #ff7fb5; }
-.flower2 { --petal: #ffd23f; }
-.flower3 { --petal: #fff; }
-.deadTree { width: 6px; height: 32px; background: #3d3431; }
-.deadTree::before { content: ''; position: absolute; left: -11px; top: 6px; width: 14px; height: 4px; background: #3d3431; transform: rotate(-35deg); }
-.deadTree::after { content: ''; position: absolute; left: 4px; top: 12px; width: 12px; height: 4px; background: #3d3431; transform: rotate(30deg); }
-.tuft { width: 3px; height: 9px; background: #b9a36a; box-shadow: 4px 2px 0 #a8935c, -4px 3px 0 #c4ae74; }
-/* A new plant shoots up to twice its size for 4 s, then settles back in the last second. */
+/* What piles up on a floe as exercises are done. Each stands on its foot, in front of the cubes. */
+.spire, .mound, .sparkle { position: absolute; z-index: 2; transform: translate(-50%, -100%); }
+/* An ice spire: a stack of blocks, narrower to the top. */
+.spire { width: 20px; height: 18px; background: #bfe0f7; box-shadow: inset -6px -5px 0 #8ec3ea; }
+.spire::before { content: ''; position: absolute; left: 4px; bottom: 16px; width: 12px; height: 16px; background: #d9eefb; box-shadow: inset -4px -4px 0 #a9d3f0; }
+.spire::after { content: ''; position: absolute; left: 7px; bottom: 30px; width: 6px; height: 12px; background: #fff; box-shadow: inset -2px -3px 0 #cfe6f7; }
+/* A snow mound. */
+.mound { width: 24px; height: 12px; background: #fff; box-shadow: inset 0 -5px 0 #d4e7f6; }
+.mound::after { content: ''; position: absolute; left: 6px; top: -6px; width: 12px; height: 6px; background: #fff; }
+.sparkle { width: 8px; height: 8px; background: var(--glint); box-shadow: 0 0 0 1px rgba(14, 42, 71, .15); }
+.sparkle1 { --glint: #fff; }
+.sparkle2 { --glint: #9db5ff; }
+.sparkle3 { --glint: var(--coral); }
+/* New snow shoots up to twice its size for 4 s, then settles back in the last second. */
 .sprout { transform-origin: 50% 100%; animation: sprout 5s .3s backwards; }
 @keyframes sprout {
   from { scale: 0; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
@@ -77,7 +76,7 @@
 /* A chest of a run's rewards, flying from its exercise's cube to the top bar: it pops out, then dives in. */
 .flying {
   position: fixed; z-index: 5; width: 48px; height: 48px; margin: -24px 0 0 -24px; pointer-events: none;
-  filter: drop-shadow(0 3px 0 rgba(42, 35, 64, .35)); animation: fly 1.3s ease-out .5s both;
+  filter: drop-shadow(0 3px 0 rgba(14, 42, 71, .25)); animation: fly 1.3s ease-out .5s both;
 }
 @keyframes fly {
   from { scale: .3; opacity: 0; }
@@ -88,12 +87,12 @@
 /* The rules, in a bubble under the streak. */
 .rules {
   position: absolute; top: calc(68px + var(--safe-t)); left: 16px; right: 16px; max-width: 400px; z-index: 5;
-  background: #fff; border: var(--outline); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 14px 16px;
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 var(--press) 0 var(--floe); padding: 14px 16px;
   transform-origin: 34px 0; animation: drop .18s ease-out;
 }
 .rules::before {
-  content: ''; position: absolute; left: 28px; top: -9px; width: 14px; height: 14px; background: #fff;
-  border-left: var(--outline); border-top: var(--outline); transform: rotate(45deg);
+  content: ''; position: absolute; left: 28px; top: -7px; width: 14px; height: 14px; background: var(--surface);
+  border-radius: 3px 0 0 0; transform: rotate(45deg);
 }
 @keyframes drop { from { transform: scale(.85); opacity: 0; } }
 .rulesTitle { margin: 0 0 10px; font: 22px/1.1 var(--font-display); }
@@ -101,29 +100,29 @@
 .rulesList li { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; }
 .ruleIcon { position: relative; flex: none; width: 34px; height: 34px; display: grid; place-items: center; }
 .ruleIcon img { width: 100%; height: 100%; }
-.rulePlay { border-radius: 10px; border: 2px solid var(--ink); background: var(--teal); color: #fff; }
+.rulePlay { border-radius: 50%; background: var(--brand); color: #fff; }
 .rulePlay svg { width: 16px; height: 16px; margin-left: 2px; }
-.ruleFire { border-radius: 10px; background: #ffe1d1; font-size: 19px; }
-.ruleTile { border-radius: 10px; background: #f1eff8; font-size: 19px; }
-.ruleArm { border-radius: 10px; background: #e3f7ef; font-size: 19px; }
+.ruleFire { border-radius: 50%; background: var(--coral-soft); font-size: 19px; }
+.ruleTile { border-radius: 50%; background: var(--ice); font-size: 19px; }
+.ruleArm { border-radius: 50%; background: var(--brand-soft); font-size: 19px; }
 
 /* The bubble over a tapped cube: what the exercise is, and the button that starts it. */
 .bubble {
   position: absolute; z-index: 3; width: 300px; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 10px;
-  background: #fff; border: var(--outline); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 10px;
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: 0 var(--press) 0 var(--floe); padding: 10px;
   animation: pop .18s ease-out;
 }
 .bubble::after {
-  content: ''; position: absolute; left: calc(50% + var(--arrow)); bottom: -9px; width: 14px; height: 14px; background: #fff;
-  border-right: var(--outline); border-bottom: var(--outline); transform: translateX(-50%) rotate(45deg);
+  content: ''; position: absolute; left: calc(50% + var(--arrow)); bottom: -7px; width: 14px; height: 14px; background: var(--surface);
+  border-radius: 0 0 3px 0; transform: translateX(-50%) rotate(45deg);
 }
 @keyframes pop { from { transform: translate(-50%, -100%) scale(.85); opacity: 0; } }
-.bubbleTime { margin: -10px 0 -10px -10px; border-radius: 15px 0 0 15px; }
+.bubbleTime { margin: -10px 0 -10px -10px; border-radius: var(--r-lg) 0 0 var(--r-lg); }
 .bubbleText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .bubbleName { font: 19px/1.1 var(--font-display); overflow-wrap: anywhere; }
 .play {
-  width: 54px; height: 54px; flex: none; border-radius: 16px; border: var(--outline); box-shadow: 0 4px 0 var(--ink); padding: 0;
-  background: var(--teal); color: #fff; display: grid; place-items: center; cursor: pointer;
+  width: 54px; height: 54px; flex: none; border-radius: 50%; border: 0; box-shadow: 0 var(--press) 0 var(--brand-deep); padding: 0;
+  background: var(--brand); color: #fff; display: grid; place-items: center; cursor: pointer;
 }
 .play svg { width: 26px; height: 26px; margin-left: 3px; }
-.play:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.play:active { transform: translateY(var(--press)); box-shadow: 0 0 0 var(--brand-deep); }
