@@ -162,7 +162,7 @@ bar.
     today, green with ✓ once done, red with ✗ when a past day missed it, a dashed outline on the days to come. Cubes
     stand at random spots (tried again until they all fit), so they never touch. Plants never hide them, but stand in
     front of them when they overlap (a plant growing).
-  - A tap on a cube opens a bubble above it with the time column, the name, the summary chips and a teal ▶ button
+  - A tap on a cube opens a bubble above it with the time column, the name, the summary chips and a blue ▶ button
     that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
     new plant and its flowers shoot up on today's island to twice their final size over 4 s, then shrink back to it in
@@ -173,13 +173,13 @@ bar.
   - An exercise put on today today wears a small yellow "New" tag on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - A tap on the streak pill opens a bubble under it, "How Athlethera works", with a line behind each icon (💪, a
-    chest, 🔥, teal ▶, 🗓️, 📲): "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
+    chest, 🔥, blue ▶, 🗓️, 📲): "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
     which ones.", "Each exercise done earns a chest (max 3/day) and grows plants on today's island.", "One exercise
     done a day keeps your streak. Miss a day and it's back to 0.", "Do each exercise to the end. Leaving the app
     cancels it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
     (not once installed, `display-mode: standalone`), "Add Athlethera to your home screen: Share › Add to Home Screen
     on iPhone, menu › Install app on Android." A tap anywhere else, or on the pill again, closes it. Until the rules
-    are opened once (`rulesSeen` in the save), the pill wears a red "!" on its corner, so the player knows it can be
+    are opened once (`rulesSeen` in the save), the pill wears a blue "!" on its corner, so the player knows it can be
     tapped. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
   - After a run cancelled by leaving the app, a light red notice above the path says "Bridge cancelled: you left the
     app!" in big dark letters, centred, until the next tap.
@@ -210,9 +210,9 @@ bar.
   first and newest first: the time column, name (with a yellow "New" tag when it was put on today today and is not done yet), summary
   chips, instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", green
   when it is on the next days), and a big ✎ button centred on the right to edit. A paused exercise's card fades,
-  except its ✎ button. Cards and the path's bubble share two pieces. On the left, a full-height mint column cut off
-  by one vertical line: ⏱️ over the whole run's time in m:ss ("2:30", sets and rests, getting ready aside), even for
-  a single set. Then the summary chips: "3 × 30 s" on mint and "☕ 30 s" for the rest, left out for a single set or
+  except its ✎ button. Cards and the path's bubble share two pieces. On the left, a full-height floe-blue column:
+  ⏱️ over the whole run's time in m:ss ("2:30", sets and rests, getting ready aside), even for
+  a single set. Then the summary chips: "3 × 30 s" on brand-soft and "☕ 30 s" for the rest, left out for a single set or
   a rest of 0 s. Screen readers get "3 sets of 30 s, 30 s rest" and "2:30 in all". The empty state says "No exercises
   yet" over a big "+ Add" button.
 - **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
@@ -229,9 +229,17 @@ bar.
 - Copy is as short as it can be while staying clear. A control that is greyed out explains itself, with no sentence
   saying why.
 
-- Chunky game UI: 3 px ink outlines (`--ink`), solid bottom shadows that press down on tap, Fredoka SemiBold for titles and numbers
-  and Nunito for text, both bundled with `@fontsource` for offline use. Tokens are in `src/ui/theme.css`, shared
-  button and card styles in `src/ui/components/chunky.module.css`.
+- Floe shapes: everything round, flat and without blurry shadows. Fredoka SemiBold for titles and numbers and Nunito
+  for text, both bundled with `@fontsource` for offline use. Tokens are in `src/ui/theme.css`, shared button and card
+  styles in `src/ui/components/chunky.module.css`.
+- The shared pieces have no outline. A button stands on a solid edge (`--press`, 4 px, 3 px for small ones) that goes
+  away on tap: primary buttons are brand with white text on a brand-deep edge; secondary ones are white with a 2 px
+  floe border on a floe edge. Cards are white, 24 px round, flat. The streak pill and the chest button are white on a
+  floe edge, the streak's icon on coral-soft, today's chest count coral-ink on coral-soft (a reward). The bottom bar
+  is white over a floe line, the active tab brand on brand-soft. Switches are brand when on, floe when off; steppers
+  have round − and + buttons; sheets are white over a 60 % ink veil, with a round close button; the summary chips are
+  pills (sets on brand-soft) and the time column sits on floe. The screens' own boxes (bubbles, tags, cubes, the run's
+  ring and bar, form fields) still wear the 3 px ink outline (`--outline`) until they move over.
 - Colours are the Floe palette "Océan" (light), as tokens in `src/ui/theme.css`: `--ice` (page background, also the
   PWA theme colour), `--surface`, `--floe`, `--ink`, `--ink-muted`, `--brand`, `--brand-deep`, `--brand-soft`,
   `--coral` (rewards only), `--coral-soft`, `--coral-ink`, `--good`, `--adjust`, `--stop` (the only red: pain and

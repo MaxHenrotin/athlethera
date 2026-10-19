@@ -100,7 +100,7 @@ export function ExerciseSheet({ id }: { id: string }) {
               {existing && changed && doneToday && <p className={s.hint}>Changes start tomorrow.</p>}
             </div>
             {error && <p className={s.error} role="alert">{error}</p>}
-            <button type="submit" className={`${c.btn} ${c.btnGreen}`}>Save</button>
+            <button type="submit" className={c.btn}>Save</button>
             {existing && (
               <button type="button" className={s.delete} onClick={() => setConfirming(true)}>{leavesNow ? 'Delete now' : 'Delete from tomorrow'}</button>
             )}
