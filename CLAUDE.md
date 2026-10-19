@@ -2,6 +2,12 @@
 
 Read `README.md` (setup, scripts, layout) and `docs/DESIGN.md` (current rules, screens, the Athlepolis contract) first.
 
+@docs/PRODUCT.md
+
+`docs/PRODUCT.md` holds the product context: the problem, the evidence so far, the guardrails, and the target Floe
+brand that is not applied to the code yet. Check product and visual changes against its guardrails, and do not start
+the rebrand on the points it lists as open questions without the owner's go-ahead.
+
 ## Commands
 - `npm test` (Vitest, `TZ=Europe/Brussels`) · `npm run typecheck` · `npm run build`
 - Visual checks: `npm run dev` (port 5174), then `npm run shots` (Playwright, system Chrome, four phone sizes into
