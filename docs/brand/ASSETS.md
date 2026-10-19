@@ -59,39 +59,52 @@ Every SVG: optimised with SVGO, no embedded raster image, no font (text turned i
 The currency is still to be named (proposal: fish). Same rules as above: SVG, SVGO, no raster, kebab-case. Reward
 art uses coral (rewards only).
 
-- [ ] **Currency icon** (fish): a 24 px icon in the icon set, and a coloured version for counters and rewards.
+- [x] **Currency icon** (fish): a 24 px icon in the icon set, and a coloured version for counters and rewards.
   → `src/assets/icons/fish.svg` (stroke 2, `currentColor`), `src/assets/brand/fish.svg` (coloured, square viewBox)
-- [ ] **Floe chest**, closed and open (the bonus for today's goal), in the brand style, not the old wooden chest.
+  Landed: the coloured fish is coral with the ball's white highlight, viewBox `0 0 120 120`.
+- [x] **Floe chest**, closed and open (the bonus for today's goal), in the brand style, not the old wooden chest.
   → `src/assets/brand/chest-closed.svg`, `chest-open.svg` (same square viewBox, so they swap in place)
-- [ ] **Ice block** (the streak freeze): an item for the shop, and an icon for a covered day on the path.
+  Landed: coral chest on a floe, the open one shows two balls inside. ViewBox `0 0 120 120` for both.
+- [x] **Ice block** (the streak freeze): an item for the shop, and an icon for a covered day on the path.
   → `src/assets/brand/ice-block.svg`, `src/assets/icons/freeze.svg`
-- [ ] **Seal costumes**, to buy with the currency: each one a transparent overlay drawn on the seal's own viewBox
+  Landed: an ice cube on a floe (`0 0 120 120`), and a snowflake icon for the covered day.
+- [x] **Seal costumes**, to buy with the currency: each one a transparent overlay drawn on the seal's own viewBox
   (`30 -5 220 220`) so it sits right on every state (hats, scarf, goggles, a swim cap, a medal...). Start with 4 to 6.
   → `src/assets/mascot/costumes/<name>.svg`, plus a 96 px shop thumbnail each (`<name>-thumb.svg`)
-- [ ] **Custom balls**, to buy: variants of the ball mark on its viewBox (`0 0 120 120`), keeping the white highlight
+  Landed, 6: `scarf`, `bow-tie`, `medal`, `goggles`, `swim-cap`, `sweatband`. On `seal-rest` the head is 12px lower:
+  shift the head costumes with `translate(0 12)` (see `costumes/README.md`).
+- [x] **Custom balls**, to buy: variants of the ball mark on its viewBox (`0 0 120 120`), keeping the white highlight
   arc (stripes, a beach ball, gold for a long streak...). Start with 4 to 6.
   → `src/assets/brand/balls/<name>.svg`
-- [ ] **Streak milestones** (3, 7, 14, 30, 50, 100 days): a badge per milestone, or one badge with room for the number.
+  Landed, 6: `striped`, `beach`, `gold`, `ice`, `cobalt`, `tennis`.
+- [x] **Streak milestones** (3, 7, 14, 30, 50, 100 days): a badge per milestone, or one badge with room for the number.
   → `src/assets/brand/milestones/`
+  Landed: one badge with room for the number (`milestone-badge.svg`, coral) and a gold one for 100 days; the app
+  writes the number in the centre (see `milestones/README.md`).
 
 ## Next wave: AI entry points ("coming soon" for now)
 
-- [ ] **AI icon**: 24 px, stroke 2, `currentColor` (a sparkle or similar), used on every AI entry point.
+- [x] **AI icon**: 24 px, stroke 2, `currentColor` (a sparkle or similar), used on every AI entry point.
   → `src/assets/icons/ai.svg`
-- [ ] **Microphone icon**, for "describe the exercise out loud".
+- [x] **Microphone icon**, for "describe the exercise out loud".
   → `src/assets/icons/mic.svg`
-- [ ] **Seal for the AI coach**: a thinking or listening state (still never sad), for the CoachBubble and the
+- [x] **Seal for the AI coach**: a thinking or listening state (still never sad), for the CoachBubble and the
   "coming soon" sheet.
   → `src/assets/mascot/seal-thinking.svg`
-- [ ] **Exercise illustration library**, the reserve the AI picks from (and the fallback when there is no visual): one
+  Landed: eyes up, flipper on the chin, the ball resting beside it, a small bubble with three dots. Same viewBox as the
+  other states.
+- [x] **Exercise illustration library**, the reserve the AI picks from (and the fallback when there is no visual): one
   flat illustration per common home physio exercise, in the Floe style, same framing and viewBox for all, a neutral
   figure (not the seal). Start with about 20: glute bridge, clamshell, side plank, plank, calf raise, heel slide,
   straight leg raise, wall sit, squat, lunge, bird dog, cat-cow, dead bug, shoulder external rotation with a band,
   shoulder pendulum, wall push-up, chin tuck, hamstring stretch, quad stretch, ankle circles.
   → `src/assets/exercises/<exercise>.svg`, with a short `src/assets/exercises/README.md` listing them and the body
   area each one covers
+  Landed, the 20 listed: a flat figure in `ink-muted` (far limbs lighter), props in `brand-soft`, the movement in
+  `brand` arrows, viewBox `0 0 240 240`. A first pass: worth a check by the team's physio contacts.
 
 ## Later: quests from the physio
 
-- [ ] **Quest icon** (a flag or a clipboard), 24 px, `currentColor`, and a "set by your physio" badge.
+- [x] **Quest icon** (a flag or a clipboard), 24 px, `currentColor`, and a "set by your physio" badge.
   → `src/assets/icons/quest.svg`, `src/assets/brand/physio-badge.svg`
+  Landed: a flag icon, and a cobalt badge with a clipboard and a check (the app writes "Set by your physio" next to it).
