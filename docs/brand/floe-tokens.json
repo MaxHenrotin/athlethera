@@ -1,0 +1,387 @@
+{
+ "name": "Floe",
+ "version": 1,
+ "color": {
+  "themes": [
+   {
+    "id": "light",
+    "name": "Light"
+   },
+   {
+    "id": "dark",
+    "name": "Dark"
+   }
+  ],
+  "tokens": [
+   {
+    "name": "ice",
+    "value": {
+     "light": "#EAF4FB",
+     "dark": "#0B1A2B"
+    },
+    "usage": "Page background, the water the seal swims in. Default ground for every screen and slide."
+   },
+   {
+    "name": "surface",
+    "value": {
+     "light": "#FFFFFF",
+     "dark": "#13263B"
+    },
+    "usage": "Cards, sheets and the exercise card. Sits on `ice`."
+   },
+   {
+    "name": "floe",
+    "value": {
+     "light": "#CFE6F7",
+     "dark": "#1F3A56"
+    },
+    "usage": "The ice floe: soft fills, progress tracks, the bar under the wordmark, empty states. Never a text colour; `brand` text on it is below 4.5:1, use `ink`."
+   },
+   {
+    "name": "line",
+    "value": {
+     "light": "#C3D9EA",
+     "dark": "#24405E"
+    },
+    "usage": "Decorative hairlines and dividers between list rows. Not for control borders."
+   },
+   {
+    "name": "line-strong",
+    "value": {
+     "light": "#5E86AB",
+     "dark": "#6C8FB3"
+    },
+    "usage": "Borders of secondary buttons, inputs and chips (at least 3:1 on `surface` and `ice` in both themes)."
+   },
+   {
+    "name": "ink",
+    "value": {
+     "light": "#0E2A47",
+     "dark": "#EAF4FB"
+    },
+    "usage": "Primary text and icons, on `ice`, `surface` and `floe`."
+   },
+   {
+    "name": "ink-muted",
+    "value": {
+     "light": "#3B5673",
+     "dark": "#A9BFD6"
+    },
+    "usage": "Secondary text, captions and metadata, on `ice` and `surface`."
+   },
+   {
+    "name": "brand",
+    "value": {
+     "light": "#2D5BFF",
+     "dark": "#7A95FF"
+    },
+    "usage": "Floe cobalt. Primary buttons, links, active tab, progress fill, focus ring, the seal. As text only on `ice` or `surface`."
+   },
+   {
+    "name": "brand-deep",
+    "value": {
+     "light": "#1A3FCC",
+     "dark": "#4C6EF5"
+    },
+    "usage": "Pressed edge under primary buttons, seal flippers, hover on brand fills."
+   },
+   {
+    "name": "brand-soft",
+    "value": {
+     "light": "#DCE5FF",
+     "dark": "#1E2F66"
+    },
+    "usage": "Tinted background for selected chips and the coach bubble. Text on it is `ink`."
+   },
+   {
+    "name": "on-brand",
+    "value": {
+     "light": "#FFFFFF",
+     "dark": "#0B1A2B"
+    },
+    "usage": "Text and icons on a `brand` fill."
+   },
+   {
+    "name": "coral",
+    "value": {
+     "light": "#FF6B57",
+     "dark": "#FF7D6B"
+    },
+    "usage": "The ball. Reward only: streak, celebrations, the logo ball, earned badges. Never for errors and never as body text (2.5:1 on `ice`)."
+   },
+   {
+    "name": "coral-deep",
+    "value": {
+     "light": "#D94A37",
+     "dark": "#E35F4C"
+    },
+    "usage": "Pressed edge under reward buttons."
+   },
+   {
+    "name": "coral-soft",
+    "value": {
+     "light": "#FFE3DE",
+     "dark": "#4A1E17"
+    },
+    "usage": "Background of the streak chip and reward toasts."
+   },
+   {
+    "name": "coral-ink",
+    "value": {
+     "light": "#8A2416",
+     "dark": "#FFB8AC"
+    },
+    "usage": "Text on `coral-soft`."
+   },
+   {
+    "name": "on-coral",
+    "value": {
+     "light": "#3A0E07",
+     "dark": "#3A0E07"
+    },
+    "usage": "Text on a `coral` fill (reward button label)."
+   },
+   {
+    "name": "good",
+    "value": {
+     "light": "#0A7360",
+     "dark": "#4FD8B4"
+    },
+    "usage": "Movement feedback: correct form. Text and icon on `good-soft` or `surface`; always paired with a check icon and a word."
+   },
+   {
+    "name": "good-soft",
+    "value": {
+     "light": "#D6F3EA",
+     "dark": "#0F3A31"
+    },
+    "usage": "Background of the \"Nice form\" feedback pill."
+   },
+   {
+    "name": "adjust",
+    "value": {
+     "light": "#8F4E00",
+     "dark": "#F5B54A"
+    },
+    "usage": "Movement feedback: adjust a little. Text and icon on `adjust-soft` or `surface`; always with an icon and a word."
+   },
+   {
+    "name": "adjust-soft",
+    "value": {
+     "light": "#FFEFD3",
+     "dark": "#3E2A0A"
+    },
+    "usage": "Background of the \"Adjust\" feedback pill."
+   },
+   {
+    "name": "stop",
+    "value": {
+     "light": "#C42B2B",
+     "dark": "#FF8F87"
+    },
+    "usage": "Reserved for pain and safety: the Stop button and the pain check. Nothing else in the product is red."
+   },
+   {
+    "name": "stop-soft",
+    "value": {
+     "light": "#FDE3E3",
+     "dark": "#4A1616"
+    },
+    "usage": "Background of the pain check sheet."
+   },
+   {
+    "name": "focus",
+    "value": "{brand}",
+    "usage": "Keyboard focus ring: 3px solid, 2px offset. Alias of `brand`."
+   }
+  ]
+ },
+ "type": {
+  "fonts": [],
+  "families": {
+   "display": "\"Fredoka\", \"Nunito\", ui-rounded, system-ui, sans-serif",
+   "text": "\"Nunito\", ui-rounded, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+  },
+  "groups": [
+   {
+    "name": "Display",
+    "family": "display",
+    "styles": [
+     {
+      "name": "display",
+      "fontSize": "48px",
+      "lineHeight": "52px",
+      "fontWeight": 600,
+      "letterSpacing": "-0.01em",
+      "sample": "Keep the ball up",
+      "usage": "Slide titles, splash, one per screen at most."
+     },
+     {
+      "name": "title",
+      "fontSize": "30px",
+      "lineHeight": "36px",
+      "fontWeight": 600,
+      "sample": "Today's routine",
+      "usage": "Screen titles in the app."
+     },
+     {
+      "name": "number",
+      "fontSize": "40px",
+      "lineHeight": "44px",
+      "fontWeight": 600,
+      "sample": "12",
+      "usage": "Streak count, reps, timers. Use tabular figures."
+     }
+    ]
+   },
+   {
+    "name": "Text",
+    "family": "text",
+    "styles": [
+     {
+      "name": "heading",
+      "fontSize": "20px",
+      "lineHeight": "26px",
+      "fontWeight": 800,
+      "sample": "Shoulder rotations",
+      "usage": "Card titles and section heads."
+     },
+     {
+      "name": "body",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": 400,
+      "sample": "Thirty seconds is enough to keep your ball in the air.",
+      "usage": "All running text."
+     },
+     {
+      "name": "body-strong",
+      "fontSize": "16px",
+      "lineHeight": "24px",
+      "fontWeight": 700,
+      "sample": "10 reps, then you can stop",
+      "usage": "Emphasis inside body copy, list item titles."
+     },
+     {
+      "name": "button",
+      "fontSize": "16px",
+      "lineHeight": "20px",
+      "fontWeight": 800,
+      "letterSpacing": "0.01em",
+      "sample": "Start",
+      "usage": "Button labels."
+     },
+     {
+      "name": "label",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "fontWeight": 700,
+      "letterSpacing": "0.04em",
+      "sample": "MINIMUM ACTION",
+      "usage": "Eyebrows and chip labels; uppercase allowed here only."
+     },
+     {
+      "name": "caption",
+      "fontSize": "13px",
+      "lineHeight": "18px",
+      "fontWeight": 400,
+      "sample": "Set by your physio, Monday",
+      "usage": "Metadata and helper text, in `ink-muted`."
+     }
+    ]
+   }
+  ]
+ },
+ "spacing": {
+  "tokens": [
+   {
+    "name": "space-1",
+    "value": "4px",
+    "usage": "Icon to label gap."
+   },
+   {
+    "name": "space-2",
+    "value": "8px",
+    "usage": "Gaps inside chips and pills."
+   },
+   {
+    "name": "space-3",
+    "value": "12px",
+    "usage": "Gaps between chips and stacked buttons."
+   },
+   {
+    "name": "space-4",
+    "value": "16px",
+    "usage": "Card padding, screen side gutter."
+   },
+   {
+    "name": "space-6",
+    "value": "24px",
+    "usage": "Between cards and sections."
+   },
+   {
+    "name": "space-8",
+    "value": "32px",
+    "usage": "Screen top padding, slide margins (x2)."
+   },
+   {
+    "name": "space-12",
+    "value": "48px",
+    "usage": "Hero spacing on slides."
+   }
+  ]
+ },
+ "radius": {
+  "tokens": [
+   {
+    "name": "radius-sm",
+    "value": "10px",
+    "usage": "Inputs, small tiles."
+   },
+   {
+    "name": "radius-md",
+    "value": "16px",
+    "usage": "Buttons and chips that are not pills."
+   },
+   {
+    "name": "radius-lg",
+    "value": "24px",
+    "usage": "Cards, sheets, the phone frame's inner screens."
+   },
+   {
+    "name": "radius-pill",
+    "value": "999px",
+    "usage": "Pills: streak chip, feedback pills, the ice floe bar."
+   }
+  ]
+ },
+ "shadow": {
+  "note": "Floe has no blurry drop shadows. Depth comes from a solid edge under pressable things, like a puck on ice.",
+  "tokens": [
+   {
+    "name": "press-brand",
+    "value": {
+     "light": "0 4px 0 #1A3FCC",
+     "dark": "0 4px 0 #4C6EF5"
+    },
+    "usage": "Under primary buttons. Removed on press, button moves down 4px."
+   },
+   {
+    "name": "press-coral",
+    "value": {
+     "light": "0 4px 0 #D94A37",
+     "dark": "0 4px 0 #E35F4C"
+    },
+    "usage": "Under reward buttons."
+   },
+   {
+    "name": "press-quiet",
+    "value": {
+     "light": "0 3px 0 #C3D9EA",
+     "dark": "0 3px 0 #24405E"
+    },
+    "usage": "Under secondary buttons and selectable chips."
+   }
+  ]
+ }
+}
