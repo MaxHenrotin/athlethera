@@ -256,8 +256,10 @@ bar.
   that stay calm, never dead, when a day is missed. Each floe is five box-shadow layers (top, side, ice and the two
   rows under it) on zero-size elements, so even a long path stays light. The ice colours live in `PathScreen.tsx`
   (`PALETTE`) and the snow's in `PathScreen.module.css`. (The floes with the seal on them come with its artwork.)
-- The app icon (`public/icon.svg`) is a floating voxel island on the sky with the game's green done cube on it. `npm run
-  icons` turns it into the favicon and the PWA and home-screen icons (`pwa-assets.config.ts`).
+- The app icon (`public/icon.svg`, from the Floe design system) is the coral ball over its floe bar on a full-bleed
+  cobalt square, both inside the maskable safe circle. `npm run icons` turns it into the favicon and the PWA and
+  home-screen icons (`pwa-assets.config.ts`, cobalt `#2D5BFF` behind them). The browser bar is ice in the light theme
+  and the dark ice `#0B1A2B` in the dark one (`index.html`); the PWA manifest keeps ice.
 - The wooden chest image (`src/assets/chest-wood.webp`) is the one Athlepolis uses for the chests it opens, so the
   player recognises it there.
 - Layout: portrait phones first, 360 px wide and up; the path is laid out on 360 px (`PATH_WIDTH`) and centred, so
