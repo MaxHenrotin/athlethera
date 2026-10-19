@@ -89,7 +89,7 @@ describe('the path', () => {
   it('explains the rules from the streak, in a bubble closed by a tap elsewhere or on the streak again', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await click(button('0 day streak'));
-    const rules = screen.getByRole('dialog', { name: 'How Athlethera works' });
+    const rules = screen.getByRole('dialog', { name: 'How Floe works' });
     expect(within(rules).getByText(/max 3\/day/)).toBeTruthy();
     await click(screen.getByLabelText('Your path'));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -100,7 +100,7 @@ describe('the path', () => {
   it('suggests the home screen in a browser tab, not in the installed app', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await click(button('0 day streak'));
-    expect(within(screen.getByRole('dialog')).getByText(/Add Athlethera to your home screen/)).toBeTruthy();
+    expect(within(screen.getByRole('dialog')).getByText(/Add Floe to your home screen/)).toBeTruthy();
   });
   it('leaves the home screen out of the rules in the installed app', async () => {
     const installed = vi.spyOn(window, 'matchMedia').mockImplementation((media) => ({ matches: media === '(display-mode: standalone)', media } as MediaQueryList));
@@ -122,7 +122,7 @@ describe('the path', () => {
     await click(button('Bridge, today: to do'));
     await click(button('0 day streak'));
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
-    expect(screen.getByRole('dialog', { name: 'How Athlethera works' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'How Floe works' })).toBeTruthy();
     await click(button('Bridge, today: to do'));
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(screen.getByRole('dialog', { name: 'Bridge' })).toBeTruthy();

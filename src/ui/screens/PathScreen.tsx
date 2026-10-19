@@ -139,7 +139,7 @@ function Rules() {
   const installed = window.matchMedia('(display-mode: standalone)').matches;
   return (
     <div className={s.rules} role="dialog" aria-labelledby="rules-title">
-      <h3 id="rules-title" className={s.rulesTitle}>How Athlethera works</h3>
+      <h3 id="rules-title" className={s.rulesTitle}>How Floe works</h3>
       <ul className={s.rulesList}>
         <li><span className={`${s.ruleIcon} ${s.ruleArm}`}>💪</span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
         <li><img className={s.ruleIcon} src={chestUrl} alt="" />Each exercise done earns a chest (max 3/day) and piles up snow on today's island.</li>
@@ -148,7 +148,7 @@ function Rules() {
         <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🗓️</span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
         {!installed && (
           <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>📲</span>
-            Add Athlethera to your home screen: Share › Add to Home Screen on iPhone, menu › Install app on Android.</li>
+            Add Floe to your home screen: Share › Add to Home Screen on iPhone, menu › Install app on Android.</li>
         )}
       </ul>
     </div>

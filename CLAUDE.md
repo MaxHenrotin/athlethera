@@ -4,9 +4,9 @@ Read `README.md` (setup, scripts, layout) and `docs/DESIGN.md` (current rules, s
 
 @docs/PRODUCT.md
 
-`docs/PRODUCT.md` holds the product context: the problem, the evidence so far, the guardrails, and the target Floe
-brand that is not applied to the code yet. Check product and visual changes against its guardrails, and do not start
-the rebrand on the points it lists as open questions without the owner's go-ahead.
+`docs/PRODUCT.md` holds the product context: the problem, the evidence so far, the guardrails, and the Floe brand
+with the decisions taken on it (the app shows "Floe"; technical names keep "athlethera"). Check product and visual
+changes against its guardrails.
 
 ## Commands
 - `npm test` (Vitest, `TZ=Europe/Brussels`) · `npm run typecheck` · `npm run build`

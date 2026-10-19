@@ -5,7 +5,7 @@ import s from './StorageErrorScreen.module.css';
 const TITLE: Record<StorageError, string> = {
   read: "Your progress can't be loaded",
   write: "Your progress can't be saved",
-  'newer-version': 'Athlethera was updated',
+  'newer-version': 'Floe was updated',
 };
 
 export function StorageErrorScreen({ error }: { error: StorageError }) {

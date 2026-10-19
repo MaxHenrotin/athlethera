@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon-180x180.png', 'icon.svg'],
       manifest: {
-        name: 'Athlethera',
-        short_name: 'Athlethera',
+        name: 'Floe',
+        short_name: 'Floe',
         description: 'Do your physio exercises every day and earn chests.',
         theme_color: '#eaf4fb',
         background_color: '#eaf4fb',

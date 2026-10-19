@@ -1,4 +1,7 @@
-# Athlethera design
+# Floe design
+
+The app shows itself as **Floe**. The repo, the package, the Vercel URL, the IndexedDB database and the Athlepolis
+link keep the name "athlethera", and so does this file when it speaks of the app's side of the contract.
 
 This file describes the app as it is now. Update it whenever a rule, a screen or a visual changes.
 
@@ -174,12 +177,12 @@ bar.
     one.
   - An exercise put on today today wears a small "New" tag (brand-deep on brand-soft) on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
-  - A tap on the streak pill opens a bubble under it, "How Athlethera works", with a line behind each icon (💪, a
+  - A tap on the streak pill opens a bubble under it, "How Floe works", with a line behind each icon (💪, a
     chest, 🔥, blue ▶, 🗓️, 📲): "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
     which ones.", "Each exercise done earns a chest (max 3/day) and piles up snow on today's island.", "One exercise a
     day keeps your streak going.", "Do each exercise to the end. Leaving the app
     cancels it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
-    (not once installed, `display-mode: standalone`), "Add Athlethera to your home screen: Share › Add to Home Screen
+    (not once installed, `display-mode: standalone`), "Add Floe to your home screen: Share › Add to Home Screen
     on iPhone, menu › Install app on Android." A tap anywhere else, or on the pill again, closes it. Until the rules
     are opened once (`rulesSeen` in the save), the pill wears a blue "!" on its corner, so the player knows it can be
     tapped. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
@@ -225,7 +228,7 @@ bar.
   X?", Cancel or "Yes, delete"). Errors show under the fields; "7 active exercises at most." when the switches go over
   the limit. Escape or a tap outside closes it.
 - **Storage error**: shown when the save cannot be read or written, or was written by a newer version: a title
-  ("Your progress can't be loaded", "Your progress can't be saved", "Athlethera was updated") and a Reload button.
+  ("Your progress can't be loaded", "Your progress can't be saved", "Floe was updated") and a Reload button.
 
 ## 5. Visual direction
 

@@ -48,13 +48,13 @@ code, and the gap is a decision for the team, not something to fix silently.
   prototype, local-first.
 - Community and social features: in tension with "reward showing up, not intensity" (no intensity leaderboards).
 
-## Target brand: Floe (not yet applied to the code)
+## Brand: Floe (being applied, branch `feat/floe-brand`)
 
-The team's brand work happened after the MVP was built. The code still uses the Athlethera look (Lilita One, sky and
-sun colours, voxel islands, trees, Athlepolis chests). Applying the brand is the next step, and the points below in
-**Open questions** need the team's agreement first.
+The team's brand work happened after the MVP was built. It is being applied step by step on `feat/floe-brand`:
+tokens, type, components and screens are done; logo, app icon and mascot come next. `docs/DESIGN.md` says what is
+in the code. The decisions below were taken on 2026-10-19.
 
-- Name: **Floe** (working name). Mascot: a seal (no name yet) with states neutral, happy, encourage, rest (never
+- Name: **Floe**. Mascot: a seal (no name yet) with states neutral, happy, encourage, rest (never
   sad), celebrate. The reward is the seal's ball.
 - Logo: lowercase "floe" in Fredoka SemiBold, the o replaced by a coral ball, on a floe bar. Variants: wordmark,
   reverse, app icon (ball on a floe on a cobalt square), ball mark.
@@ -83,11 +83,18 @@ sun colours, voxel islands, trees, Athlepolis chests). Applying the brand is the
   StreakChip, ProgressFloe, FormFeedback, BarrierPicker, ExerciseCard, CoachBubble). Ask Adrien for exported assets
   rather than recreating logos or the mascot by hand.
 
-### Open questions (decide with the team before coding)
+### Decisions (2026-10-19)
 
-- Rename the app Athlethera to Floe in the UI, the PWA manifest and the icons? (The repo, the Vercel URL and the
-  Athlepolis contract can keep "athlethera" for now: the contract must not change without Max.)
-- Reward: keep Athlepolis chests, replace them with the seal's ball, or both?
-- Path visuals: keep voxel islands with trees, or move to floes with the seal?
-- Red: today the app uses red for missed days (`cube_missed`). In Floe, red is reserved for pain and safety, and
-  missed days are neutral.
+- Name: the app is **Floe** wherever a player sees it (the UI, the page title, the PWA manifest, the icons). Technical
+  names keep "athlethera": the repo, the package, the Vercel URL, the IndexedDB database (renaming it would lose every
+  save) and the `reward=athlethera` parameter of the Athlepolis link. Athlepolis's "Back to Athlethera" button is on
+  their side: ask Max to rename it "Back to Floe".
+- Reward: the **Athlepolis chests stay** the real reward, and the contract does not change. The seal's ball is a
+  brand element (the seal holds it), not a second currency. Balls inside the chests are an idea for later
+  (`docs/IDEAS.md`).
+- Path: **voxel floes** for now: the island engine stays, coloured as ice, with snow piling up instead of trees.
+  Round floes with the seal can come later.
+- Red: only for pain and safety. Missed days are neutral (a calm floe, a dot instead of a red cross) and the copy
+  carries no guilt ("Stop", "One exercise a day keeps your streak going.").
+- Athlepolis's own chest screen (a big island with a running track) is off the Floe look, but it belongs to
+  Athlepolis: raise it with Max.

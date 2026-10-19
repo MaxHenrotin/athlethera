@@ -1,4 +1,4 @@
-# Athlethera
+# Athlethera (shown as Floe)
 
 A mobile-first PWA that helps you do your physio exercises every day. You enter the exercises your physio gave you,
 each one as timed sets, and the app runs the timers and the rests for you. Every exercise you see through to the end
