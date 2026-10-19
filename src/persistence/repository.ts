@@ -2,7 +2,7 @@ import { dayFish } from '../game/fish';
 import { MAX_FREEZES } from '../game/freeze';
 import { MILESTONES } from '../game/milestones';
 import { MAX_ACTIVE_EXERCISES } from '../game/schedule';
-import { createInitialState, STATE_VERSION, type DayRecord, type Exercise, type SaveState } from '../game/state';
+import { createInitialState, STATE_VERSION, type DayRecord, type Exercise, type Goal, type SaveState } from '../game/state';
 
 /** A save written by a newer app version: never treat it as empty, never overwrite it. */
 export class UnsupportedSaveVersionError extends Error {
@@ -52,8 +52,11 @@ function fromV2(raw: Record<string, unknown>) {
 const fromV3 = (raw: Record<string, unknown>) => ({ ...raw, exercises: objects(raw.exercises).map((e) => ({ ...e, replaces: null })) });
 
 /** Copies only the current fields, so nothing left from an older version stays in the save. */
-const exercise = ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }: Exercise): Exercise =>
-  ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces });
+const exercise = ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces, illustration, prescribed }: Exercise): Exercise => ({
+  id, name, instruction, sets, seconds, restSeconds, addedAt, replaces,
+  ...(isStr(illustration) ? { illustration } : {}), ...(prescribed === true ? { prescribed } : {}),
+});
+const GOALS: Goal[] = ['rehab', 'strength', 'mobility', 'habit'];
 /**
  * Version 5 to 6 needs no step of its own: copying only `done` drops the chests each day used to record. Version 6 to
  * 7: no goal was reached yet (`goal` false).
@@ -78,6 +81,12 @@ export function migrate(stored: unknown): SaveState {
     : isNum(raw.fish) && raw.fish >= 0 ? Math.floor(raw.fish) : 0;
   return {
     version: STATE_VERSION,
+    // Before version 9 the app had one way to use it, on your own.
+    mode: stored.version < 9 ? 'solo' : raw.mode === 'patient' || raw.mode === 'solo' ? raw.mode : null,
+    goal: GOALS.find((g) => g === raw.goal) ?? null,
+    physio: isObj(raw.physio) && isStr(raw.physio.name) && isStr(raw.physio.practice) ? { name: raw.physio.name, practice: raw.physio.practice } : null,
+    stageNotes: Object.fromEntries(entries(raw.stageNotes).flatMap(([k, n]) =>
+      (isObj(n) && isStr(n.name) && isStr(n.note) ? [[k, { name: n.name, note: n.note }]] : []))),
     exercises,
     list: Array.isArray(raw.list) ? known(raw.list.filter(isStr)) : [],
     schedule: Object.fromEntries(entries(raw.schedule).flatMap(([k, ids]) => (isStrList(ids) ? [[k, known(ids)]] : []))),

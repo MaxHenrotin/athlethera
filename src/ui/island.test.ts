@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOX, island, islandLayout, islandRadius, MAX_LUMP, PATH_WIDTH, skyClouds, SQUASH, VOXEL } from './island';
+import { BOX, island, islandLayout, islandRadius, MAX_LUMP, PATH_WIDTH, roundPath, skyClouds, SQUASH, STAGE_GAP } from './island';
 
 const DAYS = ['2026-10-16', '2026-11-02', '2027-01-01', '2026-12-31', '2026-03-29'];
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `e${i}`);
@@ -23,19 +23,27 @@ describe('island', () => {
     expect(island('2026-10-16', 4, 'alive', ['e1'])).toEqual(island('2026-10-16', 4, 'alive', ['e1']));
     expect(island('2026-10-16', 4, 'alive', [])).not.toEqual(island('2026-10-17', 4, 'alive', []));
   });
-  it('tapers underneath: each row of rock below it is narrower than the one above', () => {
-    const width = (cells: Spot[]) => Math.max(...cells.map((c) => c.x)) - Math.min(...cells.map((c) => c.x));
+  it('has a round, lumpy edge around its centre, never past its widest reach', () => {
     for (const day of DAYS) {
-      const { cells, underside } = island(day, 3, 'alive', []);
-      expect(underside).toHaveLength(2);
-      expect(width(underside[0])).toBeLessThan(width(cells));
-      expect(width(underside[1])).toBeLessThan(width(underside[0]));
+      const r = islandRadius(3);
+      const { outline } = island(day, 3, 'neutral', []);
+      expect(outline.length).toBeGreaterThan(20);
+      for (const p of outline) {
+        const d = Math.hypot(p.x, p.y / SQUASH);
+        expect(d).toBeGreaterThan(r * 0.85);
+        expect(d).toBeLessThan(r * MAX_LUMP + 1);
+      }
     }
   });
-  it('is made of whole voxels around its centre', () => {
-    const { cells } = island('2026-10-16', 3, 'neutral', []);
-    expect(cells.length).toBeGreaterThan(20);
-    for (const c of cells) expect([c.x / VOXEL, c.y / VOXEL].every(Number.isInteger)).toBe(true);
+  it('leaves room for the seal, on the floe or on its rim, clear of the cubes and the snow', () => {
+    for (const day of DAYS) {
+      for (let n = 1; n <= 7; n++) {
+        const { seal, cubes, growths } = island(day, n, 'alive', ids(n));
+        expect(seal).not.toBeNull();
+        for (const c of cubes) expect(apart(box('seal', seal!), box('cube', c))).toBe(true);
+        for (const g of growths) expect(apart(box('seal', seal!), box(g.kind, g))).toBe(true);
+      }
+    }
   });
   it('keeps up to 7 exercise cubes inside and apart, and piles up snow for each exercise done without hiding them', () => {
     for (const day of DAYS) {
@@ -95,8 +103,27 @@ describe('island', () => {
   });
 });
 
+describe('roundPath', () => {
+  it('draws a closed curve through every point', () => {
+    const d = roundPath([{ x: 10, y: 0 }, { x: 0, y: 10 }, { x: -10, y: 0 }, { x: 0, y: -10 }]);
+    expect(d.startsWith('M10 0')).toBe(true);
+    expect(d.endsWith('Z')).toBe(true);
+    expect(d.match(/C/g)).toHaveLength(4);
+    for (const p of ['0 10', '-10 0', '0 -10']) expect(d).toContain(p);
+  });
+});
+
 describe('islandLayout', () => {
+  it('leaves room for a stage\'s sign above the day that starts it', () => {
+    const plain = islandLayout([1, 1, 1]);
+    const signed = islandLayout([1, 1, 1], [true, false, true]);
+    expect(signed[0]).toMatchObject({ stageTop: 0, top: STAGE_GAP });
+    expect(signed[1].stageTop).toBeNull();
+    expect(signed[2].stageTop).toBe(signed[1].top + signed[1].height);
+    expect(signed[2].top).toBe(plain[2].top + 2 * STAGE_GAP);
+  });
   it('stacks the islands down the path, each below the last', () => {
+    expect(islandLayout([1, 2]).every((l) => l.stageTop === null)).toBe(true);
     const layout = islandLayout([1, 4, 7, 2]);
     layout.slice(1).forEach((l, i) => expect(l.top).toBe(layout[i].top + layout[i].height));
     expect(layout[2].r).toBe(islandRadius(7));
@@ -119,7 +146,7 @@ describe('skyClouds', () => {
       expect(c.x < PATH_WIDTH / 2).toBe(i % 2 === 1);
       expect(c.y).toBeGreaterThanOrEqual(places[i].top);
       expect(c.y).toBeLessThan(places[i].top + places[i].height);
-      expect(c.cells.length).toBeGreaterThan(4);
+      expect([1, 1.3]).toContain(c.size);
     });
   });
 });

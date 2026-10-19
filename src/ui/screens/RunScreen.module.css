@@ -16,6 +16,8 @@
 .card { width: 100%; max-width: 440px; padding: 14px 18px; color: var(--ink); }
 .title { font: 38px/1.05 var(--font-display); overflow-wrap: anywhere; }
 .seal { display: block; width: 88px; height: 88px; margin: -6px auto 0; }
+/* The picture of the move, when the exercise has one (a physio's plan). */
+.art { display: block; width: 104px; height: 104px; margin: 0 auto 6px; border-radius: var(--radius-md); background: #eaf4fb; }
 .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
 .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--floe); background: var(--surface); }
 .dotDone { background: var(--good); border-color: var(--good); }

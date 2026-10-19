@@ -14,9 +14,16 @@ an exercise only counts when it is done to the end. Each day with an exercise do
 streak. The rewards live in the app: snow piling up on the day's floe and the streak, kept up like the seal's ball.
 (The app used to send chests to Athlepolis, an external game; that link is gone.)
 
-The MVP is fully local: no backend, no account, no network calls, and one save in the browser's IndexedDB.
+There are two ways to use it, chosen on the first screen. A **patient** whose physio set their exercises enters the
+practice's code and gets that plan, stage by stage, with each exercise explained and pictured; they cannot change it.
+A player **on their own** (rehab, strength, flexibility, a habit) creates their exercises freely. The practice pays
+for its patients; players on their own will get a subscription, Floe Plus (see `docs/PRODUCT.md`).
 
-Not in the MVP: backend and accounts, notifications, sharing with a physio, exercise videos, per-weekday schedules,
+The MVP is fully local: no backend, no account, no network calls, and one save in the browser's IndexedDB. The
+physio's plan comes from a demo code whose plan ships with the app (`FLOE-DEMO`); real codes and practice accounts
+need a backend.
+
+Not in the MVP: backend and accounts, the physio's side, notifications, exercise videos, per-weekday schedules,
 sound.
 
 ## 2. Rules (`src/game/`)
@@ -27,6 +34,18 @@ sound.
   (`addDays`), so DST changes never skip or repeat a day.
 - The path starts on the day the app was first opened (`firstDay`, written on the first load). Days before it do not
   exist for the app, so a new player never starts with missed days.
+
+### Starting (`start.ts`)
+
+- Until the player chooses how they use the app (`mode` null), the app shows the welcome screen only.
+- On their own (`startSolo`): `mode` 'solo' and the goal they picked (`rehab`, `strength`, `mobility` or `habit`),
+  nothing planned.
+- A patient (`findPlan`, `startPlan`): the code is read loosely (case, spaces and dashes aside); the only one is the
+  demo code (`DEMO_CODE`). Its plan has stages, each starting a number of days after the first (0, 7, 14) with its
+  exercises, a name and the physio's note. From today, each stage's exercises go on the days it covers (one
+  schedule entry per stage), its name and note in `stageNotes` under its first day. The exercises are `prescribed`
+  (a patient cannot add, edit, pause or delete) and carry an `illustration` from the exercise library; one kept
+  across stages stays one exercise. `mode` becomes 'patient', with the physio's name and practice.
 
 ### Exercises (`exercises.ts`, `schedule.ts`)
 
@@ -115,6 +134,15 @@ sound.
   10, 20, 30, 50, 75 and 100 fish (`milestoneBonus`). The day's first exercise earns it when it brings the streak to a
   milestone not earned yet.
 
+### Stages (`stages.ts`)
+
+- A stage is a stretch of the path where the plan stays the same (`stages`): a new one starts each day the set of
+  exercises changes. A new version of an exercise is the same exercise, so editing one starts no stage. A change
+  that lasts fewer than 3 days (`MIN_STAGE_DAYS`) is a tweak, folded into the stage before it (or, at the start,
+  into the one after). Days with nothing planned belong to the stage before them, or to the first one.
+- Each stage has its number, first and last days, exercises, a status (`past`, `now`, `next`) and, when the
+  physio's plan gives them, a name and a note.
+
 ### The path (`path.ts`)
 
 - One island per day, from `firstDay` to 21 days after today (`FUTURE_DAYS`). The path cannot be scrolled further.
@@ -130,18 +158,38 @@ There is no router. `uiStore` holds the tab (`path` or `exercises`), the overlay
 or none), the exercise being edited and the notice shown over the path. An overlay replaces the tabs and the bottom
 bar.
 
+- **Welcome** (until a way is chosen, no bottom bar): the happy seal, the wordmark, "How will you use Floe?" and two
+  big choices (white cards on a `--line` edge, art on the left): "My physio set my exercises" ("Enter the code from
+  your practice.", the physio badge) and "I'm training on my own" ("Rehab, strength, flexibility: you set your
+  exercises.", the exercise icon).
+  - On their own: "What do you want to work on?", four choices with a picture from the exercise library ("Recover
+    from an injury", "Get stronger", "Gain flexibility") or the ball ("Build a daily habit"). A tap starts the app.
+  - A patient: "Your physio's code" ("Your practice gives it to you with your plan."), a Code field (Fredoka,
+    uppercase), "Continue" (greyed out while empty), "Trying Floe? Use the demo code" (fills it in) and a Quiet
+    "Sign in to my practice account", which opens a "Practice accounts" coming-soon sheet. A code with no plan: "No
+    plan matches this code. Check it with your physio." Then "Your plan is ready": who set it, the stages numbered
+    ("Starts today" or "From Mon 26", and how many exercises), "Free for you: your practice covers Floe." on
+    good-soft, and "Start my plan". Each step has a Quiet "Back".
 - **Path** (home tab): a top bar with the streak chip (the coral ball and the number) on the left, then the fish counter (the coral fish and
   the number, a button that opens the shop) and today's progress (Floe's ProgressFloe: "Today", a floe track filled
   in brand, "1/3" and the Floe chest of today's goal, closed and faded until it opens), which is not a button. Under 380 px the word
   "Today" is left out. The top bar floats
   over the path,
   which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the
-  path is one floating voxel island of ice (a floe) per day on a dotted floe-blue trail, scrolled so today is centred
+  path is one round floating floe of ice per day on a dotted floe-blue trail, scrolled so today is centred
   on open, with the date on a white pill above each island ("Today" in white on brand).
-  - An island is drawn from its day (`src/ui/island.ts`): a lumpy, random shape that never changes for that day, made
-    of 16 px voxels with a side and ice showing at its lower edge. Under it, two deeper blue rows of ice, at three
-    quarters then under half its width, show a little of its underside. It grows with the
-    exercises of the day, so they always fit (7 at most).
+  - An island is drawn from its day (`src/ui/island.ts`): a lumpy, round shape that never changes for that day (a
+    smooth curve through 36 points of its edge, `roundPath`), with a lighter patch on top, a side that deepens toward
+    the water and its shadow in the water, in SVG. It grows with the exercises of the day, so they always fit (7 at
+    most).
+  - The seal (`seal-idle-animated`) sits on today's floe, clear of the cubes, or on its rim when they leave no room;
+    it jumps three times when the day's first exercise is done. As the days pass, it moves on to the next floe.
+  - Stages: once the plan has changed (more than one stage), or when the physio named the stage, a sign above the
+    floe of each stage's first day gives its number and name ("Stage 2" without a name, with the AI icon), brand for
+    the stage under way, white otherwise (the number on good-soft for a past one). A tap opens a sheet with the
+    physio's note, or, without one, the AI coming soon: "A new stage starts each time your plan changes. Soon the AI
+    will read your exercises and tell you what each stage works on, and why." Screen readers get "Stage 1: Mobility,
+    under way" ("done", "to come").
   - Its look is the day's status. Today, before anything is done: pale ice and nothing on it. Once an exercise is done
     that day: bright ice blue, and for each exercise done an ice spire or a snow mound plus three white, blue or coral
     sparkles (drawn from the day and the exercise), so snow piles up on the floe as the day goes. A past day without
@@ -178,13 +226,14 @@ bar.
     tapped. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
   - After a run cancelled by leaving the app, a white notice above the path says "Bridge stopped when you left the
     app. Start again anytime." in big dark letters, centred, until the next tap.
-  - Beside each island, on the side it sways away from, a white voxel cloud floats in the sky, a little faded and
+  - Beside each island, on the side it sways away from, a round white cloud floats in the sky, a little faded and
     behind the trail and the islands (`skyClouds`). It is drawn from the day, so it never moves.
   - Below the last island, the trail fades out.
   - The shop (from the fish counter, `Shop`): "Shop", the balance, then the ice block (what it does, "1 of 2" held,
     and a coral Reward button with the fish and 50, greyed out without the fish or the room), "Seal costumes" (the
-    scarf thumbnail) and "Custom balls" (the gold ball) each tagged "Soon", and "Close". Escape or a tap outside closes
-    it.
+    scarf thumbnail) and "Custom balls" (the gold ball) each tagged "Soon", for a player on their own "Floe Plus" ("The
+    AI coach, every costume, no limits.", tagged "Soon"; a patient's practice pays, so they never see it), and
+    "Close". Escape or a tap outside closes it.
 - `ComingSoon` draws the "coming soon" sheets: the seal, a title, what it will do, "Got it". Escape or a tap outside
   closes it, without closing what is behind.
 - **AI, coming soon**: where AI will plug in is shown now, each a Quiet button that opens a `ComingSoon` sheet with
@@ -193,7 +242,7 @@ bar.
   physio's words) and "Make a visual" ("A picture of the move", from Floe's exercise library). In a run, under the
   instruction: "Ask the seal" (help on how to do it, pointing back to the physio); the run keeps going behind it.
 - **Run** (overlay): a "Stop" button (Floe's Stop: red outline and icon, never filled, never moving), a progress bar over the whole run's time and the time left on it ("2:29").
-  Below, one white card with the exercise's name as a big title ("Rest" during a rest) over its instruction, a
+  Below, one white card with the picture of the move when the exercise has one (a physio's plan), the exercise's name as a big title ("Rest" during a rest) over its instruction, a
   countdown ring (a brand arc on a white disc around the time), one dot per set (done in good green, current in
   brand, to do in white; screen readers get "Set 2 of 3") and a cue in big letters.
   Every text is centred. The card sits halfway between the top bar and the ring, the cue halfway between the dots
@@ -215,7 +264,7 @@ bar.
   reached a milestone). Then a
   "Collect rewards" button (Floe's Reward button, coral) back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises count.") and "Back to path".
-- **Exercises** (second tab): "My exercises" with an "Add" button (plus icon) and a card per exercise, those of the next days
+- **Exercises** (second tab, for a player on their own): "My exercises" with an "Add" button (plus icon) and a card per exercise, those of the next days
   first and newest first: the time column, name in Nunito 800 (with an uppercase "NEW" tag on brand-soft when it was put on today today and is not done yet), summary
   chips, instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", good green on good-soft
   when it is on the next days), and a big Quiet button with the edit icon, centred on the right. A paused exercise's card fades,
@@ -224,6 +273,11 @@ bar.
   a single set. Then the summary chips: "3 × 30 s" on brand-soft and the rest icon with "30 s", left out for a single set or
   a rest of 0 s. Screen readers get "3 sets of 30 s, 30 s rest" and "2:30 in all". The empty state shows the encouraging seal
   (`seal-encourage`) over "No exercises yet" and a big "Add" button.
+- **My plan** (a patient's second tab, named so in the bottom bar): "My plan", the physio badge with "Set by Alex
+  Martin, Floe demo practice", then each stage under way or to come: its number on brand-soft, its name, "Now" (good
+  green on good-soft) or "From Mon 26", the physio's note, and a card per exercise with its picture from the library,
+  name, summary chips and instruction. No Add, no edit, no switches. At the bottom: "Your physio plans your
+  exercises. Something feels wrong? Stop and tell them."
 - **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
   (steps of 5), then a box with the "Today" and "Next days" switches (both on for a new exercise). A "Today" the rules
   lock is simply greyed out. Changed settings on an exercise done today add "Changes start tomorrow." Then Save, and
@@ -254,10 +308,12 @@ bar.
 - Icons are the Floe set in `src/assets/icons/` (24 px, stroke 2), drawn by `Icon` (`src/ui/components/Icon.tsx`)
   as a CSS mask over `currentColor`, so they take the text colour and the theme. Only ❄️ (snow) and ✕ (close) are
   still characters. Rewards use the coloured art of `src/assets/brand/`: the ball, the fish, the chest (closed and
-  open); the shop shows a costume thumbnail and a custom ball. The rest of the second wave (ice block, costumes on the
-  seal, exercise illustrations, quest icon) is not used yet.
-- The seal (`src/assets/mascot/`) appears on the done screen, the empty Exercises tab, the rest card and the storage
-  error, never sad. The wordmark (`src/assets/brand/`) titles the rules bubble, reversed in the dark theme.
+  open), the ice block; the shop shows a costume thumbnail and a custom ball. The exercise library
+  (`src/assets/exercises/`, `illustrationUrl`) pictures a physio's exercises and the goals on the welcome screen; the
+  physio badge marks the patient's side. Costumes on the seal and the quest icon are not used yet.
+- The seal (`src/assets/mascot/`) appears on the welcome screen, today's floe, the done screen, the empty Exercises
+  tab, the rest card and the storage error, never sad. The wordmark (`src/assets/brand/`) titles the welcome screen
+  and the rules bubble, reversed in the dark theme.
 - Colours, radii and spacing are the Floe tokens of `docs/brand/floe-tokens.json`, written out as custom properties in
   `src/ui/theme.css`; `theme.test.ts` fails when the two differ. Main colours: `--ice` (page background, also the
   PWA theme colour), `--surface` (cards), `--floe` (soft fills, tracks), `--line` and `--line-strong` (dividers,
@@ -271,10 +327,10 @@ bar.
   come fade (`--path-cloud`, `--path-later`). `npm run shots` takes the light screenshots; `SHOTS_SCHEME=dark npm run
   shots` takes the same in dark (`shots/dark-*`).
 - Focus shows as a 3 px `--focus` (brand) ring, 2 px off the control.
-- The path is the memorable part: a chain of floating voxel floes where snow piles up as exercises are done, and
-  that stay calm, never dead, when a day is missed. Each floe is five box-shadow layers (top, side, ice and the two
-  rows under it) on zero-size elements, so even a long path stays light. The ice colours live in `PathScreen.tsx`
-  (`PALETTE`) and the snow's in `PathScreen.module.css`. (The floes with the seal on them come with its artwork.)
+- The path is the memorable part: a chain of round floating floes, grouped in stages, where snow piles up as
+  exercises are done, that stay calm, never dead, when a day is missed, and where the seal waits on today's. Each floe
+  is one small SVG (shadow, side, top, patch) drawn from the same path, so even a long path stays light. The ice
+  colours live in `PathScreen.tsx` (`PALETTE`), the snow's and the clouds' in `PathScreen.module.css`.
 - The app icon (`public/icon.svg`, from the Floe design system) is the coral ball over its floe bar on a full-bleed
   cobalt square, both inside the maskable safe circle. `npm run icons` turns it into the favicon and the PWA and
   home-screen icons (`pwa-assets.config.ts`, cobalt `#2D5BFF` behind them). The browser bar is ice in the light theme
@@ -301,12 +357,16 @@ bar.
 - Components stay thin: they read the stores through `useSave`, `useUi` and `useToday` (the day key, re-read every
   30 s so the app turns over at midnight) and call store actions.
 
-### Save format (version 5)
+### Save format (version 9)
 
 ```ts
 {
-  version: 8,
-  exercises: { id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }[],  // every version ever saved
+  version: 9,
+  mode: 'patient' | 'solo' | null,     // how the app is used; null shows the welcome screen
+  goal: 'rehab' | 'strength' | 'mobility' | 'habit' | null,  // a solo player's goal
+  physio: { name, practice } | null,   // who set a patient's plan
+  stageNotes: Record<'YYYY-MM-DD', { name, note }>,  // the physio's stages, by their first day
+  exercises: { id, name, instruction, sets, seconds, restSeconds, addedAt, replaces, illustration?, prescribed? }[],  // every version ever saved
   list: string[],                       // the Exercises tab: current versions, active or paused
   schedule: Record<'YYYY-MM-DD', string[]>,  // the exercises of each day, from that key on
   days: Record<'YYYY-MM-DD', { done: string[], goal: boolean }>,
@@ -321,7 +381,8 @@ bar.
 ```
 
 `migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save if
-nothing is left). It also reads the older versions. Version 7 had no ice blocks and no badges. Version 6 had no `goal` (false) and no `fish`: an older save is credited
+nothing is left). It also reads the older versions. Version 8 had one way to use the app: it reads as a player on
+their own (`mode` 'solo', no goal, no physio). Version 7 had no ice blocks and no badges. Version 6 had no `goal` (false) and no `fish`: an older save is credited
 with what its days' exercises would have paid (10 for each of the first 3 a day, no chests). Version 5 also kept the chests of each day (dropped). Version 4 had no `rulesSeen` (false). Version 3 had no `replaces` (none is known) and no `planned`.
 Version 2 had an `active` flag on each exercise and no schedule: every exercise goes in the list and the active ones
 (the first 7) are on every day since `firstDay`. Version 1 also had exercises counted in reps (dropped), the time per

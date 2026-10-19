@@ -1,9 +1,10 @@
 # Athlethera (shown as Floe)
 
-A mobile-first PWA that helps you do your physio exercises every day. You enter the exercises your physio gave you,
-each one as timed sets, and the app runs the timers and the rests for you. Each day is a floating voxel floe of ice on
-a Duolingo-style path, with a cube per exercise: it turns green and snow piles up on the floe for each exercise done,
-while a missed day stays calm and neutral. Days with at least one exercise keep the streak (the seal's ball) up. The
+A mobile-first PWA that helps you do your physio exercises every day. A patient enters their physio's code and gets
+the plan the physio prepared (a demo code for now); a player on their own enters their exercises. Each exercise runs
+as timed sets, and the app runs the timers and the rests for you. Each day is a round floating floe of ice on a
+Duolingo-style path grouped in stages, with the seal on today's and a cube per exercise: it turns green and snow piles
+up on the floe for each exercise done, while a missed day stays calm and neutral. Days with at least one exercise keep the streak (the seal's ball) up. The
 look follows the Floe brand (`docs/PRODUCT.md`).
 
 - React 19, TypeScript, Vite, Zustand, IndexedDB (through `idb-keyval`). Installable and works offline.

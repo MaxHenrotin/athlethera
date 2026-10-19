@@ -11,6 +11,7 @@ import { Icon } from '../components/Icon';
 import sheet from '../components/Sheet.module.css';
 import { formatSeconds } from '../format';
 import { FINAL_SECONDS, useCountdown } from '../useCountdown';
+import { illustrationUrl } from '../illustrations';
 import s from './RunScreen.module.css';
 
 const sum = (list: Phase[]) => list.reduce((total, p) => total + p.seconds, 0);
@@ -57,6 +58,7 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp, onAsk }: {
   const rest = phase.kind === 'rest';
   const bar = { '--from': before / total, '--to': (before + phase.seconds) / total, '--d': `${phase.seconds}s` };
 
+  const art = illustrationUrl(exercise.illustration);
   return (
     <section className={`${s.screen} ${rest ? s.rest : ''}`}>
       <div className={s.top}>
@@ -68,7 +70,8 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp, onAsk }: {
       </div>
       <div className={s.body}>
         <div className={`${c.card} ${s.card}`}>
-          {rest && <img className={s.seal} src={sealRest} alt="" />}
+          {rest ? <img className={s.seal} src={sealRest} alt="" />
+            : art && <img className={s.art} src={art} alt="" />}
           <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
           {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}
           {exercise.instruction && <p className={s.instruction}>{exercise.instruction}</p>}

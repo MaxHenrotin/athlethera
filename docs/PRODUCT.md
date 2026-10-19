@@ -94,10 +94,34 @@ in the code. The decisions below were taken on 2026-10-19.
   rewarding regularity, never intensity. The streak and the currency stay two different things, as in Duolingo: the
   **ball is the streak** ("keep the ball up"); the currency is open (proposal: **fish**, to buy seal costumes and
   custom balls). Plan and ideas in `docs/IDEAS.md`.
-- Path: **voxel floes** for now: the island engine stays, coloured as ice, with snow piling up instead of trees.
-  Round floes with the seal can come later.
+- Path: **round floes** (revised the same day): the island engine keeps each day's shape and placement, drawn as
+  round SVG floes, with the seal on today's. The path is grouped in **stages** of the rehab or training: a stage is a
+  stretch where the plan stays the same, so it works without AI; the physio names and explains them in their plan,
+  and AI will name and explain them for players on their own (shown as coming soon).
 - Red: only for pain and safety. Missed days are neutral (a calm floe, a dot instead of a red cross) and the copy
   carries no guilt ("Stop", "One exercise a day keeps your streak going.").
 - AI: show where AI will plug in (creating an exercise from the physio's description, help while doing one, a
   visual of an exercise), even before it works, as "coming soon" entry points. Keep it framed as a prototype and
   pointing back to the physio (see the medical-device and FADP note above).
+- Two ways to use Floe (2026-10-19): the first screen asks whether the physio set the player's exercises.
+  - **Patient** (B2B2C, the primary target): the player enters the code their practice gave them and gets the plan
+    the physio prepared, stage by stage, each exercise explained and pictured, and cannot change it. For now the only
+    code is a demo (`FLOE-DEMO`) whose plan ships with the app: real codes, practice accounts and the physio's side
+    need a backend and accounts, and the health data they carry falls under the FADP. That is a decision for the
+    team (and Max), not something to build quietly.
+  - **On their own** (B2C, adjacent): rehab, strength, flexibility or a habit; the app as it was, free to create
+    exercises.
+
+## Business model (hypotheses, 2026-10-19)
+
+Nothing here is evidenced yet; each line is a hypothesis to test.
+
+- **Patients: the practice pays** (B2B2C), per practice or per active patient. The patient never pays and never sees
+  a paywall ("Free for you: your practice covers Floe."). What a practice would pay for: adherence it can see, less
+  time re-explaining exercises. Test: interviews with physios on willingness to pay, and whether they would hand out
+  codes.
+- **Players on their own: freemium with a subscription, Floe Plus** (Duolingo-style): the daily loop stays free;
+  Plus would add the AI coach, every costume, no limits. Shown as "Soon" in the shop for players on their own only.
+  Test: how many open it, once there is instrumentation.
+- **No ads** (recommended): in a health app they cost trust, and ad SDKs would share health-adjacent data, a problem
+  under the FADP. To confirm with the team.

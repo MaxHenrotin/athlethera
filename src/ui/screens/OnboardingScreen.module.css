@@ -1,0 +1,43 @@
+.screen { flex: 1; min-height: 0; overflow-y: auto; background: var(--ice); padding: calc(24px + var(--safe-t)) 16px calc(24px + var(--safe-b)); }
+.column, .form { max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; align-items: stretch; gap: 12px; text-align: center; }
+.form { margin: 0; }
+.seal { width: 150px; height: 150px; align-self: center; margin-bottom: -8px; }
+.wordmark { height: 44px; align-self: center; }
+picture { display: flex; justify-content: center; }
+.title { font: 28px/1.15 var(--font-display); margin: 4px 0 6px; text-wrap: balance; }
+.text { font: 600 16px/1.4 var(--font-body); color: var(--ink-muted); margin-top: -6px; }
+.back { align-self: flex-start; }
+.badge { width: 72px; height: 72px; align-self: center; }
+
+/* A big choice: art on the left, what it means on the right. */
+.choice {
+  display: flex; align-items: center; gap: 14px; padding: 12px 16px 12px 12px; text-align: left; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: 0 var(--press) 0 var(--line); transition: transform .08s, box-shadow .08s;
+}
+.choice:active { transform: translateY(var(--press)); box-shadow: 0 0 0 var(--line); }
+/* The library's pictures are drawn for light ice: they keep it in both themes. */
+.choiceArt { width: 64px; height: 64px; flex: none; border-radius: var(--radius-md); background: #eaf4fb; }
+.choiceBadge { background: none; }
+.choiceIcon { display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
+.choiceIcon > span { width: 32px; height: 32px; }
+.choiceText { display: flex; flex-direction: column; gap: 2px; font: 600 14px/1.35 var(--font-body); color: var(--ink-muted); }
+.choiceText strong { font: 800 18px/1.25 var(--font-body); color: var(--ink); }
+
+.field { display: flex; flex-direction: column; gap: 6px; text-align: left; font: 800 15px var(--font-body); }
+.field input {
+  border: 2px solid var(--floe); border-radius: var(--radius-md); background: var(--surface); color: var(--ink);
+  padding: 12px 14px; font: 22px var(--font-display); letter-spacing: .08em; text-transform: uppercase;
+}
+.field input:focus { border-color: var(--brand); outline: none; }
+.error { font: 800 14px var(--font-body); color: var(--adjust); text-align: left; }
+.hint { font: 700 14px var(--font-body); color: var(--ink-muted); }
+.link { background: none; border: 0; padding: 4px; font: inherit; color: var(--brand); text-decoration: underline; cursor: pointer; }
+
+.stages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.stages li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface); }
+.stageNumber {
+  width: 36px; height: 36px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--brand-soft); color: var(--brand-deep); font: 18px var(--font-display);
+}
+.free { font: 700 14px var(--font-body); color: var(--good); background: var(--good-soft); border-radius: var(--radius-pill); padding: 6px 14px; align-self: center; }

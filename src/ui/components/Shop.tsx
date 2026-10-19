@@ -2,6 +2,7 @@ import { useId } from 'react';
 import gold from '../../assets/brand/balls/gold.svg';
 import fishArt from '../../assets/brand/fish.svg';
 import iceBlock from '../../assets/brand/ice-block.svg';
+import ballMark from '../../assets/brand/floe-ball.svg';
 import scarf from '../../assets/mascot/costumes/scarf-thumb.svg';
 import { FREEZE_PRICE, MAX_FREEZES } from '../../game/freeze';
 import { useApp, useSave } from '../../state/StoreProvider';
@@ -10,11 +11,14 @@ import soon from './ComingSoon.module.css';
 import s from './Shop.module.css';
 import sheet from './Sheet.module.css';
 
-/** What fish buy: ice blocks now (2 at most), seal costumes and custom balls soon. */
+/**
+ * What fish buy: ice blocks now (2 at most), seal costumes and custom balls soon. A player on their own will also find
+ * Floe Plus here, the subscription (soon); a patient's practice pays for Floe, so they never see it.
+ */
 export function Shop({ onClose }: { onClose: () => void }) {
   const id = useId();
   const { save } = useApp();
-  const { fish, freezes } = useSave((x) => x.save);
+  const { fish, freezes, mode } = useSave((x) => x.save);
   const canBuy = freezes < MAX_FREEZES && fish >= FREEZE_PRICE;
   return (
     <div className={sheet.backdrop} onClick={(e) => e.target === e.currentTarget && onClose()} onKeyDown={(e) => e.key === 'Escape' && onClose()}>
@@ -36,6 +40,13 @@ export function Shop({ onClose }: { onClose: () => void }) {
           </li>
           <li><img className={soon.thumb} src={scarf} alt="" /><span className={soon.label}>Seal costumes</span><span className={soon.tag}>Soon</span></li>
           <li><img className={soon.thumb} src={gold} alt="" /><span className={soon.label}>Custom balls</span><span className={soon.tag}>Soon</span></li>
+          {mode === 'solo' && (
+            <li>
+              <img className={soon.thumb} src={ballMark} alt="" />
+              <span className={soon.label}>Floe Plus<span className={s.detail}>The AI coach, every costume, no limits.</span></span>
+              <span className={soon.tag}>Soon</span>
+            </li>
+          )}
         </ul>
         <button className={`${c.btn} ${c.btnQuiet}`} autoFocus onClick={onClose}>Close</button>
       </div>

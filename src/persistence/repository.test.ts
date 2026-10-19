@@ -35,6 +35,21 @@ describe('migrate', () => {
     expect(migrate(structuredClone(kept))).toEqual(kept);
     expect(migrate({ ...saved, freezes: 9, frozen: [3], milestones: [4, 'x'] })).toMatchObject({ freezes: 2, frozen: [], milestones: [] });
   });
+  it('keeps how the player uses the app: their goal, or their physio, the plan\'s stages and prescribed exercises', () => {
+    const solo = { ...saved, goal: 'mobility' as const };
+    expect(migrate(structuredClone(solo))).toEqual(solo);
+    const patient = {
+      ...saved, mode: 'patient' as const, physio: { name: 'Alex', practice: 'Demo' },
+      stageNotes: { '2026-10-01': { name: 'Mobility', note: 'Gently.' } },
+      exercises: [exercise('a', { illustration: 'squat', prescribed: true }), exercise('b')],
+    };
+    expect(migrate(structuredClone(patient))).toEqual(patient);
+    expect(migrate({ ...saved, mode: 'x', goal: 'x', physio: 'x', stageNotes: { d: 3 } }))
+      .toMatchObject({ mode: null, goal: null, physio: null, stageNotes: {} });
+  });
+  it('reads a version 8 save as a player on their own', () => {
+    expect(migrate({ ...saved, version: 8, mode: undefined, goal: undefined, physio: undefined, stageNotes: undefined })).toEqual(saved);
+  });
   it('reads a version 7 save: no ice block, no badge yet', () => {
     expect(migrate({ ...saved, version: 7, freezes: undefined, frozen: undefined, milestones: undefined })).toEqual(saved);
   });

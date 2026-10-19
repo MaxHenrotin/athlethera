@@ -1,4 +1,4 @@
-export const STATE_VERSION = 8;
+export const STATE_VERSION = 9;
 
 /**
  * One version of a timed exercise: each set lasts `seconds`, and the player does as many good reps as they can in that
@@ -18,6 +18,19 @@ export interface Exercise {
   addedAt: number;
   /** The version this one replaced, when it was saved by editing an exercise. */
   replaces: string | null;
+  /** The picture of the move, from the exercise library (`src/assets/exercises/<name>.svg`). */
+  illustration?: string;
+  /** Set by the player's physio: the player cannot edit or remove it. */
+  prescribed?: boolean;
+}
+
+/** What a player training on their own wants to work on, chosen when they start. */
+export type Goal = 'rehab' | 'strength' | 'mobility' | 'habit';
+
+/** A stage of a physio's plan, named and explained by the physio, from the day it starts. */
+export interface StageNote {
+  name: string;
+  note: string;
 }
 
 /** A day with at least one exercise validated. */
@@ -30,6 +43,17 @@ export interface DayRecord {
 
 export interface SaveState {
   version: typeof STATE_VERSION;
+  /**
+   * How the player uses the app, chosen on the first screen: with a plan from their physio (`patient`), or on their
+   * own (`solo`, free to create exercises). Null until chosen.
+   */
+  mode: 'patient' | 'solo' | null;
+  /** What a solo player wants to work on. */
+  goal: Goal | null;
+  /** The physio who set a patient's plan. */
+  physio: { name: string; practice: string } | null;
+  /** The stages of a physio's plan, by the day each one starts. */
+  stageNotes: Record<string, StageNote>;
   /** Every version ever saved, deleted and replaced ones included: past days still show them. */
   exercises: Exercise[];
   /** The exercises of the Exercises tab, active or paused (their current versions). */
@@ -55,4 +79,4 @@ export interface SaveState {
 }
 
 export const createInitialState = (): SaveState =>
-  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0, freezes: 0, frozen: [], milestones: [] });
+  ({ version: STATE_VERSION, mode: null, goal: null, physio: null, stageNotes: {}, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0, freezes: 0, frozen: [], milestones: [] });

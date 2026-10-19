@@ -4,6 +4,7 @@ import { BottomNav } from '../ui/components/BottomNav';
 import { DoneScreen } from '../ui/screens/DoneScreen';
 import { ExerciseSheet } from '../ui/screens/ExerciseSheet';
 import { ExercisesScreen } from '../ui/screens/ExercisesScreen';
+import { OnboardingScreen } from '../ui/screens/OnboardingScreen';
 import { PathScreen } from '../ui/screens/PathScreen';
 import { RunScreen } from '../ui/screens/RunScreen';
 import { StorageErrorScreen } from '../ui/screens/StorageErrorScreen';
@@ -12,6 +13,7 @@ import s from './App.module.css';
 export function App() {
   const status = useSave((x) => x.status);
   const error = useSave((x) => x.error);
+  const started = useSave((x) => x.save.mode !== null);
   const { tab, overlay, editing } = useUi((u) => u);
   const { save } = useApp();
   const today = useToday();
@@ -23,6 +25,7 @@ export function App() {
   return (
     <main className={s.app}>
       {status === 'error' && error ? <StorageErrorScreen error={error} />
+        : !started ? <OnboardingScreen />
         : overlay?.screen === 'run' ? <RunScreen id={overlay.id} day={overlay.day} />
         : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} outcome={overlay.outcome} />
         : (

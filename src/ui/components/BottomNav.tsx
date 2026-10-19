@@ -1,4 +1,4 @@
-import { useApp, useUi } from '../../state/StoreProvider';
+import { useApp, useSave, useUi } from '../../state/StoreProvider';
 import type { Tab } from '../../state/uiStore';
 import s from './BottomNav.module.css';
 
@@ -18,14 +18,17 @@ const ListIcon = () => (
   </svg>
 );
 
-const TABS: [Tab, string, () => React.JSX.Element][] = [['path', 'Path', PathIcon], ['exercises', 'Exercises', ListIcon]];
+/** A patient's exercises are their physio's plan. */
+const tabs = (patient: boolean): [Tab, string, () => React.JSX.Element][] =>
+  [['path', 'Path', PathIcon], ['exercises', patient ? 'My plan' : 'Exercises', ListIcon]];
 
 export function BottomNav() {
   const { ui } = useApp();
   const tab = useUi((u) => u.tab);
+  const patient = useSave((x) => x.save.mode === 'patient');
   return (
     <nav className={s.nav}>
-      {TABS.map(([id, label, Icon]) => (
+      {tabs(patient).map(([id, label, Icon]) => (
         <button key={id} className={`${s.tab} ${tab === id ? s.active : ''}`} aria-current={tab === id ? 'page' : undefined}
           onClick={() => ui.getState().setTab(id)}>
           <Icon />

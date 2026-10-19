@@ -7,12 +7,12 @@ export const exercise = (id: string, over: Partial<Exercise> = {}): Exercise => 
 
 export const rec = (done = ['a'], goal = false): DayRecord => ({ done, goal });
 
-/** A save whose exercises are all in the list and on every day since `from`. */
+/** A save of a player on their own, whose exercises are all in the list and on every day since `from`. */
 export const stateWith = (over: Partial<SaveState> & { active?: Exercise[]; from?: string } = {}): SaveState => {
   const { active = [], from = '2026-10-01', ...rest } = over;
   const ids = active.map((e) => e.id);
   return {
-    ...createInitialState(), firstDay: '2026-10-01',
+    ...createInitialState(), mode: 'solo', firstDay: '2026-10-01',
     exercises: active, list: ids, schedule: ids.length ? { [from]: ids } : {},
     ...rest,
   };

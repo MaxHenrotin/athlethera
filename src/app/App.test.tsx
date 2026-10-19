@@ -53,7 +53,71 @@ const start = async (cube: string, name = 'Bridge') => {
   await click(button(`Start ${name}`));
 };
 
+describe('the first screen', () => {
+  it('asks how the player will use Floe, then lets a player on their own pick a goal and add exercises', async () => {
+    const { stores } = await renderApp({ fresh: true });
+    expect(screen.getByRole('heading', { name: 'How will you use Floe?' })).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
+    await click(button(/I'm training on my own/));
+    await click(button('Get stronger'));
+    expect(stores.save.getState().save).toMatchObject({ mode: 'solo', goal: 'strength' });
+    expect(button('Add your exercises')).toBeTruthy();
+    await click(button('Exercises'));
+    expect(button('Add an exercise')).toBeTruthy();
+  });
+  it('turns down a code that matches no plan, without leaving the screen', async () => {
+    await renderApp({ fresh: true });
+    await click(button(/My physio set my exercises/));
+    fireEvent.change(screen.getByLabelText('Code'), { target: { value: 'ABC-123' } });
+    await click(button('Continue'));
+    expect(screen.getByRole('alert').textContent).toMatch('No plan matches this code');
+  });
+  it('loads the physio\'s plan from the demo code: its stages, then its exercises on the path', async () => {
+    const { stores } = await renderApp({ fresh: true });
+    await click(button(/My physio set my exercises/));
+    await click(button('Use the demo code'));
+    await click(button('Continue'));
+    expect(screen.getByRole('heading', { name: 'Your plan is ready' })).toBeTruthy();
+    expect(within(screen.getByRole('list', { name: 'Stages' })).getAllByRole('listitem')).toHaveLength(3);
+    await click(button('Start my plan'));
+    expect(stores.save.getState().save.mode).toBe('patient');
+    expect(button('Heel slide, today: to do')).toBeTruthy();
+    await click(button('My plan'));
+    expect(screen.getByRole('region', { name: 'Stage 1: Mobility' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Stage 2: Strength' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Add an exercise' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Edit / })).toBeNull();
+  });
+  it('signs each stage of the plan on the path, with what the physio said about it', async () => {
+    await renderApp({ fresh: true });
+    await click(button(/My physio set my exercises/));
+    await click(button('Use the demo code'));
+    await click(button('Continue'));
+    await click(button('Start my plan'));
+    expect(button('Stage 2: Strength, to come')).toBeTruthy();
+    await click(button('Stage 1: Mobility, under way'));
+    expect(screen.getByRole('dialog', { name: 'Stage 1: Mobility' }).textContent).toMatch('Get the knee moving again');
+  });
+  it('says practice accounts are coming soon', async () => {
+    await renderApp({ fresh: true });
+    await click(button(/My physio set my exercises/));
+    await click(button('Sign in to my practice account'));
+    expect(screen.getByRole('dialog', { name: 'Practice accounts' })).toBeTruthy();
+  });
+});
+
 describe('the path', () => {
+  it('signs no stage while the plan has stayed the same', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    expect(screen.queryByRole('button', { name: /^Stage / })).toBeNull();
+  });
+  it('signs a stage per plan change, which the AI will explain', async () => {
+    const b = exercise('b');
+    await renderApp({ initial: stateWith({ active: [bridge, b], schedule: { '2026-10-01': ['a'], '2026-10-10': ['a', 'b'] } }) });
+    expect(button('Stage 1, done')).toBeTruthy();
+    await click(button('Stage 2, under way'));
+    expect(screen.getByRole('dialog', { name: 'Stage 2' }).textContent).toMatch('Soon the AI');
+  });
   it('sends a new player to add exercises with a plain + button', async () => {
     await renderApp();
     expect(screen.queryByText('ADD EXERCISES')).toBeNull();
@@ -74,7 +138,8 @@ describe('the path', () => {
     const shop = screen.getByRole('dialog', { name: 'Shop' });
     expect(within(shop).getByText(/Seal costumes/)).toBeTruthy();
     expect(within(shop).getByText(/Custom balls/)).toBeTruthy();
-    expect(within(shop).getAllByText('Soon').length).toBe(2);
+    expect(within(shop).getByText(/Floe Plus/)).toBeTruthy();
+    expect(within(shop).getAllByText('Soon').length).toBe(3);
     expect(within(shop).getByText('0 of 2')).toBeTruthy();
     await click(within(shop).getByRole('button', { name: 'Buy an ice block for 50 fish' }));
     expect(within(shop).getByText('1 of 2')).toBeTruthy();
@@ -83,6 +148,11 @@ describe('the path', () => {
     await click(within(shop).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(fish(10)).toBeTruthy();
+  });
+  it('leaves Floe Plus out of a patient\'s shop: their practice pays', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge], mode: 'patient' }) });
+    await click(fish(0));
+    expect(within(screen.getByRole('dialog', { name: 'Shop' })).queryByText(/Floe Plus/)).toBeNull();
   });
   it('covers a missed day with an ice block when the app opens, so the streak holds', async () => {
     const days = { '2026-10-13': rec(), '2026-10-14': rec() };

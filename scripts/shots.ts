@@ -61,11 +61,15 @@ async function main() {
   const browser = await chromium.launch({ executablePath });
   for (const [name, width, height] of PHONES) {
     // Reduced motion stills the animations, so screenshots are steady and moving buttons can be tapped.
-    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce', colorScheme: scheme });
-    // tsx compiles named functions with an `__name` helper that pages lack: page.evaluate callbacks need it there.
-    await context.addInitScript('window.__name = (f) => f');
-    const page = await context.newPage();
-    page.on('pageerror', (e) => console.error(name, 'PAGE ERROR', e.message));
+    const fresh = async () => {
+      const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce', colorScheme: scheme });
+      // tsx compiles named functions with an `__name` helper that pages lack: page.evaluate callbacks need it there.
+      await context.addInitScript('window.__name = (f) => f');
+      const page = await context.newPage();
+      page.on('pageerror', (e) => console.error(name, 'PAGE ERROR', e.message));
+      return { context, page };
+    };
+    let { context, page } = await fresh();
     const shot = async (screen: string) => {
       await page.waitForTimeout(450);
       await noHorizontalScroll(page, `${name}/${screen}`);
@@ -73,8 +77,12 @@ async function main() {
     };
     const tap = (label: string | RegExp) => page.getByRole('button', { name: label }).first().click();
 
-    // A fresh start: empty path, then add an exercise.
+    // A fresh start on their own: the welcome screen, a goal, the empty path, then add an exercise.
     await page.goto(base);
+    await shot('00-welcome');
+    await tap(/I'm training on my own/);
+    await shot('00b-goal');
+    await tap('Get stronger');
     await shot('01-path-new');
     await tap('Add your exercises');
     await shot('02-exercises-empty');
@@ -135,6 +143,29 @@ async function main() {
     await shot('12-path-done');
     await page.getByLabel('Your path').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await shot('13-path-end');
+
+    // A patient: their physio's code, then the plan, stage by stage, on a fresh save.
+    await context.close();
+    ({ context, page } = await fresh());
+    await page.goto(base);
+    await tap(/My physio set my exercises/);
+    await tap('Use the demo code');
+    await shot('14-code');
+    await tap('Continue');
+    await shot('15-plan-ready');
+    await tap('Start my plan');
+    await shot('16-patient-path');
+    await page.getByLabel('Your path').evaluate((el) => el.scrollBy(0, 700));
+    await shot('16b-patient-stages');
+    await tap(/^Stage 2: Strength/);
+    await shot('16c-stage');
+    await tap('Got it');
+    await tap('My plan');
+    await shot('17-patient-plan');
+    await tap(/^Path$/);
+    await tap('Heel slide, today: to do');
+    await tap('Start Heel slide');
+    await shot('18-patient-run');
     await context.close();
   }
   await browser.close();

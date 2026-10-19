@@ -3,7 +3,8 @@ import { dayKey, type Clock } from '../game/clock';
 import { removeExercise, saveExercise, setPlan, type Plan } from '../game/exercises';
 import { buyFreeze, coverMissedDays } from '../game/freeze';
 import { validateExercise } from '../game/run';
-import { createInitialState, type Exercise, type SaveState } from '../game/state';
+import { findPlan, startPlan, startSolo } from '../game/start';
+import { createInitialState, type Exercise, type Goal, type SaveState } from '../game/state';
 import { UnsupportedSaveVersionError, type SaveRepository } from '../persistence/repository';
 
 /** Why the save cannot be used (shown by the storage error screen). */
@@ -14,6 +15,10 @@ export type SaveStoreState = {
   error: StorageError | null;
   save: SaveState;
   init(): Promise<void>;
+  /** Starts a player who trains on their own, toward their goal. */
+  startSolo(goal: Goal): Promise<void>;
+  /** Starts a patient on the plan behind their physio's code (nothing happens for a code with no plan). */
+  startPlan(code: string): Promise<void>;
   /** Saves a new exercise, or a new version of `replaces`, and plans it for today and the next days. */
   saveExercise(e: Exercise, replaces: string | null, plan: Plan): Promise<void>;
   setPlan(id: string, plan: Plan): Promise<void>;
@@ -61,6 +66,11 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
         return covered === s ? null : covered;
       });
     },
+    startSolo: (goal) => change((s) => (s.mode ? null : startSolo(s, goal))),
+    startPlan: (code) => change((s) => {
+      const plan = findPlan(code);
+      return plan && !s.mode ? startPlan(s, plan, today(), clock.now()) : null;
+    }),
     saveExercise: (e, replaces, plan) => change((s) => saveExercise(s, e, replaces, today(), plan)),
     setPlan: (id, plan) => change((s) => setPlan(s, id, plan, today())),
     removeExercise: (id) => change((s) => removeExercise(s, id, today())),

@@ -1,5 +1,4 @@
-/** Voxel size, and how flat the islands look (their height over their width), in px. */
-export const VOXEL = 16;
+/** How flat the floes look (their height over their width). */
 export const SQUASH = 0.87;
 /** The path is laid out on this width, centred on wider screens. */
 export const PATH_WIDTH = 360;
@@ -7,8 +6,10 @@ export const PATH_WIDTH = 360;
 const MIN_LUMP = 0.9;
 export const MAX_LUMP = 1.08;
 const LUMPS = 9;
-/** The rows of rock under an island, as a share of its width: it tapers underneath, like an upside-down hill. */
-const UNDERSIDE = [0.75, 0.45];
+/** How many points trace a floe's edge, smoothed into round curves. */
+const EDGE_POINTS = 36;
+/** Room above a day that starts a new stage, for the stage's sign. */
+export const STAGE_GAP = 64;
 
 /** Room for the exercises of a day: the more there are, the bigger the island. */
 export const islandRadius = (count: number) => 72 + 12 * Math.max(count, 1);
@@ -21,7 +22,7 @@ export type IslandMode = 'alive' | 'quiet' | 'frozen' | 'neutral' | 'cloud';
 
 /** What stands on an island, by the box it takes above its foot: width, height above, depth below (px). */
 export const BOX = {
-  cube: [48, 44, 14], spire: [28, 46, 2], mound: [24, 16, 2], sparkle: [10, 14, 1],
+  cube: [48, 44, 14], seal: [60, 56, 4], spire: [28, 46, 2], mound: [28, 22, 2], sparkle: [10, 14, 1],
 } as const;
 type Kind = keyof typeof BOX;
 type Spot = { x: number; y: number };
@@ -92,13 +93,29 @@ function cubeSpots(r: number, count: number, rand: () => number): Spot[] {
   return rows.slice(0, count);
 }
 
+/**
+ * Where the seal sits: on a free spot of the floe, or else on its rim, half over the water, from the front round to the
+ * back, wherever the cubes leave room.
+ */
+function sealSpot(r: number, edge: (angle: number) => number, taken: Box[], rand: () => number): Spot | null {
+  const inside = place('seal', r, taken, rand, 200);
+  if (inside) return inside;
+  for (let k = 0; k < 24; k++) {
+    const a = Math.PI / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12);
+    const d = edge(a) * 0.9;
+    const spot = { x: Math.round(Math.cos(a) * d), y: Math.round(Math.sin(a) * d * SQUASH) };
+    if (taken.every((b) => apart(boxOf('seal', spot), b))) return spot;
+  }
+  return null;
+}
+
 export interface Island {
-  /** The top-left corners of its voxels, from the island's centre, on a grid of VOXEL. */
-  cells: { x: number; y: number; alt: boolean }[];
-  /** The rows of rock under it, narrower and narrower, on the same grid (one list of cells per row, top first). */
-  underside: Island['cells'][];
+  /** Points around its round, lumpy edge, from its centre, already squashed. */
+  outline: Spot[];
   /** Where each exercise's cube stands (its foot), in the order of the exercises. */
   cubes: Spot[];
+  /** Where the seal sits when it is on this floe (today's), clear of the cubes; null when there is no room. */
+  seal: Spot | null;
   /** An ice spire or a snow mound for each exercise done, in the order they were done, with the exercise behind it. */
   growths: (Spot & { kind: 'spire' | 'mound'; id: string })[];
   /** Three sparkles for each exercise done, in one of three colours. */
@@ -119,23 +136,15 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
     const i = Math.floor(f);
     return r * (lumps[i % LUMPS] * (1 - (f - i)) + lumps[(i + 1) % LUMPS] * (f - i));
   };
-  /** The voxels inside the island's edge once squeezed to `width` of its width (keeping its height). */
-  const footprint = (width: number) => {
-    const inside: Island['cells'] = [];
-    const span = Math.ceil((r * MAX_LUMP) / VOXEL);
-    for (let j = -span; j < span; j++) {
-      for (let i = -span; i < span; i++) {
-        const dx = ((i + 0.5) * VOXEL) / width;
-        const dy = ((j + 0.5) * VOXEL) / SQUASH;
-        if (Math.hypot(dx, dy) < edge(Math.atan2(dy, dx))) inside.push({ x: i * VOXEL, y: j * VOXEL, alt: (i + j) % 2 !== 0 });
-      }
-    }
-    return inside;
-  };
-  const cells = footprint(1);
-  const underside = UNDERSIDE.map(footprint);
+  const outline = Array.from({ length: EDGE_POINTS }, (_, k) => {
+    const a = (k / EDGE_POINTS) * Math.PI * 2;
+    const d = edge(a);
+    return { x: Math.round(Math.cos(a) * d * 10) / 10, y: Math.round(Math.sin(a) * d * SQUASH * 10) / 10 };
+  });
   const cubes = cubeSpots(r, count, rand);
   const taken = cubes.map((c) => boxOf('cube', c));
+  const seal = sealSpot(r, edge, taken, rand);
+  if (seal) taken.push(boxOf('seal', seal));
   const growths: Island['growths'] = [];
   const sparkles: Island['sparkles'] = [];
   if (mode === 'alive') {
@@ -151,41 +160,54 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
       }
     }
   }
-  return { cells, underside, cubes, growths, sparkles };
+  return { outline, cubes, seal, growths, sparkles };
 }
 
-export interface IslandPlace { top: number; cx: number; cy: number; r: number; height: number }
+/** A closed SVG path through the points, rounded: each stretch is a curve that keeps the line smooth through them. */
+export function roundPath(points: Spot[]): string {
+  const n = points.length;
+  const at = (i: number) => points[(i + n) % n];
+  const f = (v: number) => Math.round(v * 10) / 10;
+  let d = `M${f(at(0).x)} ${f(at(0).y)}`;
+  for (let i = 0; i < n; i++) {
+    const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+    d += `C${f(p1.x + (p2.x - p0.x) / 6)} ${f(p1.y + (p2.y - p0.y) / 6)} ${f(p2.x - (p3.x - p1.x) / 6)} ${f(p2.y - (p3.y - p1.y) / 6)} ${f(p2.x)} ${f(p2.y)}`;
+  }
+  return `${d}Z`;
+}
 
-/** Where each island sits on the path, from the number of exercises of each day: stacked down, swaying left and right. */
-export function islandLayout(counts: number[]): IslandPlace[] {
+/**
+ * Where an island sits on the path. `stageTop` is set on a day that starts a stage, for the stage's sign above it.
+ */
+export interface IslandPlace { top: number; cx: number; cy: number; r: number; height: number; stageTop: number | null }
+
+/**
+ * Where each island sits on the path, from the number of exercises of each day: stacked down, swaying left and right,
+ * with room for a sign above the days in `stageStarts`.
+ */
+export function islandLayout(counts: number[], stageStarts: boolean[] = []): IslandPlace[] {
   let top = 0;
   return counts.map((count, i) => {
+    const stageTop = stageStarts[i] ? top : null;
+    if (stageStarts[i]) top += STAGE_GAP;
     const r = islandRadius(count);
     const reachY = Math.round(r * SQUASH * MAX_LUMP);
     const sway = Math.max(0, Math.min(36, Math.floor(PATH_WIDTH / 2 - 8 - r * MAX_LUMP)));
-    const place = { top, cx: Math.round(PATH_WIDTH / 2 + (i % 2 ? sway : -sway)), cy: 44 + reachY, r, height: 44 + 2 * reachY + 64 };
+    const place = { top, cx: Math.round(PATH_WIDTH / 2 + (i % 2 ? sway : -sway)), cy: 44 + reachY, r, height: 44 + 2 * reachY + 64, stageTop };
     top += place.height;
     return place;
   });
 }
 
-/** The shapes of the clouds in the sky, as rows of voxels: white on top, shaded underneath. */
-const CLOUD_SHAPES = [
-  [' ## ', '####', ' == '],
-  ['  ##  ', ' #### ', '######', ' ==== '],
-];
-
-/** A cloud of the sky: its top centre, and its voxels from there (`alt` for the shaded ones). */
-export interface SkyCloud { x: number; y: number; cells: Island['cells'] }
+/** A round cloud of the sky: its centre, and how big it is (1 or 1.3). */
+export interface SkyCloud { x: number; y: number; size: number }
 
 /** A cloud beside each day's island, on the side it sways away from, drawn from the day so it never moves. */
 export function skyClouds(days: string[], places: IslandPlace[]): SkyCloud[] {
   return places.map((p, i) => {
     const rand = random(`${days[i]} sky`);
-    const shape = CLOUD_SHAPES[Math.floor(rand() * CLOUD_SHAPES.length)];
-    const offset = 24 + rand() * 32;
-    const cells = shape.flatMap((row, j) => [...row].flatMap((ch, k) =>
-      ch === ' ' ? [] : [{ x: (k - row.length / 2) * VOXEL, y: j * VOXEL, alt: ch === '=' }]));
-    return { x: Math.round(i % 2 ? offset : PATH_WIDTH - offset), y: Math.round(p.top + p.height * (0.2 + rand() * 0.6)), cells };
+    const size = rand() < 0.5 ? 1 : 1.3;
+    const offset = 28 + rand() * 28;
+    return { x: Math.round(i % 2 ? offset : PATH_WIDTH - offset), y: Math.round(p.top + p.height * (0.2 + rand() * 0.6)), size };
   });
 }
