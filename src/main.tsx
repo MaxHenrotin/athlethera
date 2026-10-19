@@ -1,4 +1,5 @@
-import '@fontsource/lilita-one';
+// Fredoka SemiBold only: titles ask for the default weight and get the nearest one there is, 600.
+import '@fontsource/fredoka/600.css';
 import '@fontsource/nunito/600.css';
 import '@fontsource/nunito/700.css';
 import '@fontsource/nunito/800.css';

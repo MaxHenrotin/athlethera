@@ -31,7 +31,7 @@
   --stone: var(--floe);
   --sun: var(--brand-soft);
   --outline: 3px solid var(--ink);
-  --font-display: 'Lilita One', system-ui, sans-serif;
+  --font-display: 'Fredoka', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);

@@ -229,7 +229,7 @@ bar.
 - Copy is as short as it can be while staying clear. A control that is greyed out explains itself, with no sentence
   saying why.
 
-- Chunky game UI: 3 px ink outlines (`--ink`), solid bottom shadows that press down on tap, Lilita One for titles
+- Chunky game UI: 3 px ink outlines (`--ink`), solid bottom shadows that press down on tap, Fredoka SemiBold for titles and numbers
   and Nunito for text, both bundled with `@fontsource` for offline use. Tokens are in `src/ui/theme.css`, shared
   button and card styles in `src/ui/components/chunky.module.css`.
 - Colours are the Floe palette "Océan" (light), as tokens in `src/ui/theme.css`: `--ice` (page background, also the

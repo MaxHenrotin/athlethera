@@ -2,7 +2,7 @@
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: linear-gradient(var(--sky), var(--sky-pale) 60%);
   display: flex; flex-direction: column; align-items: center; gap: 20px; padding: calc(28px + var(--safe-t)) 16px calc(24px + var(--safe-b)); text-align: center;
 }
-.title { font: 36px/1.05 var(--font-display); color: #fff; -webkit-text-stroke: 2px var(--ink); paint-order: stroke fill; text-shadow: 0 4px 0 var(--ink); }
+.title { font: 36px/1.05 var(--font-display); }
 .rewards {
   width: 100%; max-width: 380px; margin: 0; padding: 8px; list-style: none; display: flex; flex-direction: column; gap: 4px;
   background: #fff; border: var(--outline); border-radius: 18px; box-shadow: 0 5px 0 var(--ink);
