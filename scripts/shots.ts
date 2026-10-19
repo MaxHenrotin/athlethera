@@ -97,16 +97,16 @@ async function main() {
 
     // Runs: the countdowns play on their own (3 s to get ready, then the sets and rests).
     const giveUp = async () => {
-      await tap('Give up');
-      await tap('Yes, give up');
+      await tap('Stop');
+      await tap('Yes, stop');
     };
     await tap('Start Glute bridge');
     await shot('07-run-ready');
     await page.waitForTimeout(3000);
     await shot('08-run-set');
-    await tap('Give up');
+    await tap('Stop');
     await shot('09-give-up');
-    await tap('Yes, give up');
+    await tap('Yes, stop');
     // Leaving the app cancels a run; the notice stays until the next tap.
     await tap('Side plank, today: to do');
     await tap('Start Side plank');

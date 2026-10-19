@@ -12,7 +12,7 @@ const sum = (list: Phase[]) => list.reduce((total, p) => total + p.seconds, 0);
 
 /** What to do right now, in a few words. */
 function cue(kind: Phase['kind'], left: number): string {
-  if (kind === 'set') return left > FINAL_SECONDS ? "Do your reps, don't leave the app" : 'Almost there!';
+  if (kind === 'set') return left > FINAL_SECONDS ? 'Do your reps, stay in the app' : 'Almost there!';
   return kind === 'rest' && left > FINAL_SECONDS ? 'Breathe and shake it out' : 'Get in position';
 }
 
@@ -55,7 +55,7 @@ function PhaseView({ exercise, steps, at, onDone, onFrozen, onGiveUp }: {
   return (
     <section className={`${s.screen} ${rest ? s.rest : ''}`}>
       <div className={s.top}>
-        <button className={`${c.btn} ${c.btnWhite} ${c.btnSmall}`} onClick={onGiveUp}>Give up</button>
+        <button className={`${c.btn} ${c.btnWhite} ${c.btnSmall}`} onClick={onGiveUp}>Stop</button>
         <div className={s.bar} role="progressbar" aria-label="Progress" aria-valuenow={Math.round((before / total) * 100)}>
           <div className={s.fill} style={bar as React.CSSProperties} />
         </div>
@@ -92,7 +92,7 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
 
   /** Leaving the app in any way cancels the run, like giving up. */
   function cancel() {
-    ui.getState().setNotice(`${name} cancelled: you left the app!`);
+    ui.getState().setNotice(`${name} stopped when you left the app. Start again anytime.`);
     ui.getState().setOverlay(null);
   }
 
@@ -131,10 +131,10 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
       {confirming && (
         <div className={sheet.backdrop}>
           <div className={`${sheet.sheet} ${sheet.confirm}`} role="dialog" aria-modal="true" aria-labelledby="give-up-title">
-            <h2 id="give-up-title" className={s.confirmTitle}>Give up {exercise.name}?</h2>
+            <h2 id="give-up-title" className={s.confirmTitle}>Stop {exercise.name}?</h2>
             <div className={sheet.buttons}>
               <button className={`${c.btn} ${c.btnWhite}`} onClick={() => setConfirming(false)}>Keep going</button>
-              <button className={c.btn} onClick={() => ui.getState().setOverlay(null)}>Yes, give up</button>
+              <button className={c.btn} onClick={() => ui.getState().setOverlay(null)}>Yes, stop</button>
             </div>
           </div>
         </div>

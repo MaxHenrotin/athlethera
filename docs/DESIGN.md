@@ -181,24 +181,25 @@ bar.
     on iPhone, menu › Install app on Android." A tap anywhere else, or on the pill again, closes it. Until the rules
     are opened once (`rulesSeen` in the save), the pill wears a blue "!" on its corner, so the player knows it can be
     tapped. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
-  - After a run cancelled by leaving the app, a light red notice above the path says "Bridge cancelled: you left the
-    app!" in big dark letters, centred, until the next tap.
+  - After a run cancelled by leaving the app, a light red notice above the path says "Bridge stopped when you left the
+    app. Start again anytime." in big dark letters, centred, until the next tap.
   - Beside each island, on the side it sways away from, a white voxel cloud floats in the sky, a little faded and
     behind the trail and the islands (`skyClouds`). It is drawn from the day, so it never moves.
   - Below the last island, the trail fades out.
-- **Run** (overlay): a "Give up" button, a progress bar over the whole run's time and the time left on it ("2:29").
+- **Run** (overlay): a "Stop" button, a progress bar over the whole run's time and the time left on it ("2:29").
   Below, one white card with the exercise's name as a big title ("Rest" during a rest) over its instruction, a
-  countdown ring, one dot per set (done, current, to do; screen readers get "Set 2 of 3") and a cue in big letters.
+  countdown ring (a brand arc on a white disc around the time), one dot per set (done in good green, current in
+  brand, to do in white; screen readers get "Set 2 of 3") and a cue in big letters.
   Every text is centred. The card sits halfway between the top bar and the ring, the cue halfway between the dots
   and the bottom. The bar and the ring move
   at an even pace (CSS animations, kept under reduced motion since they show the time). The cue says what to do:
-  "Get in position" to get ready, "Do your reps, don't leave the app" during a set, "Breathe and shake it out" during a
-  rest. During a rest the whole screen turns deep blue (`--brand-deep`) and the card adds "Up next: set 3 of 3" under its title. The last
-  3 seconds of every countdown stand out: one short beep each, the ring turns orange, the time gives way to one big
+  "Get in position" to get ready, "Do your reps, stay in the app" during a set, "Breathe and shake it out" during a
+  rest. During a rest the whole screen turns deep blue (`--brand-deep`) and the card adds "Up next: set 3 of 3" under its title; the bar fills in white there. The
+  last 3 seconds of every countdown stand out: one short beep each, the ring turns good green, the time gives way to one big
   digit that pops in, and the cue becomes "Almost there!" in a set or "Get in position" in a rest. A longer, higher
   beep and a vibration (where supported) mark the end. Sound goes through Web Audio, unlocked by the tap on ▶ (a
-  phone's silent mode can still mute it). "Give up" asks first ("Give up Bridge?", "Keep going" or "Yes,
-  give up"); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
+  phone's silent mode can still mute it). "Stop" asks first ("Stop Bridge?", "Keep going" or "Yes,
+  stop"); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
 - **Done** (overlay): "Bridge done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon on a white disc, each

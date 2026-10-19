@@ -137,10 +137,10 @@ describe('a run', () => {
     const set = () => screen.getByRole('img', { name: /^Set \d of 2$/ }).getAttribute('aria-label');
     expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
     expect(screen.getByText('Get in position')).toBeTruthy();
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Give up']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Stop']);
     await wait(3);
     expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
-    expect(screen.getByText("Do your reps, don't leave the app")).toBeTruthy();
+    expect(screen.getByText('Do your reps, stay in the app')).toBeTruthy();
     await wait(10);
     expect([title(), set()]).toEqual(['Rest', 'Set 2 of 2']);
     expect(screen.getByText('Up next: set 2 of 2')).toBeTruthy();
@@ -255,12 +255,12 @@ describe('a run', () => {
     await click(button('Collect rewards'));
     expect(flying()).toHaveLength(0);
   });
-  it('can be given up, and then counts for nothing', async () => {
+  it('can be stopped, and then counts for nothing', async () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
     await wait(5);
-    await click(button('Give up'));
-    await click(button('Yes, give up'));
+    await click(button('Stop'));
+    await click(button('Yes, stop'));
     expect(button('Bridge, today: to do')).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
   });
@@ -272,7 +272,7 @@ describe('a run', () => {
     await act(async () => {
       document.dispatchEvent(new Event('visibilitychange'));
     });
-    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app!');
+    expect(screen.getByRole('alert').textContent).toBe('Bridge stopped when you left the app. Start again anytime.');
     expect((await repo.load()).days).toEqual({});
     await click(screen.getByLabelText('Your path'));
     expect(screen.queryByRole('alert')).toBeNull();
@@ -284,7 +284,7 @@ describe('a run', () => {
     await act(async () => {
       window.dispatchEvent(new Event('blur'));
     });
-    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app!');
+    expect(screen.getByRole('alert').textContent).toBe('Bridge stopped when you left the app. Start again anytime.');
     expect(button('Bridge, today: to do')).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
   });
@@ -295,7 +295,7 @@ describe('a run', () => {
     // The system froze the page for a minute (no visibility or focus event), long enough for every countdown to end.
     vi.setSystemTime(Date.now() + 60_000);
     await wait(0);
-    expect(screen.getByRole('alert').textContent).toBe('Bridge cancelled: you left the app!');
+    expect(screen.getByRole('alert').textContent).toBe('Bridge stopped when you left the app. Start again anytime.');
     expect((await repo.load()).days).toEqual({});
   });
   it('asks the browser to warn before the page is closed', async () => {
