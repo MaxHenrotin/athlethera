@@ -89,12 +89,15 @@ in the code. The decisions below were taken on 2026-10-19.
   names keep "athlethera": the repo, the package, the Vercel URL, the IndexedDB database (renaming it would lose every
   save) and the `reward=athlethera` parameter of the Athlepolis link. Athlepolis's "Back to Athlethera" button is on
   their side: ask Max to rename it "Back to Floe".
-- Reward: the **Athlepolis chests stay** the real reward, and the contract does not change. The seal's ball is a
-  brand element (the seal holds it), not a second currency. Balls inside the chests are an idea for later
-  (`docs/IDEAS.md`).
+- Reward (revised the same day, with Max): the **Athlepolis link is removed**: it was a separate app, with its own
+  sign-in, for a reward that had little to do with the habit. Rewards live in the app instead, Duolingo-style but
+  rewarding regularity, never intensity. The streak and the currency stay two different things, as in Duolingo: the
+  **ball is the streak** ("keep the ball up"); the currency is open (proposal: **fish**, to buy seal costumes and
+  custom balls). Plan and ideas in `docs/IDEAS.md`.
 - Path: **voxel floes** for now: the island engine stays, coloured as ice, with snow piling up instead of trees.
   Round floes with the seal can come later.
 - Red: only for pain and safety. Missed days are neutral (a calm floe, a dot instead of a red cross) and the copy
   carries no guilt ("Stop", "One exercise a day keeps your streak going.").
-- Athlepolis's own chest screen (a big island with a running track) is off the Floe look, but it belongs to
-  Athlepolis: raise it with Max.
+- AI: show where AI will plug in (creating an exercise from the physio's description, help while doing one, a
+  visual of an exercise), even before it works, as "coming soon" entry points. Keep it framed as a prototype and
+  pointing back to the physio (see the medical-device and FADP note above).

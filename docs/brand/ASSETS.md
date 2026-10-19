@@ -48,12 +48,50 @@ Every SVG: optimised with SVGO, no embedded raster image, no font (text turned i
   `play` (▶, filled), `check` (✓), `plus` (+), `edit` (✎), and `stop` for the Stop button. Stroke 2, `currentColor`:
   colour them with CSS `color`. The streak keeps its coral ball in the StreakChip (`floe-ball.svg`).
 
-## Depending on open decisions (with Max)
+## Done since
 
-- [x] **The ball alone**, for the reward flying to the top bar, if the reward becomes the seal's ball (in place of, or
-  next to, the Athlepolis chest).
-  → `src/assets/brand/floe-ball.svg` (the ball mark may be enough)
-  Landed: the ball mark is the ball alone.
-- [ ] **The seal on a floe**, if the path moves from voxel floes to round floes with the seal on today's.
-  → `src/assets/mascot/seal-on-floe.svg`
-  Not needed as a separate file: every seal already sits on its floe (the light pill under it).
+- [x] **The ball alone**: `src/assets/brand/floe-ball.svg` (the ball mark). It is the streak's ball, and it flies from
+  the exercise's cube to the streak when the streak goes up (the Athlepolis chest is gone).
+- [x] **The seal on a floe**: not needed as a separate file, every seal already sits on its floe.
+
+## Next wave: in-app rewards (see `docs/IDEAS.md`)
+
+The currency is still to be named (proposal: fish). Same rules as above: SVG, SVGO, no raster, kebab-case. Reward
+art uses coral (rewards only).
+
+- [ ] **Currency icon** (fish): a 24 px icon in the icon set, and a coloured version for counters and rewards.
+  → `src/assets/icons/fish.svg` (stroke 2, `currentColor`), `src/assets/brand/fish.svg` (coloured, square viewBox)
+- [ ] **Floe chest**, closed and open (the bonus for today's goal), in the brand style, not the old wooden chest.
+  → `src/assets/brand/chest-closed.svg`, `chest-open.svg` (same square viewBox, so they swap in place)
+- [ ] **Ice block** (the streak freeze): an item for the shop, and an icon for a covered day on the path.
+  → `src/assets/brand/ice-block.svg`, `src/assets/icons/freeze.svg`
+- [ ] **Seal costumes**, to buy with the currency: each one a transparent overlay drawn on the seal's own viewBox
+  (`30 -5 220 220`) so it sits right on every state (hats, scarf, goggles, a swim cap, a medal...). Start with 4 to 6.
+  → `src/assets/mascot/costumes/<name>.svg`, plus a 96 px shop thumbnail each (`<name>-thumb.svg`)
+- [ ] **Custom balls**, to buy: variants of the ball mark on its viewBox (`0 0 120 120`), keeping the white highlight
+  arc (stripes, a beach ball, gold for a long streak...). Start with 4 to 6.
+  → `src/assets/brand/balls/<name>.svg`
+- [ ] **Streak milestones** (3, 7, 14, 30, 50, 100 days): a badge per milestone, or one badge with room for the number.
+  → `src/assets/brand/milestones/`
+
+## Next wave: AI entry points ("coming soon" for now)
+
+- [ ] **AI icon**: 24 px, stroke 2, `currentColor` (a sparkle or similar), used on every AI entry point.
+  → `src/assets/icons/ai.svg`
+- [ ] **Microphone icon**, for "describe the exercise out loud".
+  → `src/assets/icons/mic.svg`
+- [ ] **Seal for the AI coach**: a thinking or listening state (still never sad), for the CoachBubble and the
+  "coming soon" sheet.
+  → `src/assets/mascot/seal-thinking.svg`
+- [ ] **Exercise illustration library**, the reserve the AI picks from (and the fallback when there is no visual): one
+  flat illustration per common home physio exercise, in the Floe style, same framing and viewBox for all, a neutral
+  figure (not the seal). Start with about 20: glute bridge, clamshell, side plank, plank, calf raise, heel slide,
+  straight leg raise, wall sit, squat, lunge, bird dog, cat-cow, dead bug, shoulder external rotation with a band,
+  shoulder pendulum, wall push-up, chin tuck, hamstring stretch, quad stretch, ankle circles.
+  → `src/assets/exercises/<exercise>.svg`, with a short `src/assets/exercises/README.md` listing them and the body
+  area each one covers
+
+## Later: quests from the physio
+
+- [ ] **Quest icon** (a flag or a clipboard), 24 px, `currentColor`, and a "set by your physio" badge.
+  → `src/assets/icons/quest.svg`, `src/assets/brand/physio-badge.svg`
