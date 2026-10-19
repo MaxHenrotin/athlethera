@@ -23,4 +23,4 @@
 }
 
 .status { align-self: flex-start; margin-top: 6px; padding: 2px 10px; border: 2px solid var(--ink); border-radius: 10px; background: var(--stone); font: 800 13px var(--font-body); }
-.statusOn { background: var(--leaf); }
+.statusOn { background: var(--leaf); color: #fff; }

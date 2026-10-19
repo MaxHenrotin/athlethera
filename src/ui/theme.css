@@ -1,20 +1,46 @@
+/* Floe tokens, palette Océan (light). Keep in sync with docs/brand/tokens.json: theme.test.ts checks it. */
 :root {
-  --ink: #2a2340;
-  --paper: #fff8e6;
-  --muted: #8a86a0;
-  --sky: #8fd6ff;        /* the path's sky, page background, theme colour (as on Athlepolis) */
-  --sky-pale: #d9f2ff;
-  --teal: linear-gradient(#4fdcae, #2bb787); /* the play buttons, like Athlepolis's main button */
-  --mint-deep: #2f9e80;  /* rest screen, exercise summaries */
-  --leaf: #6ad04a;       /* done */
-  --stone: #d6d1e2;      /* switches off */
-  --sun: linear-gradient(#ffdf4d, #ffb81c); /* today, main buttons */
+  --ice: #EAF4FB;         /* page background, PWA theme colour */
+  --surface: #FFFFFF;     /* cards */
+  --floe: #CFE6F7;        /* soft fills */
+  --ink: #0E2A47;         /* text */
+  --ink-muted: #3B5673;   /* secondary text */
+  --brand: #2D5BFF;       /* primary actions */
+  --brand-deep: #1A3FCC;  /* press edge, pressed state */
+  --brand-soft: #DCE5FF;  /* soft brand fills */
+  --coral: #FF6B57;       /* rewards only */
+  --coral-soft: #FFE3DE;  /* reward backgrounds */
+  --coral-ink: #8A2416;   /* text on coral-soft */
+  --good: #0A7360;        /* positive feedback */
+  --adjust: #8F4E00;      /* "adjust" feedback */
+  --stop: #C42B2B;        /* the only red: pain and safety */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+  --press: 4px;           /* the solid edge under a button, gone while it is pressed */
+
+  /* The Athlethera names, mapped onto Floe while the screens move over one by one. Remove once nothing uses them. */
+  --paper: var(--ice);
+  --muted: var(--ink-muted);
+  --sky: var(--ice);
+  --sky-pale: var(--ice);
+  --teal: var(--brand);
+  --mint-deep: var(--brand-deep);
+  --leaf: var(--good);
+  --stone: var(--floe);
+  --sun: var(--brand-soft);
   --outline: 3px solid var(--ink);
   --font-display: 'Lilita One', system-ui, sans-serif;
   --font-body: 'Nunito', system-ui, sans-serif;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
+/*
+ * Dark theme: not designed into the app yet. When the Floe dark tokens land in docs/brand/tokens.json, redefine the
+ * colours above under `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ... } }` and again
+ * under `:root[data-theme="dark"]`, so a setting can force either theme.
+ */
 *, *::before, *::after { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 /* The visible viewport (iOS address bar) where supported. */

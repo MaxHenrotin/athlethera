@@ -146,7 +146,7 @@ bar.
 
 - **Path** (home tab): a top bar with the streak pill (🔥 and the number) on the left and, on the right, the "Chests
   earned today" button (wooden chest, text, earned/max) that links to Athlepolis. The top bar floats over the path,
-  which scrolls under the whole screen, so the islands pass under it. Under a light blue sky, the path is one floating
+  which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the path is one floating
   voxel island per day on a dashed white trail, scrolled so today is centred on open, with the date on a tag above
   each island ("Today" in yellow on ink).
   - An island is drawn from its day (`src/ui/island.ts`): a lumpy, random shape that never changes for that day, made
@@ -193,7 +193,7 @@ bar.
   and the bottom. The bar and the ring move
   at an even pace (CSS animations, kept under reduced motion since they show the time). The cue says what to do:
   "Get in position" to get ready, "Do your reps, don't leave the app" during a set, "Breathe and shake it out" during a
-  rest. During a rest the whole screen turns deep green and the card adds "Up next: set 3 of 3" under its title. The last
+  rest. During a rest the whole screen turns deep blue (`--brand-deep`) and the card adds "Up next: set 3 of 3" under its title. The last
   3 seconds of every countdown stand out: one short beep each, the ring turns orange, the time gives way to one big
   digit that pops in, and the cue becomes "Almost there!" in a set or "Get in position" in a rest. A longer, higher
   beep and a vibration (where supported) mark the end. Sound goes through Web Audio, unlocked by the tap on ▶ (a
@@ -232,12 +232,16 @@ bar.
 - Chunky game UI: 3 px ink outlines (`--ink`), solid bottom shadows that press down on tap, Lilita One for titles
   and Nunito for text, both bundled with `@fontsource` for offline use. Tokens are in `src/ui/theme.css`, shared
   button and card styles in `src/ui/components/chunky.module.css`.
-- Colours follow Athlepolis: a light blue sky (`--sky`, also the PWA theme colour) behind the path and the end screen,
-  a teal gradient (`--teal`) for the play buttons. The bottom bar is paper, the active tab a raised white button.
-  Paper (`--paper`) sits behind the lists and the runs, leaf green (`--leaf`) for done and the "Start" buttons, sun
-  yellow (`--sun`) for the main buttons, stone grey (`--stone`) for switches that are off, deep green (`--mint-deep`)
-  for the rest screen and the exercise summaries. The islands' grass, earth, ash and cloud colours live in
-  `PathScreen.tsx` (`PALETTE`).
+- Colours are the Floe palette "Océan" (light), as tokens in `src/ui/theme.css`: `--ice` (page background, also the
+  PWA theme colour), `--surface`, `--floe`, `--ink`, `--ink-muted`, `--brand`, `--brand-deep`, `--brand-soft`,
+  `--coral` (rewards only), `--coral-soft`, `--coral-ink`, `--good`, `--adjust`, `--stop` (the only red: pain and
+  safety), with the radii `--r-sm/md/lg/pill` (10, 16, 24, pill) and `--press`. Their source is
+  `docs/brand/tokens.json`, and `theme.test.ts` fails when the two differ. The dark theme is not designed in yet.
+  While the screens move to Floe, the old names still work as aliases: `--sky`, `--sky-pale` and `--paper` are ice,
+  `--teal` brand (play buttons, run progress), `--sun` brand-soft (main buttons), `--leaf` good (done, switches on),
+  `--stone` floe (switches off), `--mint-deep` brand-deep (rest screen, exercise times), `--muted` ink-muted. Some
+  colours are still written in the screens' CSS (the yellow "Today" and "New" tags, the red missed cube and "!", the
+  error text). The islands' grass, earth, ash and cloud colours live in `PathScreen.tsx` (`PALETTE`).
 - The path is the memorable part: a chain of floating voxel islands, like the world of Athlepolis, that come to life
   as exercises are done and die when a day is missed. Each island is five box-shadow layers (top, side, rock and the
   two rows under it) on zero-size elements, so even a long path stays light.
