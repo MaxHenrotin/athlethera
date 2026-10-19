@@ -1,4 +1,5 @@
-import { useSave, useUi } from '../state/StoreProvider';
+import { useEffect } from 'react';
+import { useApp, useSave, useToday, useUi } from '../state/StoreProvider';
 import { BottomNav } from '../ui/components/BottomNav';
 import { DoneScreen } from '../ui/screens/DoneScreen';
 import { ExerciseSheet } from '../ui/screens/ExerciseSheet';
@@ -12,6 +13,12 @@ export function App() {
   const status = useSave((x) => x.status);
   const error = useSave((x) => x.error);
   const { tab, overlay, editing } = useUi((u) => u);
+  const { save } = useApp();
+  const today = useToday();
+  // A new day may follow missed ones: an ice block covers them when it can.
+  useEffect(() => {
+    if (status === 'ready') void save.getState().coverMissedDays();
+  }, [save, status, today]);
   if (status === 'loading') return null;
   return (
     <main className={s.app}>

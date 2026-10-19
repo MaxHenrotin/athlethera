@@ -1,6 +1,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { dayKey, type Clock } from '../game/clock';
 import { removeExercise, saveExercise, setPlan, type Plan } from '../game/exercises';
+import { buyFreeze, coverMissedDays } from '../game/freeze';
 import { validateExercise } from '../game/run';
 import { createInitialState, type Exercise, type SaveState } from '../game/state';
 import { UnsupportedSaveVersionError, type SaveRepository } from '../persistence/repository';
@@ -21,6 +22,10 @@ export type SaveStoreState = {
   validateExercise(id: string): Promise<void>;
   /** Records that the rules were opened, so the streak drops its "!". */
   seeRules(): Promise<void>;
+  /** Buys an ice block with fish, when the rules allow. */
+  buyFreeze(): Promise<void>;
+  /** Covers the missed days before today with ice blocks, when that saves the streak (on load and each new day). */
+  coverMissedDays(): Promise<void>;
 };
 
 /** The save, backed by a repository: every change is one atomic read-modify-write, so a failed write loses nothing. */
@@ -50,13 +55,25 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
         fail(e, 'read');
         return;
       }
-      await change((s) => (s.firstDay ? null : { ...s, firstDay: today() }));
+      await change((s) => {
+        const started = s.firstDay ? s : { ...s, firstDay: today() };
+        const covered = coverMissedDays(started, today());
+        return covered === s ? null : covered;
+      });
     },
     saveExercise: (e, replaces, plan) => change((s) => saveExercise(s, e, replaces, today(), plan)),
     setPlan: (id, plan) => change((s) => setPlan(s, id, plan, today())),
     removeExercise: (id) => change((s) => removeExercise(s, id, today())),
     validateExercise: (id) => change((s) => validateExercise(s, id, clock.now())),
     seeRules: () => change((s) => (s.rulesSeen ? null : { ...s, rulesSeen: true })),
+    buyFreeze: () => change((s) => {
+      const bought = buyFreeze(s);
+      return bought === s ? null : bought;
+    }),
+    coverMissedDays: () => change((s) => {
+      const covered = coverMissedDays(s, today());
+      return covered === s ? null : covered;
+    }),
   }));
   return store;
 }

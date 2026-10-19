@@ -15,9 +15,9 @@ export const islandRadius = (count: number) => 72 + 12 * Math.max(count, 1);
 
 /**
  * How a day's island of ice looks: snowy and growing (an exercise done), quiet (a missed day: calm and bare, never
- * dead), bare and pale (today, nothing done yet), or a cloud (to come).
+ * dead), frozen (a missed day an ice block covered), bare and pale (today, nothing done yet), or a cloud (to come).
  */
-export type IslandMode = 'alive' | 'quiet' | 'neutral' | 'cloud';
+export type IslandMode = 'alive' | 'quiet' | 'frozen' | 'neutral' | 'cloud';
 
 /** What stands on an island, by the box it takes above its foot: width, height above, depth below (px). */
 export const BOX = {

@@ -1,4 +1,6 @@
 import { dayFish } from '../game/fish';
+import { MAX_FREEZES } from '../game/freeze';
+import { MILESTONES } from '../game/milestones';
 import { MAX_ACTIVE_EXERCISES } from '../game/schedule';
 import { createInitialState, STATE_VERSION, type DayRecord, type Exercise, type SaveState } from '../game/state';
 
@@ -84,5 +86,9 @@ export function migrate(stored: unknown): SaveState {
     planned: isObj(raw.planned) && isStr(raw.planned.day) && isStrList(raw.planned.ids) ? { day: raw.planned.day, ids: known(raw.planned.ids) } : null,
     rulesSeen: raw.rulesSeen === true,
     fish,
+    // Version 7 had no ice blocks and no badges.
+    freezes: isNum(raw.freezes) ? Math.max(0, Math.min(MAX_FREEZES, Math.floor(raw.freezes))) : 0,
+    frozen: isStrList(raw.frozen) ? raw.frozen : Array.isArray(raw.frozen) ? raw.frozen.filter(isStr) : [],
+    milestones: Array.isArray(raw.milestones) ? MILESTONES.filter((m) => (raw.milestones as unknown[]).includes(m)) : [],
   };
 }

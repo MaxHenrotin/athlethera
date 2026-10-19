@@ -1,0 +1,4 @@
+.balance { display: inline-flex; align-items: center; gap: 8px; font: 22px var(--font-display); font-variant-numeric: tabular-nums; }
+.balance img { width: 32px; height: 32px; }
+.detail { display: block; font: 400 13px/18px var(--font-body); color: var(--ink-muted); }
+.price { width: 20px; height: 20px; }

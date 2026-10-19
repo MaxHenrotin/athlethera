@@ -3,7 +3,9 @@ import ball from '../../assets/brand/floe-ball.svg';
 import fish from '../../assets/brand/fish.svg';
 import sealCelebrate from '../../assets/mascot/seal-celebrate.svg';
 import sealNeutral from '../../assets/mascot/seal-neutral.svg';
+import { milestoneBonus } from '../../game/milestones';
 import { useApp, useSave, useUi } from '../../state/StoreProvider';
+import { Badge } from '../components/Badge';
 import c from '../components/chunky.module.css';
 import s from './DoneScreen.module.css';
 
@@ -40,6 +42,9 @@ export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'a
             )}
             {rewards.goal > 0 && (
               <li className={s.reward}><img className={s.icon} src={chestOpen} alt="" />Today's goal: +{rewards.goal} fish</li>
+            )}
+            {rewards.milestone > 0 && (
+              <li className={s.reward}><Badge days={rewards.milestone} className={s.badge} />{rewards.milestone}-day badge: +{milestoneBonus(rewards.milestone)} fish</li>
             )}
           </ul>
           <button className={`${c.btn} ${c.btnReward} ${s.action}`} onClick={back}>Collect rewards</button>

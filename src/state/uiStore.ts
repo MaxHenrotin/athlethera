@@ -19,9 +19,9 @@ export type UiState = {
   /**
    * What the last run earned, which the path plays once: snow piling up on its day's island and, when it was the day's
    * `first` exercise, the ball flying to the streak, which goes up. `fish` is what the exercise paid, `goal` what the
-   * chest of the day's goal gave (0 when it did not open).
+   * chest of the day's goal gave (0 when it did not open), `milestone` the streak badge it earned (0 for none).
    */
-  rewards: { day: string; id: string; first: boolean; fish: number; goal: number } | null;
+  rewards: { day: string; id: string; first: boolean; fish: number; goal: number; milestone: number } | null;
   setTab(tab: Tab): void;
   setOverlay(overlay: Overlay | null): void;
   edit(id: string | null): void;

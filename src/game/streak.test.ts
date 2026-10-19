@@ -29,4 +29,8 @@ describe('currentStreak', () => {
   it('is 0 once a whole day was missed', () => {
     expect(currentStreak(days('2026-10-14'), '2026-10-16')).toBe(0);
   });
+  it('holds over a day an ice block covered, without counting it', () => {
+    expect(currentStreak(days('2026-10-13', '2026-10-14'), '2026-10-16', ['2026-10-15'])).toBe(2);
+    expect(streakOn(days('2026-10-14', '2026-10-16'), '2026-10-16', ['2026-10-15'])).toBe(2);
+  });
 });

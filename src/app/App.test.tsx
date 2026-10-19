@@ -68,15 +68,36 @@ describe('the path', () => {
     expect(within(progress()).getByText('1/1')).toBeTruthy();
     expect(screen.queryByRole('link')).toBeNull();
   });
-  it('shows the fish, and opens a shop that is coming soon', async () => {
-    await renderApp({ initial: stateWith({ active: [bridge], fish: 30 }) });
-    await click(fish(30));
+  it('shows the fish, and opens the shop: ice blocks now, the rest soon', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge], fish: 60 }) });
+    await click(fish(60));
     const shop = screen.getByRole('dialog', { name: 'Shop' });
     expect(within(shop).getByText(/Seal costumes/)).toBeTruthy();
     expect(within(shop).getByText(/Custom balls/)).toBeTruthy();
     expect(within(shop).getAllByText('Soon').length).toBe(2);
-    await click(within(shop).getByRole('button', { name: 'Got it' }));
+    expect(within(shop).getByText('0 of 2')).toBeTruthy();
+    await click(within(shop).getByRole('button', { name: 'Buy an ice block for 50 fish' }));
+    expect(within(shop).getByText('1 of 2')).toBeTruthy();
+    expect((within(shop).getByRole('button', { name: 'Buy an ice block for 50 fish' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(await repo.load()).toMatchObject({ fish: 10, freezes: 1 });
+    await click(within(shop).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
+    expect(fish(10)).toBeTruthy();
+  });
+  it('covers a missed day with an ice block when the app opens, so the streak holds', async () => {
+    const days = { '2026-10-13': rec(), '2026-10-14': rec() };
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge], firstDay: '2026-10-13', days, freezes: 1 }) });
+    expect(screen.getByLabelText('2 day streak')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Thu 15: frozen' })).toBeTruthy();
+    expect(await repo.load()).toMatchObject({ freezes: 0, frozen: ['2026-10-15'] });
+  });
+  it('shows the badges in the streak bubble, earned or not yet', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge], milestones: [3, 7] }) });
+    await click(button('0 day streak'));
+    const badges = within(screen.getByRole('list', { name: 'Badges' })).getAllByRole('listitem');
+    expect(badges.map((b) => b.getAttribute('aria-label'))).toEqual([
+      '3 days: earned', '7 days: earned', '14 days: not yet', '30 days: not yet', '50 days: not yet', '100 days: not yet',
+    ]);
   });
   it('shows what is left to do today', async () => {
     await renderApp({ initial: stateWith({ active: [bridge, exercise('b')] }) });
@@ -211,7 +232,7 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active: [bridge], days }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(rewards()).toEqual(['Streak +1', 'Snow piling up', '+10 fish', GOAL]);
+    expect(rewards()).toEqual(['Streak +1', 'Snow piling up', '+10 fish', GOAL, '7-day badge: +20 fish']);
     await click(button('Collect rewards'));
     expect(flying()).toHaveLength(1);
     fireEvent.animationEnd(flying()[0]);

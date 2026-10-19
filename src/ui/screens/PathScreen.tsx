@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import gold from '../../assets/brand/balls/gold.svg';
 import ball from '../../assets/brand/floe-ball.svg';
 import fish from '../../assets/brand/fish.svg';
-import scarf from '../../assets/mascot/costumes/scarf-thumb.svg';
+import iceBlock from '../../assets/brand/ice-block.svg';
 import wordmarkDark from '../../assets/brand/floe-wordmark-reverse.svg';
 import wordmark from '../../assets/brand/floe-wordmark.svg';
 import { pathDays, type ExerciseStatus, type PathDay } from '../../game/path';
@@ -11,8 +10,10 @@ import { currentStreak } from '../../game/streak';
 import { useApp, useSave, useToday, useUi } from '../../state/StoreProvider';
 import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
 import { Icon } from '../components/Icon';
-import { ComingSoon } from '../components/ComingSoon';
+import { MILESTONES } from '../../game/milestones';
+import { Badge } from '../components/Badge';
 import { FishCount } from '../components/FishCount';
+import { Shop } from '../components/Shop';
 import { StreakPill } from '../components/StreakPill';
 import { TodayProgress } from '../components/TodayProgress';
 import { dayLabel } from '../format';
@@ -28,8 +29,8 @@ const BUBBLE_HALF = 158;
 const REWARDS_MS = 5500;
 
 const STATUS: Record<ExerciseStatus, string> = { done: 'done', missed: 'missed', todo: 'to do', locked: 'locked' };
-const DAY_STATUS: Record<PathDay['status'], string> = { done: 'done', missed: 'missed', today: 'to do', locked: 'locked' };
-const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'quiet', today: 'neutral', locked: 'cloud' };
+const DAY_STATUS: Record<PathDay['status'], string> = { done: 'done', missed: 'missed', frozen: 'frozen', today: 'to do', locked: 'locked' };
+const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'quiet', frozen: 'frozen', today: 'neutral', locked: 'cloud' };
 
 /**
  * Each island is a floe: layers of voxels, the top, then the side and the ice below, showing at its lower edge, then
@@ -40,6 +41,7 @@ const PALETTE: Record<IslandMode, { top: [string, string]; side: string; base: s
   alive: { top: ['#bfe0f7', '#b4daf4'], side: '#8ec3ea', base: '#6ba2d0', under: ['#5a92c3', '#4c84b6'] },
   neutral: { top: ['#e4f0f9', '#dcebf6'], side: '#a9d3f0', base: '#7fb3dd', under: ['#6ba2d0', '#5a92c3'] },
   quiet: { top: ['#dce5ee', '#d5dfe9'], side: '#b9c8d7', base: '#9eb1c4', under: ['#91a5b9', '#8599ae'] },
+  frozen: { top: ['#f1f8fe', '#e3f0fa'], side: '#bfe0f7', base: '#9cc8ea', under: ['#8dbbe0', '#7eafd7'] },
   cloud: { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6', under: ['#c3cfdc', '#b8c5d3'] },
 };
 
@@ -102,7 +104,9 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
         <span key={key} className={`${cls} ${sprout ? s.sprout : ''}`} style={at(p)} aria-hidden="true" />
       ))}
       <span className={`${s.label} ${day.isToday ? s.todayLabel : ''} ${day.status === 'locked' ? s.lockedLabel : ''}`}
-        style={{ left: cx, top: cy - Math.round(r * SQUASH) - 34 }} aria-hidden="true">{label}</span>
+        style={{ left: cx, top: cy - Math.round(r * SQUASH) - 34 }} aria-hidden="true">
+        {day.status === 'frozen' && <img className={s.labelIce} src={iceBlock} alt="" />}{label}
+      </span>
       {day.exercises.map(({ id, status, fresh }, k) => {
         const name = exercises.find((e) => e.id === id)?.name ?? 'Exercise';
         const text = `${name}, ${day.isToday ? 'today' : dayLabel(day.day)}: ${STATUS[status]}`;
@@ -135,7 +139,7 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
 }
 
 /** The bubble under the streak: how the app works, and how to install it when it runs in a browser tab. */
-function Rules() {
+function Rules({ milestones }: { milestones: number[] }) {
   const installed = window.matchMedia('(display-mode: standalone)').matches;
   return (
     <div className={s.rules} role="dialog" aria-labelledby="rules-title">
@@ -147,11 +151,18 @@ function Rules() {
         </picture>{' '}
         works
       </h3>
+      <ul className={s.badges} aria-label="Badges">
+        {MILESTONES.map((m) => {
+          const earned = milestones.includes(m);
+          return <li key={m} aria-label={`${m} days: ${earned ? 'earned' : 'not yet'}`}><Badge days={m} earned={earned} /></li>;
+        })}
+      </ul>
       <ul className={s.rulesList}>
         <li><span className={`${s.ruleIcon} ${s.ruleArm}`}><Icon name="exercise" /></span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>❄️</span>Each exercise done piles up snow on today's island.</li>
         <li><img className={s.ruleIcon} src={fish} alt="" />It also gives 10 fish, 3 times a day. Finish all of today's to open a chest.</li>
-        <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going.</li>
+        <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.</li>
+        <li><img className={s.ruleIcon} src={iceBlock} alt="" />An ice block from the shop covers a missed day, so the streak holds.</li>
         <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="calendar" /></span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
         {!installed && (
@@ -171,7 +182,7 @@ export function PathScreen() {
   const today = useToday();
   const days = pathDays(state, today);
   const places = islandLayout(days.map((d) => d.exercises.length));
-  const streak = currentStreak(state.days, today);
+  const streak = currentStreak(state.days, today, state.frozen);
   /** The one bubble open: a cube's, or the rules under the streak. */
   const [open, setOpen] = useState<Open | 'rules' | null>(null);
   const [shop, setShop] = useState(false);
@@ -229,11 +240,8 @@ export function PathScreen() {
         <img className={s.flying} src={ball} alt="" onAnimationEnd={() => setLanded(true)}
           style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px` } as React.CSSProperties} />
       )}
-      {open === 'rules' && <Rules />}
-      {shop && (
-        <ComingSoon title="Shop" text="Spend your fish on the seal: costumes to dress it up, and balls of your own for your streak."
-          items={[{ label: 'Seal costumes', image: scarf }, { label: 'Custom balls', image: gold }]} onClose={() => setShop(false)} />
-      )}
+      {open === 'rules' && <Rules milestones={state.milestones} />}
+      {shop && <Shop onClose={() => setShop(false)} />}
       {notice && <p className={s.notice} role="alert" onClick={dismiss}>{notice}</p>}
       <div className={s.scroll} aria-label="Your path" onClick={dismiss}>
         <div className={s.column} style={{ height: last.top + last.height + TAIL }}>

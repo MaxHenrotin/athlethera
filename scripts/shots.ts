@@ -26,12 +26,12 @@ async function seedHistory(page: Page) {
     const ago = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return key(d); };
     const ex = (id: string, name: string, instruction: string, sets: number, seconds: number, restSeconds: number, addedAt: number) =>
       ({ id, name, instruction, sets, seconds, restSeconds, addedAt });
-    // 12 days ago to yesterday: one missed day, then 6 days in a row, so today is day 7.
+    // 12 days ago to yesterday: one day an ice block covered, then 6 days in a row, so today reaches the 7-day badge.
     const days: Record<string, unknown> = {};
     for (const n of [12, 11, 10, 9, 8]) days[ago(n)] = { done: ['a', 'b'] };
     for (const n of [6, 5, 4, 3, 2, 1]) days[ago(n)] = { done: n % 2 ? ['a'] : ['a', 'b', 'c'] };
     const state = {
-      version: 3, firstDay: ago(12), days,
+      version: 3, firstDay: ago(12), days, frozen: [ago(7)], milestones: [3],
       // Short sets on the last two, so a run reaches its rest and its end quickly.
       exercises: [
         ex('a', 'Glute bridge', 'Lie on your back, knees bent. Lift your hips and hold for 2 seconds.', 3, 30, 30, 1),
@@ -94,7 +94,7 @@ async function main() {
     await shot('04b-path-past');
     await tap(/fish, open the shop$/);
     await shot('04c-shop');
-    await tap('Got it');
+    await tap('Close');
     await tap(/^Exercises$/);
     await shot('05-exercises');
     await tap(/^Path$/);

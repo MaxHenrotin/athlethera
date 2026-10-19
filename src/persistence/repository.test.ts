@@ -30,6 +30,14 @@ describe('migrate', () => {
   it('keeps whether the rules were opened', () => {
     expect(migrate({ ...saved, rulesSeen: true }).rulesSeen).toBe(true);
   });
+  it('keeps the ice blocks, the days they covered and the badges', () => {
+    const kept = { ...saved, freezes: 2, frozen: ['2026-10-14'], milestones: [3, 7] };
+    expect(migrate(structuredClone(kept))).toEqual(kept);
+    expect(migrate({ ...saved, freezes: 9, frozen: [3], milestones: [4, 'x'] })).toMatchObject({ freezes: 2, frozen: [], milestones: [] });
+  });
+  it('reads a version 7 save: no ice block, no badge yet', () => {
+    expect(migrate({ ...saved, version: 7, freezes: undefined, frozen: undefined, milestones: undefined })).toEqual(saved);
+  });
   it('keeps the fish saved', () => {
     expect(migrate({ ...saved, fish: 35 }).fish).toBe(35);
     expect(migrate({ ...saved, fish: -3 }).fish).toBe(0);

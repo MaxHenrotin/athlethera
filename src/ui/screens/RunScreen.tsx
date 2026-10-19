@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { goalBonus } from '../../game/fish';
+import { milestoneBonus } from '../../game/milestones';
 import { phases, runOutcome, type Phase } from '../../game/run';
 import type { Exercise } from '../../game/state';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
@@ -128,9 +129,9 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
     if (outcome === 'counts') await save.getState().validateExercise(id);
     const after = save.getState().save;
     const goal = !before.days[today]?.goal && after.days[today]?.goal ? goalBonus(today) : 0;
-    ui.getState().setRewards(outcome === 'counts'
-      ? { day: today, id, first: !before.days[today], fish: after.fish - before.fish - goal, goal }
-      : null);
+    const milestone = after.milestones.find((m) => !before.milestones.includes(m)) ?? 0;
+    const fish = after.fish - before.fish - goal - milestoneBonus(milestone);
+    ui.getState().setRewards(outcome === 'counts' ? { day: today, id, first: !before.days[today], fish, goal, milestone } : null);
     ui.getState().setOverlay({ screen: 'done', id, outcome });
   }
   const next = () => (at + 1 < steps.length ? setAt(at + 1) : void finish());

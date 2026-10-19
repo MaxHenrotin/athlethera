@@ -37,6 +37,11 @@ describe('pathDays', () => {
     const done = pathDays({ ...fresh, days: { [TODAY]: rec(['n']) } }, TODAY)[2].exercises;
     expect(done.find((e) => e.id === 'n')).toEqual({ id: 'n', status: 'done', fresh: false });
   });
+  it('shows a missed day an ice block covered as frozen', () => {
+    const days = pathDays({ ...ab, frozen: ['2026-10-15'] }, TODAY);
+    expect(days[1]).toMatchObject({ day: '2026-10-15', status: 'frozen', exercises: [{ id: 'a', status: 'missed' }, { id: 'b', status: 'missed' }] });
+    expect(days[0].status).toBe('missed');
+  });
   it('locks the days to come, with the exercises they will have', () => {
     const days = pathDays(setPlan(ab, 'a', { today: true, next: false }, TODAY), TODAY);
     expect(days[3]).toMatchObject({ day: '2026-10-17', status: 'locked', exercises: [{ id: 'b', status: 'locked' }] });

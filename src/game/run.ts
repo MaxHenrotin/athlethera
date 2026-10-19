@@ -1,5 +1,6 @@
 import { dayKey } from './clock';
 import { exerciseFish, goalBonus, goalReached } from './fish';
+import { milestoneBonus, newMilestone } from './milestones';
 import { exercisesOn } from './schedule';
 import type { Exercise, SaveState } from './state';
 
@@ -38,7 +39,8 @@ export function runOutcome(state: SaveState, id: string, day: string, today: str
 
 /**
  * Records a finished run on the day of `now`. Only an exercise of that day, not yet validated, earns anything: its
- * fish, and the day's chest when it was the last exercise of the day still to do.
+ * fish, the day's chest when it was the last exercise of the day still to do, and a streak milestone's badge when it
+ * was the day's first.
  */
 export function validateExercise(state: SaveState, id: string, now: number): SaveState {
   const day = dayKey(now);
@@ -47,9 +49,11 @@ export function validateExercise(state: SaveState, id: string, now: number): Sav
   const done = [...(before?.done ?? []), id];
   const next = { ...state, days: { ...state.days, [day]: { done, goal: before?.goal ?? false } } };
   const chest = !next.days[day].goal && goalReached(next, day);
+  const milestone = before ? 0 : newMilestone(next, day);
   return {
     ...next,
     days: { ...next.days, [day]: { done, goal: next.days[day].goal || chest } },
-    fish: state.fish + exerciseFish(done.length) + (chest ? goalBonus(day) : 0),
+    fish: state.fish + exerciseFish(done.length) + (chest ? goalBonus(day) : 0) + milestoneBonus(milestone),
+    milestones: milestone ? [...state.milestones, milestone] : state.milestones,
   };
 }

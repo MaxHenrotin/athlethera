@@ -1,4 +1,4 @@
-export const STATE_VERSION = 7;
+export const STATE_VERSION = 8;
 
 /**
  * One version of a timed exercise: each set lasts `seconds`, and the player does as many good reps as they can in that
@@ -46,7 +46,13 @@ export interface SaveState {
   rulesSeen: boolean;
   /** The fish the player has, earned by exercises and chests, to spend in the shop. */
   fish: number;
+  /** Ice blocks held (0 to 2): each covers one missed day so the streak holds. */
+  freezes: number;
+  /** The missed days an ice block covered, in order. */
+  frozen: string[];
+  /** The streak milestones reached (3, 7, 14, 30, 50, 100 days), each badge earned once. */
+  milestones: number[];
 }
 
 export const createInitialState = (): SaveState =>
-  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0 });
+  ({ version: STATE_VERSION, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0, freezes: 0, frozen: [], milestones: [] });

@@ -17,7 +17,7 @@ streak. The rewards live in the app: snow piling up on the day's floe and the st
 The MVP is fully local: no backend, no account, no network calls, and one save in the browser's IndexedDB.
 
 Not in the MVP: backend and accounts, notifications, sharing with a physio, exercise videos, per-weekday schedules,
-streak freezes, sound.
+sound.
 
 ## 2. Rules (`src/game/`)
 
@@ -98,12 +98,28 @@ streak freezes, sound.
 - Today's goal is reached when every exercise of the day is done (`goalReached`, from `todayProgress`). The
   exercise that reaches it also opens the day's chest: 15, 20, 25 or 30 fish, drawn from the day (`goalBonus`), so the
   same every time. A day's chest opens once (`goal` in its record), even if an exercise joins the day afterwards.
-- The save keeps the balance (`fish`); `validateExercise` adds to it. Nothing spends fish yet: the shop is coming soon.
+- The save keeps the balance (`fish`); `validateExercise` adds to it, and the shop spends it.
+
+### Ice blocks (`freeze.ts`)
+
+- An ice block costs 50 fish (`FREEZE_PRICE`); the player holds 2 at most (`MAX_FREEZES`, `freezes` in the save).
+  `buyFreeze` refuses without the fish or the room.
+- Ice blocks are used on their own (`coverMissedDays`, when the app loads and when the day changes): the missed days
+  just before today are each covered by one, but only when that saves a streak (there is one, and ice blocks enough
+  for every missed day in a row). Otherwise none is spent. Covered days go to `frozen`.
+- A covered day keeps the streak going without counting in it (`streakOn`, `currentStreak`).
+
+### Milestones (`milestones.ts`)
+
+- Badges at 3, 7, 14, 30, 50 and 100 days of streak (`MILESTONES`), each earned once (`milestones` in the save), with
+  10, 20, 30, 50, 75 and 100 fish (`milestoneBonus`). The day's first exercise earns it when it brings the streak to a
+  milestone not earned yet.
 
 ### The path (`path.ts`)
 
 - One island per day, from `firstDay` to 21 days after today (`FUTURE_DAYS`). The path cannot be scrolled further.
-- Day statuses: `done` (an exercise validated that day, today included), `missed` (a past day without one), `today`
+- Day statuses: `done` (an exercise validated that day, today included), `missed` (a past day without one), `frozen`
+  (a missed day an ice block covered), `today`
   (nothing validated yet), `locked` (days to come).
 - Each day lists its exercises (those of its schedule entry, then any validated that day without being in it), each
   `done`, `missed` (a past day), `todo` (today) or `locked`.
@@ -129,7 +145,8 @@ bar.
   - Its look is the day's status. Today, before anything is done: pale ice and nothing on it. Once an exercise is done
     that day: bright ice blue, and for each exercise done an ice spire or a snow mound plus three white, blue or coral
     sparkles (drawn from the day and the exercise), so snow piles up on the floe as the day goes. A past day without
-    any: a calm grey-blue floe with nothing on it, never dead (missed days stay neutral). The days to come: white
+    any: a calm grey-blue floe with nothing on it, never dead (missed days stay neutral); one an ice block covered is
+    pale icy white, with the ice block on its date. The days to come: white
     clouds.
   - Each exercise of the day is a round-cornered cube standing on the island, with no outline: white with a blue ▶
     and hopping when it is still to do today, good green with ✓ once done, pale grey-blue with a small dot when a past
@@ -147,10 +164,13 @@ bar.
   - An exercise put on today today wears a small "New" tag (brand-deep on brand-soft) on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - A tap on the streak pill opens a bubble under it, "How Floe works", with a line behind each icon (💪, a
-    exercise icon, ❄️, the ball, blue ▶, calendar, install icon), titled with the Floe wordmark: "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
+    exercise icon, ❄️, the ball, blue ▶, calendar, install icon), titled with the Floe wordmark, then the six badges
+    (`Badge`: the coral badge, gold for 100, the number in its white disc; faded until earned; screen readers get "3
+    days: earned" or "7 days: not yet"), then: "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
     which ones.", "Each exercise done piles up snow on today's island.", "It also gives 10 fish, 3 times a day. Finish all of
     today's to open a chest.", "One exercise a
-    day keeps your streak going.", "Do each exercise to the end. Leaving the app
+    day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.", "An ice block from the shop covers a missed
+    day, so the streak holds.", "Do each exercise to the end. Leaving the app
     cancels it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
     (not once installed, `display-mode: standalone`), "Add Floe to your home screen: Share › Add to Home Screen
     on iPhone, menu › Install app on Android." A tap anywhere else, or on the pill again, closes it. Until the rules
@@ -161,9 +181,12 @@ bar.
   - Beside each island, on the side it sways away from, a white voxel cloud floats in the sky, a little faded and
     behind the trail and the islands (`skyClouds`). It is drawn from the day, so it never moves.
   - Below the last island, the trail fades out.
-  - The shop (from the fish counter) is a "coming soon" sheet: the happy seal, "Shop", what fish will buy, and "Seal
-    costumes" (the scarf thumbnail) and "Custom balls" (the gold ball) each tagged "Soon", then "Got it".
-    `ComingSoon` draws every such sheet; Escape or a tap outside closes it.
+  - The shop (from the fish counter, `Shop`): "Shop", the balance, then the ice block (what it does, "1 of 2" held,
+    and a coral Reward button with the fish and 50, greyed out without the fish or the room), "Seal costumes" (the
+    scarf thumbnail) and "Custom balls" (the gold ball) each tagged "Soon", and "Close". Escape or a tap outside closes
+    it.
+- `ComingSoon` draws the "coming soon" sheets: the seal, a title, what it will do, "Got it". Escape or a tap outside
+  closes it, without closing what is behind.
 - **AI, coming soon**: where AI will plug in is shown now, each a Quiet button that opens a `ComingSoon` sheet with
   the thinking seal and an "AI" tag (the AI icon), closed by "Got it" without closing what is behind. In the exercise
   editor, under its title: "Describe it" (microphone: "Describe it out loud", AI fills in the exercise from the
@@ -188,7 +211,8 @@ bar.
 - **Done** (overlay): the seal (`seal-celebrate` for a run that counted, `seal-neutral` otherwise) over "Bridge
   done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️) on a surface disc, each
   line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up", "+10 fish" (the fish, left out past
-  the 3rd exercise of the day) and "Today's goal: +20 fish" (the open chest, when this exercise opened the day's chest). Then a
+  the 3rd exercise of the day) and "Today's goal: +20 fish" (the open chest, when this exercise opened the day's chest) and "7-day badge: +20 fish" (the badge, when it
+  reached a milestone). Then a
   "Collect rewards" button (Floe's Reward button, coral) back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises count.") and "Back to path".
 - **Exercises** (second tab): "My exercises" with an "Add" button (plus icon) and a card per exercise, those of the next days
@@ -231,7 +255,7 @@ bar.
   as a CSS mask over `currentColor`, so they take the text colour and the theme. Only ❄️ (snow) and ✕ (close) are
   still characters. Rewards use the coloured art of `src/assets/brand/`: the ball, the fish, the chest (closed and
   open); the shop shows a costume thumbnail and a custom ball. The rest of the second wave (ice block, costumes on the
-  seal, milestone badges, exercise illustrations, quest icon) is not used yet.
+  seal, exercise illustrations, quest icon) is not used yet.
 - The seal (`src/assets/mascot/`) appears on the done screen, the empty Exercises tab, the rest card and the storage
   error, never sad. The wordmark (`src/assets/brand/`) titles the rules bubble, reversed in the dark theme.
 - Colours, radii and spacing are the Floe tokens of `docs/brand/floe-tokens.json`, written out as custom properties in
@@ -281,7 +305,7 @@ bar.
 
 ```ts
 {
-  version: 7,
+  version: 8,
   exercises: { id, name, instruction, sets, seconds, restSeconds, addedAt, replaces }[],  // every version ever saved
   list: string[],                       // the Exercises tab: current versions, active or paused
   schedule: Record<'YYYY-MM-DD', string[]>,  // the exercises of each day, from that key on
@@ -290,11 +314,14 @@ bar.
   planned: { day, ids } | null,        // today's exercises before the first change made today
   rulesSeen: boolean,                  // the rules were opened once: the streak drops its "!"
   fish: number,                        // the balance of fish
+  freezes: number,                     // ice blocks held, 0 to 2
+  frozen: string[],                    // the missed days an ice block covered
+  milestones: number[],                // the streak badges earned
 }
 ```
 
 `migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save if
-nothing is left). It also reads the older versions. Version 6 had no `goal` (false) and no `fish`: an older save is credited
+nothing is left). It also reads the older versions. Version 7 had no ice blocks and no badges. Version 6 had no `goal` (false) and no `fish`: an older save is credited
 with what its days' exercises would have paid (10 for each of the first 3 a day, no chests). Version 5 also kept the chests of each day (dropped). Version 4 had no `rulesSeen` (false). Version 3 had no `replaces` (none is known) and no `planned`.
 Version 2 had an `active` flag on each exercise and no schedule: every exercise goes in the list and the active ones
 (the first 7) are on every day since `firstDay`. Version 1 also had exercises counted in reps (dropped), the time per

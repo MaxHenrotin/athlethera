@@ -6,12 +6,15 @@ import type { SaveState } from './state';
 /** How many locked days the path shows after today. */
 export const FUTURE_DAYS = 21;
 
-export type DayStatus = 'done' | 'missed' | 'today' | 'locked';
+export type DayStatus = 'done' | 'missed' | 'frozen' | 'today' | 'locked';
 export type ExerciseStatus = 'done' | 'missed' | 'todo' | 'locked';
 
 export interface PathDay {
   day: string;
-  /** `done` once an exercise is validated that day (today included), `missed` for a past day without one. */
+  /**
+   * `done` once an exercise is validated that day (today included), `missed` for a past day without one, `frozen` for
+   * a missed day an ice block covered.
+   */
   status: DayStatus;
   isToday: boolean;
   /** The exercises of the day, then any validated that day without being one of them; `fresh` when put on today
@@ -30,7 +33,8 @@ export function pathDays(state: SaveState, today: string): PathDay[] {
     const ids = [...new Set([...exercisesOn(schedule, day), ...done])];
     const missing: ExerciseStatus = day < today ? 'missed' : isToday ? 'todo' : 'locked';
     const exercises = ids.map((id) => ({ id, status: done.includes(id) ? 'done' as const : missing, fresh: isToday && canLeaveToday(state, id, today) }));
-    const status: DayStatus = days[day] ? 'done' : day < today ? 'missed' : isToday ? 'today' : 'locked';
+    const past: DayStatus = state.frozen.includes(day) ? 'frozen' : 'missed';
+    const status: DayStatus = days[day] ? 'done' : day < today ? past : isToday ? 'today' : 'locked';
     list.push({ day, status, isToday, exercises });
   }
   return list;
