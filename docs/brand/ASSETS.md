@@ -51,7 +51,7 @@ Every SVG: optimised with SVGO, no embedded raster image, no font (text turned i
 ## Done since
 
 - [x] **The ball alone**: `src/assets/brand/floe-ball.svg` (the ball mark). It is the streak's ball, and it flies from
-  the exercise's cube to the streak when the streak goes up (the Athlepolis chest is gone).
+  the exercise's cube to the streak when the streak goes up.
 - [x] **The seal on a floe**: not needed as a separate file, every seal already sits on its floe.
 
 ## Next wave: in-app rewards (see `docs/IDEAS.md`)

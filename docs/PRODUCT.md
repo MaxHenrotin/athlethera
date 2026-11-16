@@ -85,12 +85,10 @@ in the code. The decisions below were taken on 2026-10-19.
 
 ### Decisions (2026-10-19)
 
-- Name: the app is **Floe** wherever a player sees it (the UI, the page title, the PWA manifest, the icons). Technical
-  names keep "athlethera": the repo, the package, the Vercel URL, the IndexedDB database (renaming it would lose every
-  save) and the `reward=athlethera` parameter of the Athlepolis link. Athlepolis's "Back to Athlethera" button is on
-  their side: ask Max to rename it "Back to Floe".
-- Reward (revised the same day, with Max): the **Athlepolis link is removed**: it was a separate app, with its own
-  sign-in, for a reward that had little to do with the habit. Rewards live in the app instead, Duolingo-style but
+- Name: the app is **Floe** wherever a player sees it (the UI, the page title, the PWA manifest). Technical names keep
+  "athlethera": the repo, the package, the Vercel URL and the IndexedDB database (renaming it would lose every save).
+  The app icon is still Athlethera's floating voxel island for now (Max, 2026-11-16).
+- Reward (revised the same day, with Max): rewards live in the app, Duolingo-style but
   rewarding regularity, never intensity. The streak and the currency stay two different things, as in Duolingo: the
   **ball is the streak** ("keep the ball up"); the currency is open (proposal: **fish**, to buy seal costumes and
   custom balls). Plan and ideas in `docs/IDEAS.md`.
@@ -98,6 +96,9 @@ in the code. The decisions below were taken on 2026-10-19.
   round SVG floes, with the seal on today's. The path is grouped in **stages** of the rehab or training: a stage is a
   stretch where the plan stays the same, so it works without AI; the physio names and explains them in their plan,
   and AI will name and explain them for players on their own (shown as coming soon).
+- Seasons (Max, 2026-11-16): the path alternates two worlds, a week each, changing on Mondays and the same for every
+  player: Floe's round floes, then Athlethera's floating voxel islands (grass, trees, bushes and flowers, a dead island
+  on a missed day, voxel clouds). The seal, the fish and every other reward stay the same in both.
 - Red: only for pain and safety. Missed days are neutral (a calm floe, a dot instead of a red cross) and the copy
   carries no guilt ("Stop", "One exercise a day keeps your streak going.").
 - AI: show where AI will plug in (creating an exercise from the physio's description, help while doing one, a

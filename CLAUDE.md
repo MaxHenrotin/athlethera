@@ -26,8 +26,7 @@ changes against its guardrails.
 
 ## Dev server
 - `npm run dev` keeps port 5174 (`strictPort`) because `npm run shots` expects it. The live app is
-  https://athlethera.vercel.app. The app used to link to the Athlepolis game for its rewards; that link was removed
-  (2026-10-19, with Max), and the rewards now live in the app.
+  https://athlethera.vercel.app.
 
 ## Pitfalls
 - Days follow the device's local time zone. Tests pin it to Europe/Brussels through the `npm test` script; running

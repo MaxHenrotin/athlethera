@@ -14,7 +14,7 @@ Things the owner liked but parked. None of them is built; `DESIGN.md` describes 
 - A safe minimum action when the player is tired or short of time: a shorter version of an exercise, or "later
   today", rather than nothing.
 
-## In-app rewards, Duolingo-style (next, after the Athlepolis link was removed)
+## In-app rewards, Duolingo-style
 
 Reward showing up, never intensity. The streak and the currency are two things, as in Duolingo.
 
