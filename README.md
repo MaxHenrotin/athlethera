@@ -2,7 +2,8 @@
 
 A mobile-first PWA that helps you do your physio exercises every day. A patient enters their physio's code and gets
 the plan the physio prepared (a demo code for now); a player on their own enters their exercises. Each exercise runs
-as timed sets, and the app runs the timers and the rests for you. Each day is an island on a Duolingo-style path
+as timed sets or sets of reps, and the app runs the timers and the rests for you (with a pause, and a stop for pain).
+Each day is an island on a Duolingo-style path
 grouped in stages, with the seal on today's and a cube per exercise. The path changes season every week. One week the
 islands are round floes of ice, where snow piles up for each exercise done and a missed day stays calm. The next they
 are floating voxel islands, which turn green and grow a tree or a bush and flowers for each exercise done, and stay

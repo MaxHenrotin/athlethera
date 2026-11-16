@@ -30,6 +30,14 @@ describe('migrate', () => {
   it('keeps whether the rules were opened', () => {
     expect(migrate({ ...saved, rulesSeen: true }).rulesSeen).toBe(true);
   });
+  it('keeps the exercises counted in reps, and the exercises stopped because of pain', () => {
+    const kept = { ...saved, exercises: [exercise('a', { seconds: 0, reps: 12 }), exercise('b')], days: { '2026-10-15': rec(['a', 'b'], false, ['b']) } };
+    expect(migrate(structuredClone(kept))).toEqual(kept);
+    expect(migrate({ ...saved, days: { '2026-10-15': { done: ['a'], goal: false, pain: ['b', 3] } } }).days['2026-10-15'].pain).toEqual([]);
+  });
+  it('reads a version 9 save: no exercise was stopped because of pain', () => {
+    expect(migrate({ ...saved, version: 9, days: { '2026-10-15': { done: ['a', 'b'], goal: false } } })).toEqual(saved);
+  });
   it('keeps the ice blocks, the days they covered and the badges', () => {
     const kept = { ...saved, freezes: 2, frozen: ['2026-10-14'], milestones: [3, 7] };
     expect(migrate(structuredClone(kept))).toEqual(kept);

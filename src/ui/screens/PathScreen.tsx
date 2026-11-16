@@ -32,7 +32,7 @@ const BUBBLE_HALF = 158;
 /** How long the path plays a run's rewards: the snow takes 5 s to pile up. */
 const REWARDS_MS = 5500;
 
-const STATUS: Record<ExerciseStatus, string> = { done: 'done', missed: 'missed', todo: 'to do', locked: 'locked' };
+const STATUS: Record<ExerciseStatus, string> = { done: 'done', pain: 'stopped because of pain', missed: 'missed', todo: 'to do', locked: 'locked' };
 const DAY_STATUS: Record<PathDay['status'], string> = { done: 'done', missed: 'missed', frozen: 'frozen', today: 'to do', locked: 'locked' };
 const STAGE_STATUS: Record<Stage['status'], string> = { past: 'done', now: 'under way', next: 'to come' };
 const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'quiet', frozen: 'frozen', today: 'neutral', locked: 'cloud' };
@@ -103,7 +103,7 @@ const Cross = () => (
     <path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
   </svg>
 );
-const ICONS = { todo: Play, done: Check, missed: Cross, locked: () => null };
+const ICONS = { todo: Play, done: Check, pain: Check, missed: Cross, locked: () => null };
 
 /** The trail through every island, and one step further, where it fades out. */
 function trail(places: IslandPlace[]): string {
@@ -219,7 +219,7 @@ function Rules({ milestones, look }: { milestones: number[]; look: Season }) {
         <li><img className={s.ruleIcon} src={fish} alt="" />It also gives 10 fish, 3 times a day. Finish all of today's to open a chest.</li>
         <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.</li>
         <li><img className={s.ruleIcon} src={iceBlock} alt="" />An ice block from the shop covers a missed day, so the streak holds.</li>
-        <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. Leaving the app cancels it.</li>
+        <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. You can pause it.</li>
         <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="calendar" /></span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
         {!installed && (
           <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="install" /></span>
@@ -233,7 +233,6 @@ function Rules({ milestones, look }: { milestones: number[]; look: Season }) {
 export function PathScreen() {
   const { save, ui } = useApp();
   const state = useSave((x) => x.save);
-  const notice = useUi((u) => u.notice);
   const rewards = useUi((u) => u.rewards);
   const today = useToday();
   const days = pathDays(state, today);
@@ -271,13 +270,8 @@ export function PathScreen() {
     return () => clearTimeout(id);
   }, [rewards, ui]);
 
-  function dismiss() {
-    setOpen(null);
-    if (notice) ui.getState().setNotice(null);
-  }
-
   function toggleRules() {
-    dismiss();
+    setOpen(null);
     if (open === 'rules') return;
     setOpen('rules');
     void save.getState().seeRules();
@@ -293,7 +287,7 @@ export function PathScreen() {
       <header className={s.hud}>
         <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed} unseen={!state.rulesSeen}
           open={open === 'rules'} onClick={toggleRules} ballRef={ballRef} />
-        <FishCount count={state.fish} bump={!!rewards?.fish || !!rewards?.goal} onClick={() => { dismiss(); setShop(true); }} />
+        <FishCount count={state.fish} bump={!!rewards?.fish || !!rewards?.goal} onClick={() => { setOpen(null); setShop(true); }} />
         <TodayProgress />
       </header>
       {flight && rewards?.first && !landed && (
@@ -307,8 +301,7 @@ export function PathScreen() {
           title={stageOpen.name ? `Stage ${stageOpen.index}: ${stageOpen.name}` : `Stage ${stageOpen.index}`}
           text={stageOpen.note ?? `A new stage starts each time your plan changes. Soon the AI will read your exercises and tell you what each stage works on, and why.`} />
       )}
-      {notice && <p className={s.notice} role="alert" onClick={dismiss}>{notice}</p>}
-      <div className={s.scroll} aria-label="Your path" onClick={dismiss}>
+      <div className={s.scroll} aria-label="Your path" onClick={() => setOpen(null)}>
         <div className={s.column} style={{ height: last.top + last.height + TAIL }}>
           {skyClouds(days.map((d) => d.day), places).map((c, i) => c.season === 'floes'
             ? <span key={i} className={s.cloud} style={{ left: c.x, top: c.y, scale: String(c.size) }} aria-hidden="true" />
@@ -325,7 +318,7 @@ export function PathScreen() {
             const place = places[days.findIndex((d) => d.day === st.from)];
             return place && place.stageTop !== null && (
               <button key={st.from} className={`${s.stage} ${s[`stage_${st.status}`]}`} style={{ top: place.stageTop + 12 }}
-                onClick={(ev) => { ev.stopPropagation(); dismiss(); setStageOpen(st); }}
+                onClick={(ev) => { ev.stopPropagation(); setOpen(null); setStageOpen(st); }}
                 aria-label={`Stage ${st.index}${st.name ? `: ${st.name}` : ''}, ${STAGE_STATUS[st.status]}`}>
                 <span className={s.stageNumber}>{st.index}</span>
                 {st.name ?? `Stage ${st.index}`}

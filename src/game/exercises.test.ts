@@ -33,6 +33,11 @@ describe('exerciseError', () => {
     expect(exerciseError(exercise('a', { sets: 1, seconds: 120 }))).toBeNull();
     expect(exerciseError(exercise('a', { sets: 2, seconds: 10, restSeconds: 100 }))).toBeNull();
   });
+  it('asks an exercise counted in reps for its reps, with no time to reach', () => {
+    expect(exerciseError(exercise('a', { sets: 3, seconds: 0, reps: 10, restSeconds: 0 }))).toBeNull();
+    expect(exerciseError(exercise('a', { seconds: 0, reps: 0 }))).toBe('Reps: from 1 to 999.');
+    expect(exerciseError(exercise('a', { seconds: 0, reps: 2.5 }))).toBe('Reps: from 1 to 999.');
+  });
 });
 
 describe('saveExercise', () => {

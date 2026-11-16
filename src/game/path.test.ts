@@ -29,6 +29,10 @@ describe('pathDays', () => {
     const done = pathDays({ ...ab, days: { [TODAY]: rec(['a']) } }, TODAY)[2];
     expect(done).toMatchObject({ status: 'done', isToday: true, exercises: [{ id: 'a', status: 'done' }, { id: 'b', status: 'todo' }] });
   });
+  it('tells an exercise stopped because of pain from one done to the end', () => {
+    const today = pathDays({ ...ab, days: { [TODAY]: rec(['a', 'b'], false, ['b']) } }, TODAY)[2];
+    expect(today.exercises).toMatchObject([{ id: 'a', status: 'done' }, { id: 'b', status: 'pain' }]);
+  });
   it('marks today\'s exercises that were put there today', () => {
     const fresh = saveExercise(ab, exercise('n'), null, TODAY, { today: true, next: true });
     expect(pathDays(fresh, TODAY)[2].exercises).toEqual([

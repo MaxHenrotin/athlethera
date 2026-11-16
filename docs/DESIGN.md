@@ -8,9 +8,9 @@ This file describes the app as it is now. Update it whenever a rule, a screen or
 ## 1. What it is
 
 Physio exercises only help if you do them every day, and most people stop after a week. Floe makes each
-exercise easy to start and worth finishing. Every exercise runs on a timer: you start it, the app plays the sets and
-the rests on its own, and you do as many good reps as you can until each set ends. There is no way to skip ahead, so
-an exercise only counts when it is done to the end. Each day with an exercise done extends a visible path and a
+exercise easy to start and worth finishing. An exercise is timed or counted in reps: you start it, the app plays the
+sets and the rests on its own, and you do your reps until each set ends (or you tap Done). You can pause, finish a
+set early, or stop because of pain, which counts too. Each day with an exercise done extends a visible path and a
 streak. The rewards live in the app: snow or plants on the day's island, fish, and the streak, kept up like the seal's
 ball.
 
@@ -49,13 +49,16 @@ sound.
 
 ### Exercises (`exercises.ts`, `schedule.ts`)
 
-- An exercise has a name, a short instruction, a number of sets, a length per set in seconds and a rest between sets
-  in seconds. Every exercise is timed: the player does as many good reps as they can in each set.
-- Limits: a name is required; sets 1 to 20; seconds per set 1 to 999; rest 0 to 600 s; whole numbers only. Texts are
-  trimmed. New exercises default to 3 sets of 30 s with 30 s rest.
-- A run lasts 2 min at least, sets and rests together (`MIN_EXERCISE_SECONDS`), so a day in the streak always takes a couple of
-  minutes in the app: "2 min at least in all." Exercises saved before this rule still run as they are, but saving a
-  change to one asks for the 2 min.
+- An exercise has a name, a short instruction, a number of sets and a rest between sets in seconds. It is either
+  timed, with a length per set in seconds (the player does as many good reps as they can in each set), or counted in
+  reps, with a number of reps per set (`reps`, its `seconds` then 0). Exercises saved before reps existed are timed.
+- Limits: a name is required; sets 1 to 20; seconds per set 1 to 999, or reps per set 1 to 999; rest 0 to 600 s;
+  whole numbers only. Texts are trimmed. New exercises default to timed, 3 sets of 30 s with 30 s rest (10 reps per
+  set in reps).
+- A timed run lasts 2 min at least, sets and rests together (`MIN_EXERCISE_SECONDS`), so a day in the streak takes a
+  couple of minutes in the app: "2 min at least in all." Exercises saved before this rule still run as they are, but
+  saving a change to one asks for the 2 min. How long reps take is up to the player, so an exercise counted in reps has
+  no such rule.
 - An exercise never changes once saved. Changing its settings saves a new version that replaces it in the list; past
   days keep the version they had. A version knows the one it replaced (`replaces`) and keeps the date the exercise
   was first added (`addedAt`).
@@ -81,22 +84,25 @@ sound.
 
 - There is no session. Each day, the player does the exercises they want, in any order, each one on its own, from
   the path.
-- A run of an exercise is a fixed series of countdowns (`phases`): 3 s to get ready (`READY_SECONDS`), then every
-  set, with a rest between two sets (none when the rest is 0 s). They play back to back. There is no pause, no skip
-  and no going back.
-- A run ends in one of two ways:
-  - the last set reaches zero (see below for what it does);
-  - the player gives up, or leaves the app (the page is hidden, or loses the focus: another app, another window or
-    tab, a locked screen, a closed tab, even a click in the browser's address bar): the run is cancelled and counts
-    for nothing. Exercises validated before stay validated. As a safety net, a countdown that notices it was frozen
-    for more than 3 s (the system paused the page without a word) cancels the run too, instead of validating it on
-    return.
-- A finished run counts only when it was started from today's island on an exercise of today not yet validated
-  (`runOutcome`): the exercise is validated for today (`validateExercise`). Any other run (an exercise already done
-  today, or one from another day, even if the same exercise is also on today) can be done but changes nothing.
-- A run lives only on screen; the save holds no running state. Reloading the page during a run cancels it too.
+- A run of an exercise is a fixed series of steps (`phases`): 3 s to get ready (`READY_SECONDS`), then every set, with
+  a rest between two sets (none when the rest is 0 s). They play back to back. A timed set is a countdown; a set
+  counted in reps has none and waits for the player to tap Done. Rests are always timed. There is no going back.
+- The player can pause at any step and resume where they paused. They can finish a timed set early: the rest of its
+  time is skipped and the run goes on to the rest (or ends after the last set), without being cancelled.
+- Leaving the app (another app or tab, a locked screen) changes nothing: the countdowns keep their time, measured on
+  the clock, and the run is where the time says when the player comes back.
+- A run ends in one of three ways:
+  - the last set ends (its countdown reaches zero, it is finished early, or Done is tapped);
+  - the player stops because of pain: it counts like a finished run, and the day's record remembers it (`pain`);
+  - the player gives up ("Stop"): the run is cancelled and counts for nothing. Exercises validated before stay
+    validated.
+- A finished run, or one stopped because of pain, counts only when it was started from today's island on an exercise
+  of today not yet validated (`runOutcome`): the exercise is validated for today (`validateExercise`). Any other run
+  (an exercise already done today, or one from another day, even if the same exercise is also on today) can be done
+  but changes nothing.
+- A run lives only on screen; the save holds no running state. Reloading or closing the page during a run loses it.
 - A day's record (`days[day]`) is created by its first validated exercise. It lists the exercises validated that day,
-  each once, and whether the day's goal was reached.
+  each once, whether the day's goal was reached, and which of them were stopped because of pain.
 
 ### Streak (`streak.ts`)
 
@@ -156,7 +162,7 @@ sound.
   (a missed day an ice block covered), `today`
   (nothing validated yet), `locked` (days to come).
 - Each day lists its exercises (those of its schedule entry, then any validated that day without being in it), each
-  `done`, `missed` (a past day), `todo` (today) or `locked`.
+  `done`, `pain` (done, but stopped because of pain), `missed` (a past day), `todo` (today) or `locked`.
 
 ## 3. Screens
 
@@ -176,6 +182,11 @@ bar.
     plan matches this code. Check it with your physio." Then "Your plan is ready": who set it, the stages numbered
     ("Starts today" or "From Mon 26", and how many exercises), "Free for you: your practice covers Floe." on
     good-soft, and "Start my plan". Each step has a Quiet "Back".
+  - Under the two choices, the privacy line (`PrivacyNote`): "🔒 Your data stays on this device." and a "What's
+    stored" link that opens "Your data", a sheet that says where the data lives (this browser, on this device; no
+    account, never sent anywhere), lists what the save holds (the exercises or the physio's plan and their name, the
+    days exercised and the stops for pain, the streak, fish, ice blocks and badges, how Floe is used and the goal) and
+    that clearing the site's data or removing Floe deletes it for good. "Got it", Escape or a tap outside closes it.
 - **Path** (home tab): a top bar with the streak chip (the coral ball and the number) on the left, then the fish counter (the coral fish and
   the number, a button that opens the shop) and today's progress (Floe's ProgressFloe: "Today", a floe track filled
   in brand, "1/3" and the Floe chest of today's goal, closed and faded until it opens), which is not a button. Under 380 px the word
@@ -210,7 +221,8 @@ bar.
     A past day without any: calm sage grass with nothing on it, never dead. One an ice block covered is the same pale
     icy white as a floe. The days to come are white voxel clouds.
   - Each exercise of the day is a round-cornered cube standing on the island, with no outline: white with a blue ▶
-    and hopping when it is still to do today, good green with ✓ once done, pale grey-blue with a muted cross when a past
+    and hopping when it is still to do today, good green with ✓ once done, orange with ✓ when stopped because of pain
+    (screen readers get "stopped because of pain"), pale grey-blue with a muted cross when a past
     day missed it (never red), a dashed outline on the days to come. Cubes stand at random spots (tried again until
     they all fit), so they never touch. Snow never hides them, but stands in front of them when they overlap (snow
     piling up).
@@ -231,14 +243,11 @@ bar.
     which ones.", "Each exercise done piles up snow on today's island." ("grows plants" in the islands' weeks), "It also gives 10 fish, 3 times a day. Finish all of
     today's to open a chest.", "One exercise a
     day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.", "An ice block from the shop covers a missed
-    day, so the streak holds.", "Do each exercise to the end. Leaving the app
-    cancels it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
+    day, so the streak holds.", "Do each exercise to the end. You can pause it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
     (not once installed, `display-mode: standalone`), "Add Floe to your home screen: Share › Add to Home Screen
     on iPhone, menu › Install app on Android." A tap anywhere else, or on the pill again, closes it. Until the rules
     are opened once (`rulesSeen` in the save), the pill wears a blue "!" on its corner, so the player knows it can be
     tapped. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
-  - After a run cancelled by leaving the app, a white notice above the path says "Bridge stopped when you left the
-    app. Start again anytime." in big dark letters, centred, until the next tap.
   - Beside each island, on the side it sways away from, a white cloud floats in the sky, a little faded and
     behind the trail and the islands (`skyClouds`): round in the floes' weeks, made of voxels (white on top, shaded
     underneath, in one of two shapes) in the islands' weeks. It is drawn from the day, so it never moves.
@@ -255,22 +264,29 @@ bar.
   editor, under its title: "Describe it" (microphone: "Describe it out loud", AI fills in the exercise from the
   physio's words) and "Make a visual" ("A picture of the move", from Floe's exercise library). In a run, under the
   instruction: "Ask the seal" (help on how to do it, pointing back to the physio); the run keeps going behind it.
-- **Run** (overlay): a "Stop" button (Floe's Stop: red outline and icon, never filled, never moving), a progress bar over the whole run's time and the time left on it ("2:29").
+- **Run** (overlay): a "Stop" button (Floe's Stop: red outline and icon, never filled, never moving), a progress bar
+  and the time left ("2:29"). For a timed exercise the bar fills over the whole run's time; for one counted in reps it
+  fills set by set, and there is no time left to show.
   Below, one white card with the picture of the move when the exercise has one (a physio's plan), the exercise's name as a big title ("Rest" during a rest) over its instruction, a
-  countdown ring (a brand arc on a white disc around the time), one dot per set (done in good green, current in
+  countdown ring (a brand arc on a white disc around the time; for a set counted in reps, the white disc with the
+  reps, "12 reps", and no countdown), one dot per set (done in good green, current in
   brand, to do in white; screen readers get "Set 2 of 3") and a cue in big letters.
   Every text is centred. The card sits halfway between the top bar and the ring, the cue halfway between the dots
-  and the bottom. The bar and the ring move
-  at an even pace (CSS animations, kept under reduced motion since they show the time). The cue says what to do:
-  "Get in position" to get ready, "Do your reps, stay in the app" during a set, "Breathe and shake it out" during a
-  rest. During a rest the whole screen turns deep blue (`--brand-deep`) and the card shows the resting seal (`seal-rest`) above "Rest" and adds "Up next: set 3 of 3" under its title; the bar fills in white there. The
+  and the bottom bar. The bottom bar stays in sight, even when the screen scrolls: "Pause" (Quiet; "Resume" as a
+  primary button while paused) next to "Finish set" for a timed set or "Done" for a set counted in reps (greyed out
+  while getting ready or paused, left out during a rest), then "Stop because of pain" (a Stop button) beside "Stop if
+  you feel unusual pain or symptoms, and see a health professional." The bar and the ring move
+  at an even pace (CSS animations, kept under reduced motion since they show the time), and hold still while paused.
+  The cue says what to do: "Get in position" to get ready, "Do your reps" during a set, "Breathe and shake it out"
+  during a rest, "Paused" while paused. During a rest the whole screen turns deep blue (`--brand-deep`) and the card shows the resting seal (`seal-rest`) above "Rest" and adds "Up next: set 3 of 3" under its title; the bar fills in white there. The
   last 3 seconds of every countdown stand out: one short beep each, the ring turns good green, the time gives way to one big
   digit that pops in, and the cue becomes "Almost there!" in a set or "Get in position" in a rest. A longer, higher
   beep and a vibration (where supported) mark the end. Sound goes through Web Audio, unlocked by the tap on ▶ (a
   phone's silent mode can still mute it). "Stop" asks first ("Stop Bridge?", "Keep going" as the primary button or "Yes,
-  stop" as a Stop button); the countdown keeps running behind the question. While a run is on screen, the app asks the browser to
-  keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
-  message; mobile browsers often skip it).
+  stop" as a Stop button); the countdown keeps running behind the question. "Stop because of pain" asks nothing: it
+  ends the run at once and goes to the done screen like a finished run. While a run is on screen, the app asks the
+  browser to keep the screen on (Wake Lock, where supported, taken again when the page comes back in sight) and to
+  warn before the tab is closed or reloaded (the browser's own message; mobile browsers often skip it).
 - **Done** (overlay): the seal (`seal-celebrate` for a run that counted, `seal-neutral` otherwise) over "Bridge
   done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️ or 🌱) on a surface disc, each
   line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up" ("Plants growing" in the islands' weeks), "+10 fish" (the fish, left out past
@@ -284,16 +300,19 @@ bar.
   when it is on the next days), and a big Quiet button with the edit icon, centred on the right. A paused exercise's card fades,
   except its edit button. Cards and the path's bubble share two pieces. On the left, a full-height floe-blue column:
   the timer icon over the whole run's time in m:ss ("2:30", sets and rests, getting ready aside), even for
-  a single set. Then the summary chips: "3 × 30 s" on brand-soft and the rest icon with "30 s", left out for a single set or
-  a rest of 0 s. Screen readers get "3 sets of 30 s, 30 s rest" and "2:30 in all". The empty state shows the encouraging seal
-  (`seal-encourage`) over "No exercises yet" and a big "Add" button.
+  a single set; for an exercise counted in reps, the exercise icon over the reps of all its sets ("36" over "reps").
+  Then the summary chips: "3 × 30 s" (or "3 × 12 reps") on brand-soft and the rest icon with "30 s", left out for a
+  single set or a rest of 0 s. Screen readers get "3 sets of 30 s, 30 s rest" (or "3 sets of 12 reps, 30 s rest") and
+  "2:30 in all" (or "36 reps in all"). The empty state shows the encouraging seal
+  (`seal-encourage`) over "No exercises yet" and a big "Add" button. The privacy line closes the tab.
 - **My plan** (a patient's second tab, named so in the bottom bar): "My plan", the physio badge with "Set by Alex
   Martin, Floe demo practice", then each stage under way or to come: its number on brand-soft, its name, "Now" (good
   green on good-soft) or "From Mon 26", the physio's note, and a card per exercise with its picture from the library,
   name, summary chips and instruction. No Add, no edit, no switches. At the bottom: "Your physio plans your
-  exercises. Something feels wrong? Stop and tell them."
-- **Exercise editor** (modal sheet): name, instruction, steppers for sets (steps of 1), seconds per set and rest
-  (steps of 5), then a box with the "Today" and "Next days" switches (both on for a new exercise). A "Today" the rules
+  exercises. Something feels wrong? Stop and tell them." and the privacy line.
+- **Exercise editor** (modal sheet): name, instruction, a "Time" or "Reps" choice (two options in one pill, the chosen
+  one in brand; screen readers get radio buttons), steppers for sets (steps of 1), seconds per set (steps of 5) or
+  reps per set (steps of 1), and rest (steps of 5), then a box with the "Today" and "Next days" switches (both on for a new exercise). A "Today" the rules
   lock is simply greyed out. Changed settings on an exercise done today add "Changes start tomorrow." Then Save, and
   for an existing exercise "Delete now" (when it may leave today) or "Delete from tomorrow", which asks first ("Delete
   X?", Cancel or "Yes, delete"). Errors show under the fields; "7 active exercises at most." when the switches go over
@@ -373,19 +392,19 @@ bar.
 - Components stay thin: they read the stores through `useSave`, `useUi` and `useToday` (the day key, re-read every
   30 s so the app turns over at midnight) and call store actions.
 
-### Save format (version 9)
+### Save format (version 10)
 
 ```ts
 {
-  version: 9,
+  version: 10,
   mode: 'patient' | 'solo' | null,     // how the app is used; null shows the welcome screen
   goal: 'rehab' | 'strength' | 'mobility' | 'habit' | null,  // a solo player's goal
   physio: { name, practice } | null,   // who set a patient's plan
   stageNotes: Record<'YYYY-MM-DD', { name, note }>,  // the physio's stages, by their first day
-  exercises: { id, name, instruction, sets, seconds, restSeconds, addedAt, replaces, illustration?, prescribed? }[],  // every version ever saved
+  exercises: { id, name, instruction, sets, seconds, reps?, restSeconds, addedAt, replaces, illustration?, prescribed? }[],  // every version ever saved; reps: counted in reps (seconds 0)
   list: string[],                       // the Exercises tab: current versions, active or paused
   schedule: Record<'YYYY-MM-DD', string[]>,  // the exercises of each day, from that key on
-  days: Record<'YYYY-MM-DD', { done: string[], goal: boolean }>,
+  days: Record<'YYYY-MM-DD', { done: string[], goal: boolean, pain: string[] }>,  // pain: the exercises of done stopped because of pain
   firstDay: 'YYYY-MM-DD' | null,       // set on the first load
   planned: { day, ids } | null,        // today's exercises before the first change made today
   rulesSeen: boolean,                  // the rules were opened once: the streak drops its "!"
@@ -397,7 +416,8 @@ bar.
 ```
 
 `migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save if
-nothing is left). It also reads the older versions. Version 8 had one way to use the app: it reads as a player on
+nothing is left). It also reads the older versions. Version 9 had no exercise counted in reps and no stop for pain
+(`pain` empty). Version 8 had one way to use the app: it reads as a player on
 their own (`mode` 'solo', no goal, no physio). Version 7 had no ice blocks and no badges. Version 6 had no `goal` (false) and no `fish`: an older save is credited
 with what its days' exercises would have paid (10 for each of the first 3 a day, no chests). Version 5 also kept the chests of each day (dropped). Version 4 had no `rulesSeen` (false). Version 3 had no `replaces` (none is known) and no `planned`.
 Version 2 had an `active` flag on each exercise and no schedule: every exercise goes in the list and the active ones

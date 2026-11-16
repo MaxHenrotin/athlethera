@@ -14,7 +14,7 @@ export interface Phase {
   set: number;
 }
 
-/** The countdowns of one run of an exercise, played back to back with no way to pause or skip. */
+/** The steps of one run of an exercise, back to back. A set counted in reps has no countdown (0 seconds). */
 export function phases(e: Exercise): Phase[] {
   const list: Phase[] = [{ kind: 'ready', seconds: READY_SECONDS, set: 1 }];
   for (let set = 1; set <= e.sets; set++) {
@@ -24,7 +24,7 @@ export function phases(e: Exercise): Phase[] {
   return list;
 }
 
-/** How long a run of `e` lasts, getting ready aside. */
+/** How long a run of a timed `e` lasts, getting ready aside (only its rests for one counted in reps). */
 export const exerciseSeconds = (e: Exercise) =>
   phases(e).reduce((sum, p) => sum + (p.kind === 'ready' ? 0 : p.seconds), 0);
 
@@ -38,21 +38,22 @@ export function runOutcome(state: SaveState, id: string, day: string, today: str
 }
 
 /**
- * Records a finished run on the day of `now`. Only an exercise of that day, not yet validated, earns anything: its
- * fish, the day's chest when it was the last exercise of the day still to do, and a streak milestone's badge when it
- * was the day's first.
+ * Records a finished run on the day of `now`, or one stopped because of `pain`, which counts the same. Only an exercise
+ * of that day, not yet validated, earns anything: its fish, the day's chest when it was the last exercise of the day
+ * still to do, and a streak milestone's badge when it was the day's first.
  */
-export function validateExercise(state: SaveState, id: string, now: number): SaveState {
+export function validateExercise(state: SaveState, id: string, now: number, pain = false): SaveState {
   const day = dayKey(now);
   if (runOutcome(state, id, day, day) !== 'counts') return state;
   const before = state.days[day];
   const done = [...(before?.done ?? []), id];
-  const next = { ...state, days: { ...state.days, [day]: { done, goal: before?.goal ?? false } } };
+  const painful = [...(before?.pain ?? []), ...(pain ? [id] : [])];
+  const next = { ...state, days: { ...state.days, [day]: { done, goal: before?.goal ?? false, pain: painful } } };
   const chest = !next.days[day].goal && goalReached(next, day);
   const milestone = before ? 0 : newMilestone(next, day);
   return {
     ...next,
-    days: { ...next.days, [day]: { done, goal: next.days[day].goal || chest } },
+    days: { ...next.days, [day]: { ...next.days[day], goal: next.days[day].goal || chest } },
     fish: state.fish + exerciseFish(done.length) + (chest ? goalBonus(day) : 0) + milestoneBonus(milestone),
     milestones: milestone ? [...state.milestones, milestone] : state.milestones,
   };

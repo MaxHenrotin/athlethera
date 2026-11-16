@@ -17,6 +17,7 @@ describe('exerciseSummary', () => {
   });
   it('leaves the rest out of a single set', () => {
     expect(exerciseSummary(exercise('a', { sets: 1, seconds: 90 }))).toBe('1 set of 90 s');
+    expect(exerciseSummary(exercise('a', { seconds: 0, reps: 12 }))).toBe('3 sets of 12 reps, 30 s rest');
   });
 });
 

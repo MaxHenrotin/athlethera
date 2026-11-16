@@ -16,6 +16,9 @@ describe('phases', () => {
       { kind: 'set', seconds: 45, set: 2 },
     ]);
   });
+  it('gives the sets of an exercise counted in reps no countdown', () => {
+    expect(phases(exercise('a', { sets: 2, seconds: 0, reps: 10, restSeconds: 20 })).map((p) => p.seconds)).toEqual([READY_SECONDS, 0, 20, 0]);
+  });
   it('leaves out a rest of 0 seconds', () => {
     expect(phases(exercise('a', { sets: 2, seconds: 10, restSeconds: 0 })).map((p) => p.kind)).toEqual(['ready', 'set', 'set']);
   });
@@ -30,11 +33,16 @@ describe('exerciseSeconds', () => {
 
 describe('validateExercise', () => {
   it('starts today\'s record with the exercise', () => {
-    expect(validate(base, 'a').days[TODAY]).toEqual({ done: ['a'], goal: false });
+    expect(validate(base, 'a').days[TODAY]).toEqual({ done: ['a'], goal: false, pain: [] });
   });
   it('adds each other exercise once, in the order they were done', () => {
-    expect(validate(base, 'a', 'b').days[TODAY]).toEqual({ done: ['a', 'b'], goal: false });
-    expect(validate(base, 'a', 'b', 'c', 'd').days[TODAY]).toEqual({ done: ['a', 'b', 'c', 'd'], goal: true });
+    expect(validate(base, 'a', 'b').days[TODAY]).toEqual({ done: ['a', 'b'], goal: false, pain: [] });
+    expect(validate(base, 'a', 'b', 'c', 'd').days[TODAY]).toEqual({ done: ['a', 'b', 'c', 'd'], goal: true, pain: [] });
+  });
+  it('counts an exercise stopped because of pain as done, and remembers why it stopped', () => {
+    const s = validateExercise(validate(base, 'a'), 'b', at(16), true);
+    expect(s.days[TODAY]).toEqual({ done: ['a', 'b'], goal: false, pain: ['b'] });
+    expect(s.fish).toBe(validate(base, 'a', 'b').fish);
   });
   it('gives nothing more for an exercise done again', () => {
     const once = validate(base, 'a');

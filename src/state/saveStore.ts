@@ -23,8 +23,8 @@ export type SaveStoreState = {
   saveExercise(e: Exercise, replaces: string | null, plan: Plan): Promise<void>;
   setPlan(id: string, plan: Plan): Promise<void>;
   removeExercise(id: string): Promise<void>;
-  /** Records a finished run of the exercise today. */
-  validateExercise(id: string): Promise<void>;
+  /** Records a finished run of the exercise today, or one stopped because of `pain`. */
+  validateExercise(id: string, pain?: boolean): Promise<void>;
   /** Records that the rules were opened, so the streak drops its "!". */
   seeRules(): Promise<void>;
   /** Buys an ice block with fish, when the rules allow. */
@@ -74,7 +74,7 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
     saveExercise: (e, replaces, plan) => change((s) => saveExercise(s, e, replaces, today(), plan)),
     setPlan: (id, plan) => change((s) => setPlan(s, id, plan, today())),
     removeExercise: (id) => change((s) => removeExercise(s, id, today())),
-    validateExercise: (id) => change((s) => validateExercise(s, id, clock.now())),
+    validateExercise: (id, pain) => change((s) => validateExercise(s, id, clock.now(), pain)),
     seeRules: () => change((s) => (s.rulesSeen ? null : { ...s, rulesSeen: true })),
     buyFreeze: () => change((s) => {
       const bought = buyFreeze(s);

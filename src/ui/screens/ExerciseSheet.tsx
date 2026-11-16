@@ -46,8 +46,10 @@ export function ExerciseSheet({ id }: { id: string }) {
   const leavesNow = !!existing && canLeaveToday(state, id, today);
   const [name, setName] = useState(start.name);
   const [instruction, setInstruction] = useState(start.instruction);
+  const [mode, setMode] = useState<'time' | 'reps'>(start.reps === undefined ? 'time' : 'reps');
   const [sets, setSets] = useState(String(start.sets));
-  const [seconds, setSeconds] = useState(String(start.seconds));
+  const [seconds, setSeconds] = useState(String(start.seconds || NEW.seconds));
+  const [reps, setReps] = useState(String(start.reps ?? 10));
   const [rest, setRest] = useState(String(start.restSeconds));
   const [error, setError] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -56,11 +58,12 @@ export function ExerciseSheet({ id }: { id: string }) {
   const close = () => ui.getState().edit(null);
 
   const draft: Exercise = {
-    id: newId(), name, instruction, sets: Number(sets), seconds: Number(seconds), restSeconds: Number(rest),
+    id: newId(), name, instruction, sets: Number(sets), restSeconds: Number(rest),
+    ...(mode === 'time' ? { seconds: Number(seconds) } : { seconds: 0, reps: Number(reps) }),
     addedAt: existing?.addedAt ?? clock.now(), replaces: existing ? id : null,
   };
   const changed = !existing || name.trim() !== start.name || instruction.trim() !== start.instruction
-    || draft.sets !== start.sets || draft.seconds !== start.seconds || draft.restSeconds !== start.restSeconds;
+    || draft.sets !== start.sets || draft.seconds !== start.seconds || draft.reps !== start.reps || draft.restSeconds !== start.restSeconds;
 
   async function submit(ev: React.FormEvent) {
     ev.preventDefault();
@@ -114,8 +117,17 @@ export function ExerciseSheet({ id }: { id: string }) {
               <textarea rows={2} value={instruction} maxLength={160} placeholder="How to do it, in a few words"
                 onChange={(e) => setInstruction(e.target.value)} />
             </label>
+            <div className={s.mode} role="radiogroup" aria-label="Each set">
+              {(['time', 'reps'] as const).map((m) => (
+                <button key={m} type="button" role="radio" aria-checked={mode === m} className={mode === m ? s.modeOn : ''} onClick={() => setMode(m)}>
+                  {m === 'time' ? 'Time' : 'Reps'}
+                </button>
+              ))}
+            </div>
             <Stepper label="Sets" value={sets} step={1} onChange={setSets} />
-            <Stepper label="Seconds per set" value={seconds} step={5} onChange={setSeconds} />
+            {mode === 'time'
+              ? <Stepper label="Seconds per set" value={seconds} step={5} onChange={setSeconds} />
+              : <Stepper label="Reps per set" value={reps} step={1} onChange={setReps} />}
             <Stepper label="Rest (seconds)" value={rest} step={5} onChange={setRest} />
             <div className={s.plan}>
               <div className={s.switches}>

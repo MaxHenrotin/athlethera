@@ -25,7 +25,7 @@
 
 .target { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .ring {
-  --size: min(320px, 34dvh, calc(100vw - 80px)); position: relative; width: var(--size); height: var(--size); border-radius: 50%;
+  --size: min(320px, 30dvh, calc(100vw - 80px)); position: relative; width: var(--size); height: var(--size); border-radius: 50%;
   background: var(--surface);
 }
 .dial { position: absolute; inset: 0; width: 100%; height: 100%; rotate: -90deg; }
@@ -46,6 +46,26 @@
 @keyframes count { from { scale: 1.5; opacity: .4; } }
 
 .cue { font: min(26px, 6.5vw)/1.1 var(--font-display); text-wrap: balance; }
+/* A set counted in reps: the reps in the ring, with no countdown. */
+.reps { align-content: center; gap: 0; line-height: 1; }
+.repsWord { font-size: 20px; }
+/* Pause and the end of a set, side by side. */
+.controls { display: flex; gap: 10px; }
+/* While paused, the bar and the ring hold where they are. */
+.paused .fill, .paused .arc { animation-play-state: paused; }
+/*
+ * The controls, then the safety exit with what to do about the pain: always in sight, at the bottom even when the
+ * screen scrolls.
+ */
+.footer {
+  position: sticky; bottom: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  width: calc(100% + 32px); margin: 0 -16px calc(-20px - var(--safe-b)); padding: 10px 16px calc(12px + var(--safe-b));
+  background: var(--ice);
+}
+.rest .footer { background: var(--brand-deep); }
+.pain { display: flex; align-items: center; gap: 12px; text-align: left; }
+.pain > button { flex: none; }
+.safety { max-width: 260px; font: 700 13px/1.35 var(--font-body); }
 .instruction { margin-top: 6px; font: 800 19px/1.35 var(--font-body); }
 /* Where AI will help: coming soon. The run keeps going behind it. */
 .ask { margin-top: 10px; }

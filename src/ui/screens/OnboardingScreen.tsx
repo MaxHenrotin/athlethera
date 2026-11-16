@@ -11,6 +11,7 @@ import { useApp, useToday } from '../../state/StoreProvider';
 import c from '../components/chunky.module.css';
 import { ComingSoon } from '../components/ComingSoon';
 import { Icon } from '../components/Icon';
+import { PrivacyNote } from '../components/Privacy';
 import { dayLabel } from '../format';
 import { illustrationUrl } from '../illustrations';
 import s from './OnboardingScreen.module.css';
@@ -72,6 +73,7 @@ export function OnboardingScreen() {
                 <span>Rehab, strength, flexibility: you set your exercises.</span>
               </span>
             </button>
+            <PrivacyNote />
           </>
         )}
         {step.at === 'solo' && (

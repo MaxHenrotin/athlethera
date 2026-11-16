@@ -52,16 +52,17 @@ function fromV2(raw: Record<string, unknown>) {
 const fromV3 = (raw: Record<string, unknown>) => ({ ...raw, exercises: objects(raw.exercises).map((e) => ({ ...e, replaces: null })) });
 
 /** Copies only the current fields, so nothing left from an older version stays in the save. */
-const exercise = ({ id, name, instruction, sets, seconds, restSeconds, addedAt, replaces, illustration, prescribed }: Exercise): Exercise => ({
-  id, name, instruction, sets, seconds, restSeconds, addedAt, replaces,
+const exercise = ({ id, name, instruction, sets, seconds, reps, restSeconds, addedAt, replaces, illustration, prescribed }: Exercise): Exercise => ({
+  id, name, instruction, sets, seconds, ...(isNum(reps) ? { reps } : {}), restSeconds, addedAt, replaces,
   ...(isStr(illustration) ? { illustration } : {}), ...(prescribed === true ? { prescribed } : {}),
 });
 const GOALS: Goal[] = ['rehab', 'strength', 'mobility', 'habit'];
 /**
  * Version 5 to 6 needs no step of its own: copying only `done` drops the chests each day used to record. Version 6 to
- * 7: no goal was reached yet (`goal` false).
+ * 7: no goal was reached yet (`goal` false). Version 9 to 10: no exercise was stopped because of pain.
  */
-const dayRecord = ({ done, goal }: DayRecord): DayRecord => ({ done, goal: goal === true });
+const dayRecord = ({ done, goal, pain }: DayRecord): DayRecord =>
+  ({ done, goal: goal === true, pain: Array.isArray(pain) ? pain.filter((id) => isStr(id) && done.includes(id)) : [] });
 
 /** Validates unknown stored data, from this version or an older one. Anything unreadable is dropped (a fresh state if
  *  nothing is left); a newer version throws. */

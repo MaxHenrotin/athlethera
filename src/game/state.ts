@@ -1,8 +1,9 @@
-export const STATE_VERSION = 9;
+export const STATE_VERSION = 10;
 
 /**
- * One version of a timed exercise: each set lasts `seconds`, and the player does as many good reps as they can in that
- * time. A version never changes: editing an exercise saves a new version, so past days keep the one they had.
+ * One version of an exercise. A timed one: each set lasts `seconds`, and the player does as many good reps as they can
+ * in that time. One counted in reps: each set is `reps` reps, with no countdown, and ends when the player says it is
+ * done. A version never changes: editing an exercise saves a new version, so past days keep the one they had.
  */
 export interface Exercise {
   id: string;
@@ -10,8 +11,10 @@ export interface Exercise {
   /** A short how-to shown while the exercise runs. */
   instruction: string;
   sets: number;
-  /** Length of one set. */
+  /** Length of one set; 0 for an exercise counted in reps. */
   seconds: number;
+  /** Reps of one set, for an exercise counted in reps (none for a timed one). */
+  reps?: number;
   /** Rest between two sets, in seconds. */
   restSeconds: number;
   /** When the exercise was first added; its later versions keep it. The list is sorted on it. */
@@ -39,6 +42,8 @@ export interface DayRecord {
   done: string[];
   /** Whether that day's goal was reached (every exercise of the day done): its chest opened, once. */
   goal: boolean;
+  /** The exercises of `done` the player stopped because of pain: they count as done. */
+  pain: string[];
 }
 
 export interface SaveState {

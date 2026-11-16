@@ -12,9 +12,12 @@ const inRange = (n: number, min: number, max: number) => Number.isInteger(n) && 
 export function exerciseError(e: Exercise): string | null {
   if (!e.name.trim()) return 'Give the exercise a name.';
   if (!inRange(e.sets, 1, 20)) return 'Sets: from 1 to 20.';
-  if (!inRange(e.seconds, 1, 999)) return 'Seconds: from 1 to 999.';
+  if (e.reps !== undefined) {
+    if (!inRange(e.reps, 1, 999)) return 'Reps: from 1 to 999.';
+  } else if (!inRange(e.seconds, 1, 999)) return 'Seconds: from 1 to 999.';
   if (!inRange(e.restSeconds, 0, 600)) return 'Rest: from 0 to 600 seconds.';
-  if (exerciseSeconds(e) < MIN_EXERCISE_SECONDS) return '2 min at least in all.';
+  // How long reps take is up to the player: only a timed exercise can be held to the 2 minutes.
+  if (e.reps === undefined && exerciseSeconds(e) < MIN_EXERCISE_SECONDS) return '2 min at least in all.';
   return null;
 }
 

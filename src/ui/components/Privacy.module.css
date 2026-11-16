@@ -1,0 +1,5 @@
+.note { margin: 0 16px 20px; font: 600 13px/1.4 var(--font-body); color: var(--ink-muted); text-align: center; }
+.link {
+  background: none; border: 0; padding: 4px 2px; cursor: pointer; color: var(--brand); text-decoration: underline;
+  font: 800 13px/1.4 var(--font-body);
+}

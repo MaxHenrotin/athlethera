@@ -7,7 +7,8 @@ import type { SaveState } from './state';
 export const FUTURE_DAYS = 21;
 
 export type DayStatus = 'done' | 'missed' | 'frozen' | 'today' | 'locked';
-export type ExerciseStatus = 'done' | 'missed' | 'todo' | 'locked';
+/** `pain`: done, but stopped because of pain. */
+export type ExerciseStatus = 'done' | 'pain' | 'missed' | 'todo' | 'locked';
 
 export interface PathDay {
   day: string;
@@ -30,9 +31,11 @@ export function pathDays(state: SaveState, today: string): PathDay[] {
   for (let day = state.firstDay ?? today; day <= last; day = addDays(day, 1)) {
     const isToday = day === today;
     const done = days[day]?.done ?? [];
+    const pain = days[day]?.pain ?? [];
     const ids = [...new Set([...exercisesOn(schedule, day), ...done])];
     const missing: ExerciseStatus = day < today ? 'missed' : isToday ? 'todo' : 'locked';
-    const exercises = ids.map((id) => ({ id, status: done.includes(id) ? 'done' as const : missing, fresh: isToday && canLeaveToday(state, id, today) }));
+    const of = (id: string): ExerciseStatus => (pain.includes(id) ? 'pain' : done.includes(id) ? 'done' : missing);
+    const exercises = ids.map((id) => ({ id, status: of(id), fresh: isToday && canLeaveToday(state, id, today) }));
     const past: DayStatus = state.frozen.includes(day) ? 'frozen' : 'missed';
     const status: DayStatus = days[day] ? 'done' : day < today ? past : isToday ? 'today' : 'locked';
     list.push({ day, status, isToday, exercises });

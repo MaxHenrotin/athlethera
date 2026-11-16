@@ -7,6 +7,7 @@ import sealEncourage from '../../assets/mascot/seal-encourage.svg';
 import c from '../components/chunky.module.css';
 import { Icon } from '../components/Icon';
 import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
+import { PrivacyNote } from '../components/Privacy';
 import { dayLabel } from '../format';
 import { illustrationUrl } from '../illustrations';
 import s from './ExercisesScreen.module.css';
@@ -57,6 +58,7 @@ function PatientPlan({ state, today }: { state: SaveState; today: string }) {
         </section>
       ))}
       <p className={s.footnote}>Your physio plans your exercises. Something feels wrong? Stop and tell them.</p>
+      <PrivacyNote />
     </section>
   );
 }
@@ -109,6 +111,7 @@ function SoloExercises({ state, today, edit }: { state: SaveState; today: string
           ))}
         </ul>
       )}
+      <PrivacyNote />
     </section>
   );
 }

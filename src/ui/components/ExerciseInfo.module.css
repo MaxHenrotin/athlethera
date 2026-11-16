@@ -11,3 +11,4 @@
   align-items: center; justify-content: center; gap: 4px; background: var(--floe);
   font: 18px var(--font-display); font-variant-numeric: tabular-nums; color: var(--ink);
 }
+.unit { margin-top: -4px; font: 800 12px var(--font-body); }

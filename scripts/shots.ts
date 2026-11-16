@@ -113,10 +113,6 @@ async function main() {
     await shot('06-bubble');
 
     // Runs: the countdowns play on their own (3 s to get ready, then the sets and rests).
-    const giveUp = async () => {
-      await tap('Stop');
-      await tap('Yes, stop');
-    };
     await tap('Start Glute bridge');
     await shot('07-run-ready');
     await page.waitForTimeout(3000);
@@ -124,17 +120,17 @@ async function main() {
     await tap('Stop');
     await shot('09-give-up');
     await tap('Yes, stop');
-    // Leaving the app cancels a run; the notice stays until the next tap.
+    // A run can be paused, and goes on where it was.
     await tap('Side plank, today: to do');
     await tap('Start Side plank');
-    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-    await shot('09b-cancelled');
-    await page.getByRole('alert').click();
-    await tap('Side plank, today: to do');
-    await tap('Start Side plank');
+    await tap('Pause');
+    await shot('09b-paused');
+    await tap('Resume');
     await page.waitForTimeout(3000 + 5000 + 500);
     await shot('10-rest');
-    await giveUp();
+    // Stopped because of pain: it counts, and its cube shows an orange check.
+    await tap('Stop because of pain');
+    await tap('Collect rewards');
     await tap('Clamshell, today: to do');
     await tap('Start Clamshell');
     await page.waitForTimeout(3000 + 4000 + 500);

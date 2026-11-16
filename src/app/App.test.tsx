@@ -236,17 +236,17 @@ describe('the path', () => {
 });
 
 describe('a run', () => {
-  it('plays every countdown on its own, with no way to skip, then counts the exercise', async () => {
+  it('plays every countdown on its own, then counts the exercise', async () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
     const title = () => screen.getByRole('heading', { level: 2 }).textContent;
     const set = () => screen.getByRole('img', { name: /^Set \d of 2$/ }).getAttribute('aria-label');
     expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
     expect(screen.getByText('Get in position')).toBeTruthy();
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Stop', 'Ask the seal']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Stop', 'Ask the seal', 'Pause', 'Finish set', 'Stop because of pain']);
     await wait(3);
     expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
-    expect(screen.getByText('Do your reps, stay in the app')).toBeTruthy();
+    expect(screen.getByText('Do your reps')).toBeTruthy();
     await wait(10);
     expect([title(), set()]).toEqual(['Rest', 'Set 2 of 2']);
     expect(screen.getByText('Up next: set 2 of 2')).toBeTruthy();
@@ -256,7 +256,7 @@ describe('a run', () => {
     expect(screen.getByRole('heading', { name: 'Bridge done!' })).toBeTruthy();
     expect(rewards()).toEqual(['Streak +1', 'Snow piling up', '+10 fish', GOAL]);
     expect(screen.queryByRole('link')).toBeNull();
-    expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], goal: true });
+    expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], goal: true, pain: [] });
     await click(button('Collect rewards'));
     expect(button('Bridge, today: done')).toBeTruthy();
   });
@@ -376,39 +376,89 @@ describe('a run', () => {
     expect(button('Bridge, today: to do')).toBeTruthy();
     expect((await repo.load()).days).toEqual({});
   });
-  it('is cancelled when the player leaves the app, with a notice until the next tap', async () => {
-    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
-    await start('Bridge, today: to do');
-    await wait(5);
-    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
-    await act(async () => {
-      document.dispatchEvent(new Event('visibilitychange'));
-    });
-    expect(screen.getByRole('alert').textContent).toBe('Bridge stopped when you left the app. Start again anytime.');
-    expect((await repo.load()).days).toEqual({});
-    await click(screen.getByLabelText('Your path'));
-    expect(screen.queryByRole('alert')).toBeNull();
-  });
-  it('is cancelled when the page loses focus to another window', async () => {
-    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
-    await start('Bridge, today: to do');
-    await wait(5);
-    await act(async () => {
-      window.dispatchEvent(new Event('blur'));
-    });
-    expect(screen.getByRole('alert').textContent).toBe('Bridge stopped when you left the app. Start again anytime.');
-    expect(button('Bridge, today: to do')).toBeTruthy();
-    expect((await repo.load()).days).toEqual({});
-  });
-  it('is cancelled when the page was paused without a word, rather than validated on return', async () => {
+  it('keeps going when the player leaves the app, and counts once it is done', async () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
     await wait(3);
-    // The system froze the page for a minute (no visibility or focus event), long enough for every countdown to end.
-    vi.setSystemTime(Date.now() + 60_000);
-    await wait(0);
-    expect(screen.getByRole('alert').textContent).toBe('Bridge stopped when you left the app. Start again anytime.');
-    expect((await repo.load()).days).toEqual({});
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('blur'));
+    });
+    await wait(10);
+    await wait(5);
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await wait(10);
+    expect(screen.getByRole('heading', { name: 'Bridge done!' })).toBeTruthy();
+    expect((await repo.load()).days[TODAY]?.done).toEqual(['a']);
+  });
+  it('pauses a set and a rest, and resumes each where it was', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
+    const title = () => screen.getByRole('heading', { level: 2 }).textContent;
+    const left = () => screen.getByRole('timer', { name: 'Time left' }).textContent;
+    await wait(3);
+    await wait(4);
+    await click(button('Pause'));
+    const paused = left();
+    expect(screen.getByText('Paused')).toBeTruthy();
+    await wait(30);
+    expect([title(), left()]).toEqual(['Bridge', paused]);
+    await click(button('Resume'));
+    await wait(6);
+    expect(title()).toBe('Rest');
+    await click(button('Pause'));
+    await wait(30);
+    expect(title()).toBe('Rest');
+    await click(button('Resume'));
+    await wait(5);
+    expect(title()).toBe('Bridge');
+    expect(screen.getByRole('img', { name: 'Set 2 of 2' })).toBeTruthy();
+  });
+  it('finishes a timed set early, straight to the rest, and still counts', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
+    expect((button('Finish set') as HTMLButtonElement).disabled).toBe(true);
+    await wait(3);
+    await wait(2);
+    await click(button('Finish set'));
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Rest');
+    expect(screen.queryByRole('button', { name: 'Finish set' })).toBeNull();
+    await wait(5);
+    await click(button('Finish set'));
+    expect(screen.getByRole('heading', { name: 'Bridge done!' })).toBeTruthy();
+    expect((await repo.load()).days[TODAY]?.done).toEqual(['a']);
+  });
+  it('runs an exercise counted in reps: no countdown, each set ends on Done, the rests stay timed', async () => {
+    const squats = exercise('a', { name: 'Squats', sets: 2, seconds: 0, reps: 12, restSeconds: 5 });
+    const { repo } = await renderApp({ initial: stateWith({ active: [squats] }) });
+    await start('Squats, today: to do', 'Squats');
+    await wait(3);
+    expect(screen.getByRole('img', { name: '12 reps' })).toBeTruthy();
+    expect(screen.queryByRole('timer')).toBeNull();
+    await wait(60);
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Squats');
+    await click(button('Done'));
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Rest');
+    await wait(5);
+    await click(button('Done'));
+    expect(screen.getByRole('heading', { name: 'Squats done!' })).toBeTruthy();
+    expect((await repo.load()).days[TODAY]?.done).toEqual(['a']);
+  });
+  it('stops because of pain, with a safety line: the exercise counts, and its cube shows an orange check', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await start('Bridge, today: to do');
+    expect(screen.getByText(/Stop if you feel unusual pain/)).toBeTruthy();
+    await wait(5);
+    await click(button('Stop because of pain'));
+    expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], goal: true, pain: ['a'] });
+    await click(button('Collect rewards'));
+    const cube = button('Bridge, today: stopped because of pain');
+    expect(cube.className).toMatch(/cube_pain/);
+    expect(cube.querySelector('[class*="icon"]')).toBeTruthy();
   });
   it('asks the browser to warn before the page is closed', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
@@ -440,7 +490,7 @@ describe('AI, coming soon', () => {
     expect(screen.getByRole('dialog', { name: 'Ask the seal' })).toBeTruthy();
     await wait(3);
     await click(button('Got it'));
-    expect(screen.getByText('Do your reps, stay in the app')).toBeTruthy();
+    expect(screen.getByText('Do your reps')).toBeTruthy();
   });
 });
 
@@ -460,6 +510,20 @@ describe('my exercises', () => {
     expect(screen.getByRole('img', { name: '2:30 in all' })).toBeTruthy();
     await click(button('Path'));
     expect(button('Glute bridge, today: to do')).toBeTruthy();
+  });
+  it('adds an exercise counted in reps', async () => {
+    await renderApp();
+    await add('Squats');
+    expect(screen.getByRole('radio', { name: 'Time' }).getAttribute('aria-checked')).toBe('true');
+    await click(screen.getByRole('radio', { name: 'Reps' }));
+    expect(screen.queryByLabelText('Seconds per set')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Reps per set'), { target: { value: '12' } });
+    await click(button('Save'));
+    expect(screen.getByRole('img', { name: '3 sets of 12 reps, 30 s rest' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: '36 reps in all' })).toBeTruthy();
+    await click(button('Edit Squats'));
+    expect(screen.getByRole('radio', { name: 'Reps' }).getAttribute('aria-checked')).toBe('true');
+    expect((screen.getByLabelText('Reps per set') as HTMLInputElement).value).toBe('12');
   });
   it('adds an exercise from tomorrow on', async () => {
     const { stores } = await renderApp();
@@ -551,6 +615,23 @@ describe('my exercises', () => {
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Plank']);
     await click(button('Path'));
     expect(button('Bridge, today: to do')).toBeTruthy();
+  });
+});
+
+describe('privacy', () => {
+  it('says the data stays on the device, and what is stored where', async () => {
+    await renderApp({ fresh: true });
+    expect(screen.getByText('Your data stays on this device.')).toBeTruthy();
+    await click(button("What's stored"));
+    const sheet = screen.getByRole('dialog', { name: 'Your data' });
+    expect(within(sheet).getByText(/never sent/)).toBeTruthy();
+    await click(within(sheet).getByRole('button', { name: 'Got it' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+  it('says it on the exercises tab too', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('Exercises'));
+    expect(screen.getByText('Your data stays on this device.')).toBeTruthy();
   });
 });
 
