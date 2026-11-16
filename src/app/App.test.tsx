@@ -395,6 +395,13 @@ describe('a run', () => {
     expect(screen.getByRole('heading', { name: 'Bridge done!' })).toBeTruthy();
     expect((await repo.load()).days[TODAY]?.done).toEqual(['a']);
   });
+  it('asks to take it easy after a stop for pain that changed nothing, without saying it counts', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge], days: { [TODAY]: rec(['a']) } }) });
+    await start('Bridge, today: done');
+    await click(button('Stop because of pain'));
+    expect(screen.getByRole('heading', { name: 'Take it easy' })).toBeTruthy();
+    expect(screen.queryByText(/still counts/)).toBeNull();
+  });
   it('pauses a set and a rest, and resumes each where it was', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
@@ -455,7 +462,12 @@ describe('a run', () => {
     await wait(5);
     await click(button('Stop because of pain'));
     expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], goal: true, pain: ['a'] });
-    await click(button('Collect rewards'));
+    expect(screen.getByRole('heading', { name: 'Take it easy' })).toBeTruthy();
+    expect(screen.getByText(/Don't push through pain/)).toBeTruthy();
+    expect(screen.getByText(/talk to a physio or a doctor/)).toBeTruthy();
+    expect(screen.getByText('Bridge still counts for today.')).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Rewards' })).toBeNull();
+    await click(button('Back to path'));
     const cube = button('Bridge, today: stopped because of pain');
     expect(cube.className).toMatch(/cube_pain/);
     expect(cube.querySelector('[class*="icon"]')).toBeTruthy();

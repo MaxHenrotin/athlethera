@@ -274,7 +274,7 @@ bar.
   Every text is centred. The card sits halfway between the top bar and the ring, the cue halfway between the dots
   and the bottom bar. The bottom bar stays in sight, even when the screen scrolls: "Pause" (Quiet; "Resume" as a
   primary button while paused) next to "Finish set" for a timed set or "Done" for a set counted in reps (greyed out
-  while getting ready or paused, left out during a rest), then "Stop because of pain" (a Stop button) beside "Stop if
+  while getting ready or paused, left out during a rest), then "Stop because of pain" (orange, like the cube it leaves on the path, with `--on-pain` text) beside "Stop if
   you feel unusual pain or symptoms, and see a health professional." The bar and the ring move
   at an even pace (CSS animations, kept under reduced motion since they show the time), and hold still while paused.
   The cue says what to do: "Get in position" to get ready, "Do your reps" during a set, "Breathe and shake it out"
@@ -284,7 +284,7 @@ bar.
   beep and a vibration (where supported) mark the end. Sound goes through Web Audio, unlocked by the tap on ▶ (a
   phone's silent mode can still mute it). "Stop" asks first ("Stop Bridge?", "Keep going" as the primary button or "Yes,
   stop" as a Stop button); the countdown keeps running behind the question. "Stop because of pain" asks nothing: it
-  ends the run at once and goes to the done screen like a finished run. While a run is on screen, the app asks the
+  ends the run at once and goes to the done screen. While a run is on screen, the app asks the
   browser to keep the screen on (Wake Lock, where supported, taken again when the page comes back in sight) and to
   warn before the tab is closed or reloaded (the browser's own message; mobile browsers often skip it).
 - **Done** (overlay): the seal (`seal-celebrate` for a run that counted, `seal-neutral` otherwise) over "Bridge
@@ -294,6 +294,9 @@ bar.
   reached a milestone). Then a
   "Collect rewards" button (Floe's Reward button, coral) back to the path, where the rewards play. A run that changed nothing shows why ("Already done
   today." or "Only today's exercises count.") and "Back to path".
+  After a stop for pain there is no celebration and no list of rewards: the resting seal (`seal-rest`) over "Take it
+  easy", then "Don't push through pain. Rest, and talk to a physio or a doctor about it." on a pain-soft card,
+  "Bridge still counts for today." when the run counted, and "Back to path" (primary), where the rewards still play.
 - **Exercises** (second tab, for a player on their own): "My exercises" with an "Add" button (plus icon) and a card per exercise, those of the next days
   first and newest first: the time column, name in Nunito 800 (with an uppercase "NEW" tag on brand-soft when it was put on today today and is not done yet), summary
   chips, instruction (two lines at most), its state ("Active", "From tomorrow", "Paused from tomorrow" or "Paused", good green on good-soft
@@ -355,7 +358,9 @@ bar.
   `--adjust` and `--stop` with their `-soft` fills (`--stop`, the only red, is for pain and safety). Radii
   `--radius-sm/md/lg/pill` (10, 16, 24, pill), spacing `--space-1` to `--space-12`, and `--press` for the edge.
 - Light and dark themes: the dark values apply when the system asks for dark, unless `<html>` carries
-  `data-theme="light"`; `data-theme="dark"` forces dark. The only other colours are the path's own shades (the ice,
+  `data-theme="light"`; `data-theme="dark"` forces dark. Besides them, `theme.css` has the pain colours, the same in both themes and outside the
+  Floe tokens: `--pain` (orange), `--pain-deep`, `--pain-soft` and `--on-pain`, for the pain button, the cube of an
+  exercise stopped because of pain and the advice after it. The only other colours are the path's own shades (the ice,
   the snow, the floating islands' grass, rock and plants, the cubes' edges), which stay the same in both themes; on the dark ice the sky's clouds and the days to
   come fade (`--path-cloud`, `--path-later`). `npm run shots` takes the light screenshots; `SHOTS_SCHEME=dark npm run
   shots` takes the same in dark (`shots/dark-*`).

@@ -128,9 +128,10 @@ async function main() {
     await tap('Resume');
     await page.waitForTimeout(3000 + 5000 + 500);
     await shot('10-rest');
-    // Stopped because of pain: it counts, and its cube shows an orange check.
+    // Stopped because of pain: a word to take it easy; it counts, and its cube shows an orange check.
     await tap('Stop because of pain');
-    await tap('Collect rewards');
+    await shot('10b-pain');
+    await tap('Back to path');
     await tap('Clamshell, today: to do');
     await tap('Start Clamshell');
     await page.waitForTimeout(3000 + 4000 + 500);

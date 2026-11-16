@@ -3,6 +3,7 @@ import ball from '../../assets/brand/floe-ball.svg';
 import fish from '../../assets/brand/fish.svg';
 import sealCelebrate from '../../assets/mascot/seal-celebrate.svg';
 import sealNeutral from '../../assets/mascot/seal-neutral.svg';
+import sealRest from '../../assets/mascot/seal-rest.svg';
 import { milestoneBonus } from '../../game/milestones';
 import { season } from '../../game/season';
 import { useApp, useSave, useUi } from '../../state/StoreProvider';
@@ -15,13 +16,27 @@ const NO_REWARD = {
   otherDay: "Only today's exercises count.",
 };
 
-/** The end of a run: the rewards it earned, which the path then plays, or why it earned none. */
-export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'again' | 'otherDay' }) {
+/**
+ * The end of a run: the rewards it earned, which the path then plays, or why it earned none. After a stop for `pain`,
+ * no celebration: a word to take it easy and see someone about it.
+ */
+export function DoneScreen({ id, outcome, pain }: { id: string; outcome: 'counts' | 'again' | 'otherDay'; pain: boolean }) {
   const { ui } = useApp();
   const state = useSave((x) => x.save);
   const rewards = useUi((u) => u.rewards);
   const name = state.exercises.find((e) => e.id === id)?.name;
   const back = () => ui.getState().setOverlay(null);
+  if (pain) {
+    return (
+      <section className={s.screen}>
+        <img className={s.seal} src={sealRest} alt="" />
+        <h2 className={s.title}>Take it easy</h2>
+        <p className={`${s.text} ${s.pain}`}>Don't push through pain. Rest, and talk to a physio or a doctor about it.</p>
+        {outcome === 'counts' && <p className={s.text}>{name} still counts for today.</p>}
+        <button className={`${c.btn} ${s.action}`} onClick={back}>Back to path</button>
+      </section>
+    );
+  }
   return (
     <section className={s.screen}>
       <img className={s.seal} src={outcome === 'counts' ? sealCelebrate : sealNeutral} alt="" />

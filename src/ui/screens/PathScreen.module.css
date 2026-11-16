@@ -53,7 +53,7 @@
 @keyframes hop { 50% { translate: 0 -8px; } }
 .cube_done { --face: var(--good); --edge: #05493d; color: var(--on-brand); }
 /* Done, but stopped because of pain: the same check, in orange. */
-.cube_pain { --face: #e8840c; --edge: #8f4e00; color: var(--on-brand); }
+.cube_pain { --face: var(--pain); --edge: var(--pain-deep); color: var(--on-brand); }
 /* A missed exercise is neutral, never red: red is for pain and safety only. */
 .cube_missed { --face: #eef3f8; --edge: #b9c8d7; color: var(--ink-muted); }
 .cube_locked { --face: rgba(255, 255, 255, .6); --edge: transparent; border: 2px dashed var(--line-strong); box-shadow: none; cursor: default; width: 28px; height: 26px; }

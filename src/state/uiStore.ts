@@ -6,8 +6,8 @@ export type Tab = 'path' | 'exercises';
 export type Overlay =
   /** A run of `id`, started from the island of `day`. */
   | { screen: 'run'; id: string; day: string }
-  /** A run just finished: whether it counted, and why not when it changed nothing. */
-  | { screen: 'done'; id: string; outcome: 'counts' | 'again' | 'otherDay' };
+  /** A run just finished, or stopped because of `pain`: whether it counted, and why not when it changed nothing. */
+  | { screen: 'done'; id: string; outcome: 'counts' | 'again' | 'otherDay'; pain: boolean };
 
 export type UiState = {
   tab: Tab;

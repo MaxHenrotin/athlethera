@@ -102,7 +102,7 @@ function PhaseView({ exercise, steps, at, paused, onNext, onPause, onGiveUp, onA
             )}
           </div>
           <div className={s.pain}>
-            <button className={`${c.btn} ${c.btnStop} ${c.btnSmall}`} onClick={onPain}>Stop because of pain</button>
+            <button className={`${c.btn} ${c.btnSmall} ${s.painStop}`} onClick={onPain}>Stop because of pain</button>
             <p className={s.safety}>Stop if you feel unusual pain or symptoms, and see a health professional.</p>
           </div>
         </div>
@@ -156,7 +156,7 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
     const milestone = after.milestones.find((m) => !before.milestones.includes(m)) ?? 0;
     const fish = after.fish - before.fish - goal - milestoneBonus(milestone);
     ui.getState().setRewards(outcome === 'counts' ? { day: today, id, first: !before.days[today], fish, goal, milestone } : null);
-    ui.getState().setOverlay({ screen: 'done', id, outcome });
+    ui.getState().setOverlay({ screen: 'done', id, outcome, pain });
   }
   const next = () => (at + 1 < steps.length ? setAt(at + 1) : void finish());
 

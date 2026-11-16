@@ -27,7 +27,7 @@ export function App() {
       {status === 'error' && error ? <StorageErrorScreen error={error} />
         : !started ? <OnboardingScreen />
         : overlay?.screen === 'run' ? <RunScreen id={overlay.id} day={overlay.day} />
-        : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} outcome={overlay.outcome} />
+        : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} outcome={overlay.outcome} pain={overlay.pain} />
         : (
           <>
             {tab === 'path' ? <PathScreen /> : <ExercisesScreen />}

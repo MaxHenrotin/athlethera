@@ -65,6 +65,8 @@
 .rest .footer { background: var(--brand-deep); }
 .pain { display: flex; align-items: center; gap: 12px; text-align: left; }
 .pain > button { flex: none; }
+/* Stop because of pain: the orange of the cube it leaves on the path. */
+.painStop { --edge: var(--pain-deep); background: var(--pain); color: var(--on-pain); }
 .safety { max-width: 260px; font: 700 13px/1.35 var(--font-body); }
 .instruction { margin-top: 6px; font: 800 19px/1.35 var(--font-body); }
 /* Where AI will help: coming soon. The run keeps going behind it. */

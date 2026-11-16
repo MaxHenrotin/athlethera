@@ -21,4 +21,6 @@
 @keyframes drop { from { transform: translateY(-30px) scale(.8); opacity: 0; } }
 .icon { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: var(--surface); object-fit: contain; }
 .text { max-width: 380px; font: 700 16px/1.4 var(--font-body); }
+/* After a stop for pain: the advice, in a soft card in the pain colour. */
+.pain { width: 100%; padding: 14px 16px; border-radius: var(--radius-lg); background: var(--pain-soft); color: var(--on-pain); font-size: 18px; }
 .action { width: 100%; max-width: 380px; }
