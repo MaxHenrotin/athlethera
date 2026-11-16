@@ -210,7 +210,7 @@ bar.
     A past day without any: calm sage grass with nothing on it, never dead. One an ice block covered is the same pale
     icy white as a floe. The days to come are white voxel clouds.
   - Each exercise of the day is a round-cornered cube standing on the island, with no outline: white with a blue ▶
-    and hopping when it is still to do today, good green with ✓ once done, pale grey-blue with a small dot when a past
+    and hopping when it is still to do today, good green with ✓ once done, pale grey-blue with a muted cross when a past
     day missed it (never red), a dashed outline on the days to come. Cubes stand at random spots (tried again until
     they all fit), so they never touch. Snow never hides them, but stands in front of them when they overlap (snow
     piling up).

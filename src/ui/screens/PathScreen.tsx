@@ -97,13 +97,13 @@ function Floe({ d, r, colors, className = '' }: { d: string; r: number; colors: 
 
 const Play = () => <Icon name="play" />;
 const Check = () => <Icon name="check" />;
-/** A missed exercise: a quiet dot, not a cross. */
-const Dot = () => (
+/** A missed exercise: a cross in the cube's muted colour, never red. */
+const Cross = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="3.5" fill="currentColor" />
+    <path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
   </svg>
 );
-const ICONS = { todo: Play, done: Check, missed: Dot, locked: () => null };
+const ICONS = { todo: Play, done: Check, missed: Cross, locked: () => null };
 
 /** The trail through every island, and one step further, where it fades out. */
 function trail(places: IslandPlace[]): string {

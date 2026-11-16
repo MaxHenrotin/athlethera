@@ -99,7 +99,7 @@ in the code. The decisions below were taken on 2026-10-19.
 - Seasons (Max, 2026-11-16): the path alternates two worlds, a week each, changing on Mondays and the same for every
   player: Floe's round floes, then Athlethera's floating voxel islands (grass, trees, bushes and flowers, voxel
   clouds). A missed day is calm in both, never dead. The seal, the fish and every other reward stay the same in both.
-- Red: only for pain and safety. Missed days are neutral (a calm floe, a dot instead of a red cross) and the copy
+- Red: only for pain and safety. Missed days are neutral (a calm floe, a muted grey cross instead of a red one) and the copy
   carries no guilt ("Stop", "One exercise a day keeps your streak going.").
 - AI: show where AI will plug in (creating an exercise from the physio's description, help while doing one, a
   visual of an exercise), even before it works, as "coming soon" entry points. Keep it framed as a prototype and
