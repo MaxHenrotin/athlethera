@@ -44,9 +44,9 @@ const CLOUD: Colors = { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cf
 /**
  * The islands' colours, by season. A floe: its top and a light patch on it, its side, thicker and deeper blue toward
  * the water, and its shadow in the water; bright ice blue once an exercise is done (where white snow piles up), pale
- * today before that, a calm grey-blue on a missed day (never dead). A floating island: its top, then its side and the
+ * today before that, a calm grey-blue on a missed day. A floating island: its top, then its side and the
  * rock below, showing at its lower edge, then the narrower rows of rock under it; green once an exercise is done, sand
- * today before that, dark and dead on a missed day. Both are pale icy white when an ice block covered the day, and
+ * today before that, a calm sage on a missed day. Neither is ever dead. Both are pale icy white when an ice block covered the day, and
  * cloud white for the days to come.
  */
 const PALETTE: Record<Season, Record<IslandMode, Colors>> = {
@@ -60,7 +60,7 @@ const PALETTE: Record<Season, Record<IslandMode, Colors>> = {
   islands: {
     alive: { top: ['#7ed957', '#77d351'], side: '#8b5a2b', base: '#5d6470', under: ['#535a66', '#4a505b'] },
     neutral: { top: ['#dcd59b', '#d7d095'], side: '#a88b62', base: '#8a8f99', under: ['#7d828c', '#71767f'] },
-    quiet: { top: ['#6e655e', '#776a58'], side: '#3e332c', base: '#5d6470', under: ['#535a66', '#4a505b'] },
+    quiet: { top: ['#c3cdb6', '#bcc7ae'], side: '#a8977c', base: '#8a8f99', under: ['#7d828c', '#71767f'] },
     frozen: FROZEN,
     cloud: CLOUD,
   },
@@ -127,7 +127,7 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
   const label = day.isToday ? 'Today' : dayLabel(day.day);
   const mode = MODE[day.status];
   const isle = island(day.day, day.exercises.length, mode, done);
-  const { cubes, seal, growths, sparkles, decor } = isle;
+  const { cubes, seal, growths, sparkles } = isle;
   const colors = PALETTE[isle.season];
   const sparkle = isle.season === 'floes' ? 'sparkle' : 'flower';
   const { cx, cy, r } = place;
@@ -135,7 +135,6 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
   const things = [
     ...growths.map(({ id, kind, ...p }, k) => ({ ...p, key: `g${k}`, cls: s[kind], sprout: growth?.id === id })),
     ...sparkles.map(({ id, color, ...p }, k) => ({ ...p, key: `s${k}`, cls: `${s[sparkle]} ${s[`${sparkle}${color}`]}`, sprout: growth?.id === id })),
-    ...decor.map(({ kind, ...p }, k) => ({ ...p, key: `d${k}`, cls: s[kind], sprout: false })),
   ].sort((a, b) => a.y - b.y);
   return (
     <div className={`${s.day} ${day.status === 'locked' ? s.later : ''}`} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>

@@ -20,15 +20,14 @@ export const STAGE_GAP = 64;
 export const islandRadius = (count: number) => 72 + 12 * Math.max(count, 1);
 
 /**
- * How a day's island looks: growing (an exercise done), quiet (a missed day: a calm, bare floe, or a dead floating
- * island), frozen (a missed day an ice block covered), bare and pale (today, nothing done yet), or a cloud (to come).
+ * How a day's island looks: growing (an exercise done), quiet (a missed day: calm and bare, never dead), frozen (a missed day an ice block covered), bare and pale (today, nothing done yet), or a cloud (to come).
  */
 export type IslandMode = 'alive' | 'quiet' | 'frozen' | 'neutral' | 'cloud';
 
 /** What stands on an island, by the box it takes above its foot: width, height above, depth below (px). */
 export const BOX = {
   cube: [48, 44, 14], seal: [60, 56, 4], spire: [28, 46, 2], mound: [28, 22, 2], sparkle: [10, 14, 1],
-  tree: [28, 46, 2], bush: [24, 16, 2], flower: [10, 14, 1], deadTree: [26, 34, 2], tuft: [12, 10, 1],
+  tree: [28, 46, 2], bush: [24, 16, 2], flower: [10, 14, 1],
 } as const;
 type Kind = keyof typeof BOX;
 type Spot = { x: number; y: number };
@@ -134,8 +133,6 @@ export type Island = {
   growths: (Spot & { kind: (typeof GROWTHS)[Season][number]; id: string })[];
   /** Three sparkles (flowers on a floating island) for each exercise done, in one of three colours. */
   sparkles: (Spot & { color: 1 | 2 | 3; id: string })[];
-  /** Dead trees and dry grass on a missed day's floating island. */
-  decor: (Spot & { kind: 'deadTree' | 'tuft' })[];
 } & (
   /** A floe: points around its round, lumpy edge, from its centre, already squashed. */
   | { season: 'floes'; outline: Spot[] }
@@ -164,7 +161,6 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
   if (seal) taken.push(boxOf('seal', seal));
   const growths: Island['growths'] = [];
   const sparkles: Island['sparkles'] = [];
-  const decor: Island['decor'] = [];
   if (mode === 'alive') {
     for (const id of done) {
       const own = random(day + id);
@@ -177,14 +173,8 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
         if (glint) sparkles.push({ ...glint, color, id });
       }
     }
-  } else if (mode === 'quiet' && look === 'islands') {
-    const kinds: ('deadTree' | 'tuft')[] = [...Array(1 + Math.floor(count / 3)).fill('deadTree'), ...Array(5).fill('tuft')];
-    for (const kind of kinds) {
-      const spot = place(kind, r, taken, rand);
-      if (spot) decor.push({ ...spot, kind });
-    }
   }
-  const things = { cubes, seal, growths, sparkles, decor };
+  const things = { cubes, seal, growths, sparkles };
   if (look === 'floes') {
     const outline = Array.from({ length: EDGE_POINTS }, (_, k) => {
       const a = (k / EDGE_POINTS) * Math.PI * 2;

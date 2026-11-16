@@ -207,8 +207,8 @@ bar.
     clouds.
   - A floating island follows the same statuses. Today, before anything is done: pale, yellowish grass. Once an
     exercise is done: green grass, and for each exercise done a tree or a bush plus three pink, yellow or white flowers.
-    A past day without any is dead: dark, dry ground with a dead tree or two and tufts of dry grass. One an ice block
-    covered is the same pale icy white as a floe. The days to come are white voxel clouds.
+    A past day without any: calm sage grass with nothing on it, never dead. One an ice block covered is the same pale
+    icy white as a floe. The days to come are white voxel clouds.
   - Each exercise of the day is a round-cornered cube standing on the island, with no outline: white with a blue ▶
     and hopping when it is still to do today, good green with ✓ once done, pale grey-blue with a small dot when a past
     day missed it (never red), a dashed outline on the days to come. Cubes stand at random spots (tried again until
@@ -343,13 +343,13 @@ bar.
 - Focus shows as a 3 px `--focus` (brand) ring, 2 px off the control.
 - The path is the memorable part: a chain of islands, grouped in stages, where the seal waits on today's. One week
   they are round floes where snow piles up as exercises are done, calm when a day is missed; the next they are
-  floating voxel islands that turn green and bloom, and die when a day is missed. Each floe is one small SVG (shadow,
+  floating voxel islands that turn green and bloom, calm and bare when a day is missed. Each floe is one small SVG (shadow,
   side, top, patch) drawn from the same path; each layer of a floating island is one zero-size element whose box
   shadows are its voxels. So even a long path stays light. The islands' colours live in `PathScreen.tsx` (`PALETTE`,
   by season), the snow's, the plants' and the clouds' in `PathScreen.module.css`.
-- The app icon (`public/icon.svg`) is still Athlethera's: a floating voxel island on the sky with the game's green
-  done cube on it. `npm run icons` turns it into the favicon and the PWA and home-screen icons
-  (`pwa-assets.config.ts`). The browser bar is ice in the light theme
+- The app icon (`public/icon.svg`, from the Floe design system) is the coral ball over its floe bar on a full-bleed
+  cobalt square, both inside the maskable safe circle. `npm run icons` turns it into the favicon and the PWA and
+  home-screen icons (`pwa-assets.config.ts`, cobalt `#2D5BFF` behind them). The browser bar is ice in the light theme
   and the dark ice `#0B1A2B` in the dark one (`index.html`); the PWA manifest keeps ice.
 - Layout: portrait phones first, 360 px wide and up; the path is laid out on 360 px (`PATH_WIDTH`) and centred, so
   wider screens just get more sky. Safe areas (notch, home bar) are respected. Motion is limited to the cubes still

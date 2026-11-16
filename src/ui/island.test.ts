@@ -123,23 +123,19 @@ describe('island', () => {
     expect(new Set(growths.map((p) => p.kind))).toEqual(new Set(['tree', 'bush']));
     expect(sparkles.length).toBeGreaterThan(7);
   });
-  it('leaves a missed day\'s floe bare and calm: nothing grows there, and nothing dies', () => {
-    const quiet = island('2026-10-16', 3, 'quiet', []);
-    expect(quiet.growths).toEqual([]);
-    expect(quiet.sparkles).toEqual([]);
-    expect(quiet.decor).toEqual([]);
-  });
-  it('leaves a missed day\'s floating island dead: nothing grows there, only dead trees and dry grass', () => {
-    const dead = island('2026-11-17', 3, 'quiet', []);
-    expect(dead.growths).toEqual([]);
-    expect(dead.sparkles).toEqual([]);
-    expect(new Set(dead.decor.map((d) => d.kind))).toEqual(new Set(['deadTree', 'tuft']));
+  it('leaves a missed day bare and calm in both seasons: nothing grows there, and nothing dies', () => {
+    for (const day of ['2026-10-16', '2026-11-17']) {
+      const quiet = island(day, 3, 'quiet', []);
+      expect(quiet.growths).toEqual([]);
+      expect(quiet.sparkles).toEqual([]);
+      expect(quiet).not.toHaveProperty('decor');
+    }
   });
   it('leaves today bare until an exercise is done, and the days to come bare too', () => {
     for (const mode of ['neutral', 'cloud'] as const) {
       expect(island('2026-10-16', 3, mode, ['e0']).growths).toEqual([]);
       expect(island('2026-10-16', 3, mode, ['e0']).sparkles).toEqual([]);
-      expect(island('2026-11-17', 3, mode, ['e0']).decor).toEqual([]);
+      expect(island('2026-11-17', 3, mode, ['e0']).growths).toEqual([]);
     }
   });
 });

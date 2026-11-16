@@ -5,8 +5,8 @@ the plan the physio prepared (a demo code for now); a player on their own enters
 as timed sets, and the app runs the timers and the rests for you. Each day is an island on a Duolingo-style path
 grouped in stages, with the seal on today's and a cube per exercise. The path changes season every week. One week the
 islands are round floes of ice, where snow piles up for each exercise done and a missed day stays calm. The next they
-are floating voxel islands, which turn green and grow a tree or a bush and flowers for each exercise done, and die
-when a day is missed. Days with at least one exercise keep the streak (the seal's ball) up. The look follows the Floe
+are floating voxel islands, which turn green and grow a tree or a bush and flowers for each exercise done, and stay
+calm and bare when a day is missed. Days with at least one exercise keep the streak (the seal's ball) up. The look follows the Floe
 brand (`docs/PRODUCT.md`).
 
 - React 19, TypeScript, Vite, Zustand, IndexedDB (through `idb-keyval`). Installable and works offline.
