@@ -66,8 +66,8 @@ art uses coral (rewards only).
   → `src/assets/brand/chest-closed.svg`, `chest-open.svg` (same square viewBox, so they swap in place)
   Landed: coral chest on a floe, the open one shows two balls inside. ViewBox `0 0 120 120` for both.
 - [x] **Ice block** (the streak freeze): an item for the shop, and an icon for a covered day on the path.
-  → `src/assets/brand/ice-block.svg`, `src/assets/icons/freeze.svg`
-  Landed: an ice cube on a floe (`0 0 120 120`), and a snowflake icon for the covered day.
+  → `src/assets/brand/ice-block.svg`
+  Landed: an ice cube on a floe (`0 0 120 120`), used on the covered day's date too.
 - [x] **Seal costumes**, to buy with the currency: each one a transparent overlay drawn on the seal's own viewBox
   (`30 -5 220 220`) so it sits right on every state (hats, scarf, goggles, a swim cap, a medal...). Start with 4 to 6.
   → `src/assets/mascot/costumes/<name>.svg`, plus a 96 px shop thumbnail each (`<name>-thumb.svg`)
