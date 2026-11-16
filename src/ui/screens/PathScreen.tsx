@@ -6,6 +6,7 @@ import wordmarkDark from '../../assets/brand/floe-wordmark-reverse.svg';
 import wordmark from '../../assets/brand/floe-wordmark.svg';
 import sealIdle from '../../assets/mascot/seal-idle-animated.svg';
 import { pathDays, type ExerciseStatus, type PathDay } from '../../game/path';
+import { season, type Season } from '../../game/season';
 import { stages, type Stage } from '../../game/stages';
 import type { Exercise } from '../../game/state';
 import { currentStreak } from '../../game/streak';
@@ -20,7 +21,7 @@ import { Shop } from '../components/Shop';
 import { StreakPill } from '../components/StreakPill';
 import { TodayProgress } from '../components/TodayProgress';
 import { dayLabel } from '../format';
-import { island, islandLayout, PATH_WIDTH, roundPath, skyClouds, SQUASH, type IslandMode, type IslandPlace } from '../island';
+import { island, islandLayout, PATH_WIDTH, roundPath, skyClouds, SQUASH, VOXEL, type Cell, type IslandMode, type IslandPlace } from '../island';
 import { unlockSound } from '../sound';
 import s from './PathScreen.module.css';
 
@@ -36,22 +37,53 @@ const DAY_STATUS: Record<PathDay['status'], string> = { done: 'done', missed: 'm
 const STAGE_STATUS: Record<Stage['status'], string> = { past: 'done', now: 'under way', next: 'to come' };
 const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'quiet', frozen: 'frozen', today: 'neutral', locked: 'cloud' };
 
+type Colors = { top: [string, string]; side: string; base: string; under: [string, string] };
+const FROZEN: Colors = { top: ['#f1f8fe', '#e3f0fa'], side: '#bfe0f7', base: '#9cc8ea', under: ['#8dbbe0', '#7eafd7'] };
+const CLOUD: Colors = { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6', under: ['#c3cfdc', '#b8c5d3'] };
+
 /**
- * Each island is a round floe: its top, a light patch on it, then its side, thicker and deeper blue toward the water,
- * and its shadow in the water. Bright ice blue once an exercise is done (where white snow piles up), pale today before
- * that, a calm grey-blue on a missed day (never dead), cloud white for the days to come.
+ * The islands' colours, by season. A floe: its top and a light patch on it, its side, thicker and deeper blue toward
+ * the water, and its shadow in the water; bright ice blue once an exercise is done (where white snow piles up), pale
+ * today before that, a calm grey-blue on a missed day (never dead). A floating island: its top, then its side and the
+ * rock below, showing at its lower edge, then the narrower rows of rock under it; green once an exercise is done, sand
+ * today before that, dark and dead on a missed day. Both are pale icy white when an ice block covered the day, and
+ * cloud white for the days to come.
  */
-const PALETTE: Record<IslandMode, { top: [string, string]; side: string; base: string; under: [string, string] }> = {
-  alive: { top: ['#bfe0f7', '#b4daf4'], side: '#8ec3ea', base: '#6ba2d0', under: ['#5a92c3', '#4c84b6'] },
-  neutral: { top: ['#e4f0f9', '#dcebf6'], side: '#a9d3f0', base: '#7fb3dd', under: ['#6ba2d0', '#5a92c3'] },
-  quiet: { top: ['#dce5ee', '#d5dfe9'], side: '#b9c8d7', base: '#9eb1c4', under: ['#91a5b9', '#8599ae'] },
-  frozen: { top: ['#f1f8fe', '#e3f0fa'], side: '#bfe0f7', base: '#9cc8ea', under: ['#8dbbe0', '#7eafd7'] },
-  cloud: { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6', under: ['#c3cfdc', '#b8c5d3'] },
+const PALETTE: Record<Season, Record<IslandMode, Colors>> = {
+  floes: {
+    alive: { top: ['#bfe0f7', '#b4daf4'], side: '#8ec3ea', base: '#6ba2d0', under: ['#5a92c3', '#4c84b6'] },
+    neutral: { top: ['#e4f0f9', '#dcebf6'], side: '#a9d3f0', base: '#7fb3dd', under: ['#6ba2d0', '#5a92c3'] },
+    quiet: { top: ['#dce5ee', '#d5dfe9'], side: '#b9c8d7', base: '#9eb1c4', under: ['#91a5b9', '#8599ae'] },
+    frozen: FROZEN,
+    cloud: CLOUD,
+  },
+  islands: {
+    alive: { top: ['#7ed957', '#77d351'], side: '#8b5a2b', base: '#5d6470', under: ['#535a66', '#4a505b'] },
+    neutral: { top: ['#dcd59b', '#d7d095'], side: '#a88b62', base: '#8a8f99', under: ['#7d828c', '#71767f'] },
+    quiet: { top: ['#6e655e', '#776a58'], side: '#3e332c', base: '#5d6470', under: ['#535a66', '#4a505b'] },
+    frozen: FROZEN,
+    cloud: CLOUD,
+  },
 };
 
+/** One layer of voxels as box shadows of a zero-size element: each shadow, spread to a voxel, is one cell. */
+const layer = (cells: Cell[], dy: number, color: (alt: boolean) => string) =>
+  cells.map((c) => `${c.x + VOXEL / 2}px ${c.y + VOXEL / 2 + dy}px 0 ${VOXEL / 2}px ${color(c.alt)}`).join(',');
+
+/** A floating island, drawn around its centre: the narrower rows of rock under it, then its rock, side and top. */
+function Voxels({ cells, underside, colors, className = '' }: { cells: Cell[]; underside: Cell[][]; colors: Colors; className?: string }) {
+  return (
+    <span className={`${s.floeAt} ${className}`}>
+      {underside.map((row, k) => <span key={k} className={s.voxels} style={{ boxShadow: layer(row, 24 + 8 * k, () => colors.under[k]) }} />).reverse()}
+      <span className={s.voxels} style={{ boxShadow: layer(cells, 16, () => colors.base) }} />
+      <span className={s.voxels} style={{ boxShadow: layer(cells, 8, () => colors.side) }} />
+      <span className={s.voxels} style={{ boxShadow: layer(cells, 0, (alt) => colors.top[alt ? 1 : 0]) }} />
+    </span>
+  );
+}
+
 /** The floe itself, drawn around its centre: shadow in the water, side, top and a light patch. */
-function Floe({ d, r, mode, className = '' }: { d: string; r: number; mode: IslandMode; className?: string }) {
-  const colors = PALETTE[mode];
+function Floe({ d, r, colors, className = '' }: { d: string; r: number; colors: Colors; className?: string }) {
   return (
     <svg className={`${s.floe} ${className}`} aria-hidden="true">
       <ellipse cx="0" cy="26" rx={Math.round(r * 1.06)} ry={Math.round(r * SQUASH * 0.98)} fill={colors.under[0]} opacity=".22" />
@@ -94,21 +126,31 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
 }) {
   const label = day.isToday ? 'Today' : dayLabel(day.day);
   const mode = MODE[day.status];
-  const { outline, cubes, seal, growths, sparkles } = island(day.day, day.exercises.length, mode, done);
-  const d = roundPath(outline);
+  const isle = island(day.day, day.exercises.length, mode, done);
+  const { cubes, seal, growths, sparkles, decor } = isle;
+  const colors = PALETTE[isle.season];
+  const sparkle = isle.season === 'floes' ? 'sparkle' : 'flower';
   const { cx, cy, r } = place;
   const at = (p: { x: number; y: number }) => ({ left: cx + p.x, top: cy + p.y });
   const things = [
     ...growths.map(({ id, kind, ...p }, k) => ({ ...p, key: `g${k}`, cls: s[kind], sprout: growth?.id === id })),
-    ...sparkles.map(({ id, color, ...p }, k) => ({ ...p, key: `s${k}`, cls: `${s.sparkle} ${s[`sparkle${color}`]}`, sprout: growth?.id === id })),
+    ...sparkles.map(({ id, color, ...p }, k) => ({ ...p, key: `s${k}`, cls: `${s[sparkle]} ${s[`${sparkle}${color}`]}`, sprout: growth?.id === id })),
+    ...decor.map(({ kind, ...p }, k) => ({ ...p, key: `d${k}`, cls: s[kind], sprout: false })),
   ].sort((a, b) => a.y - b.y);
   return (
     <div className={`${s.day} ${day.status === 'locked' ? s.later : ''}`} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
-      <span className={s.floeAt} style={{ left: cx, top: cy }}>
-        <Floe d={d} r={r} mode={mode} />
-        {/* The day's first exercise turns the floe from pale to bright ice blue. */}
-        {growth?.first && <Floe d={d} r={r} mode="neutral" className={s.greening} />}
-      </span>
+      {/* The day's first exercise turns the island from pale to bright ice blue, or from sand to green. */}
+      {isle.season === 'floes' ? (
+        <span className={s.floeAt} style={{ left: cx, top: cy }}>
+          <Floe d={roundPath(isle.outline)} r={r} colors={colors[mode]} />
+          {growth?.first && <Floe d={roundPath(isle.outline)} r={r} colors={colors.neutral} className={s.greening} />}
+        </span>
+      ) : (
+        <span className={s.floeAt} style={{ left: cx, top: cy }}>
+          <Voxels cells={isle.cells} underside={isle.underside} colors={colors[mode]} />
+          {growth?.first && <Voxels cells={isle.cells} underside={[]} colors={colors.neutral} className={s.greening} />}
+        </span>
+      )}
       {/* The seal waits on today's floe, and jumps for joy when the day's first exercise is done. */}
       {day.isToday && seal && (
         <img className={`${s.seal} ${growth?.first ? s.sealJump : ''}`} src={sealIdle} alt="" style={at(seal)} />
@@ -152,7 +194,7 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
 }
 
 /** The bubble under the streak: how the app works, and how to install it when it runs in a browser tab. */
-function Rules({ milestones }: { milestones: number[] }) {
+function Rules({ milestones, look }: { milestones: number[]; look: Season }) {
   const installed = window.matchMedia('(display-mode: standalone)').matches;
   return (
     <div className={s.rules} role="dialog" aria-labelledby="rules-title">
@@ -172,7 +214,9 @@ function Rules({ milestones }: { milestones: number[] }) {
       </ul>
       <ul className={s.rulesList}>
         <li><span className={`${s.ruleIcon} ${s.ruleArm}`}><Icon name="exercise" /></span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
-        <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>❄️</span>Each exercise done piles up snow on today's island.</li>
+        {look === 'floes'
+          ? <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>❄️</span>Each exercise done piles up snow on today's island.</li>
+          : <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🌱</span>Each exercise done grows plants on today's island.</li>}
         <li><img className={s.ruleIcon} src={fish} alt="" />It also gives 10 fish, 3 times a day. Finish all of today's to open a chest.</li>
         <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.</li>
         <li><img className={s.ruleIcon} src={iceBlock} alt="" />An ice block from the shop covers a missed day, so the streak holds.</li>
@@ -257,7 +301,7 @@ export function PathScreen() {
         <img className={s.flying} src={ball} alt="" onAnimationEnd={() => setLanded(true)}
           style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px` } as React.CSSProperties} />
       )}
-      {open === 'rules' && <Rules milestones={state.milestones} />}
+      {open === 'rules' && <Rules milestones={state.milestones} look={season(today)} />}
       {shop && <Shop onClose={() => setShop(false)} />}
       {stageOpen && (
         <ComingSoon ai={!stageOpen.note} onClose={() => setStageOpen(null)}
@@ -267,9 +311,10 @@ export function PathScreen() {
       {notice && <p className={s.notice} role="alert" onClick={dismiss}>{notice}</p>}
       <div className={s.scroll} aria-label="Your path" onClick={dismiss}>
         <div className={s.column} style={{ height: last.top + last.height + TAIL }}>
-          {skyClouds(days.map((d) => d.day), places).map(({ x, y, size }, i) => (
-            <span key={i} className={s.cloud} style={{ left: x, top: y, scale: String(size) }} aria-hidden="true" />
-          ))}
+          {skyClouds(days.map((d) => d.day), places).map((c, i) => c.season === 'floes'
+            ? <span key={i} className={s.cloud} style={{ left: c.x, top: c.y, scale: String(c.size) }} aria-hidden="true" />
+            : <span key={i} className={`${s.voxels} ${s.voxelCloud}`} aria-hidden="true"
+              style={{ left: c.x, top: c.y, boxShadow: layer(c.cells, 0, (alt) => (alt ? '#e3ebf3' : '#fff')) }} />)}
           <svg className={s.trail} aria-hidden="true">
             <path d={trail(places)} />
           </svg>

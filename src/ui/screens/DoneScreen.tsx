@@ -4,6 +4,7 @@ import fish from '../../assets/brand/fish.svg';
 import sealCelebrate from '../../assets/mascot/seal-celebrate.svg';
 import sealNeutral from '../../assets/mascot/seal-neutral.svg';
 import { milestoneBonus } from '../../game/milestones';
+import { season } from '../../game/season';
 import { useApp, useSave, useUi } from '../../state/StoreProvider';
 import { Badge } from '../components/Badge';
 import c from '../components/chunky.module.css';
@@ -36,7 +37,9 @@ export function DoneScreen({ id, outcome }: { id: string; outcome: 'counts' | 'a
             {rewards.first && (
               <li className={s.reward}><img className={s.icon} src={ball} alt="" />Streak +1</li>
             )}
-            <li className={s.reward}><span className={s.icon} aria-hidden="true">❄️</span>Snow piling up</li>
+            {season(rewards.day) === 'floes'
+              ? <li className={s.reward}><span className={s.icon} aria-hidden="true">❄️</span>Snow piling up</li>
+              : <li className={s.reward}><span className={s.icon} aria-hidden="true">🌱</span>Plants growing</li>}
             {rewards.fish > 0 && (
               <li className={s.reward}><img className={s.icon} src={fish} alt="" />+{rewards.fish} fish</li>
             )}

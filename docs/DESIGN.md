@@ -11,8 +11,8 @@ Physio exercises only help if you do them every day, and most people stop after 
 exercise easy to start and worth finishing. Every exercise runs on a timer: you start it, the app plays the sets and
 the rests on its own, and you do as many good reps as you can until each set ends. There is no way to skip ahead, so
 an exercise only counts when it is done to the end. Each day with an exercise done extends a visible path and a
-streak. The rewards live in the app: snow piling up on the day's floe and the streak, kept up like the seal's ball.
-(The app used to send chests to Athlepolis, an external game; that link is gone.)
+streak. The rewards live in the app: snow or plants on the day's island, fish, and the streak, kept up like the seal's
+ball.
 
 There are two ways to use it, chosen on the first screen. A **patient** whose physio set their exercises enters the
 practice's code and gets that plan, stage by stage, with each exercise explained and pictured; they cannot change it.
@@ -143,6 +143,12 @@ sound.
 - Each stage has its number, first and last days, exercises, a status (`past`, `now`, `next`) and, when the
   physio's plan gives them, a name and a note.
 
+### Seasons (`season.ts`)
+
+- The path has two worlds, a week each, Monday to Sunday: Floe's round floes, then Athlethera's floating voxel
+  islands (`season`). Weeks are counted from a Monday (1970-01-05), so every player is in the same season on the same
+  day, and each day keeps the look of its own week. Only the look changes: the rules and the rewards are the same.
+
 ### The path (`path.ts`)
 
 - One island per day, from `firstDay` to 21 days after today (`FUTURE_DAYS`). The path cannot be scrolled further.
@@ -176,11 +182,14 @@ bar.
   "Today" is left out. The top bar floats
   over the path,
   which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the
-  path is one round floating floe of ice per day on a dotted floe-blue trail, scrolled so today is centred
+  path is one island per day, in the season of its week (a round floe of ice or a floating voxel island), on a dotted
+  floe-blue trail, scrolled so today is centred
   on open, with the date on a white pill above each island ("Today" in white on brand).
   - An island is drawn from its day (`src/ui/island.ts`): a lumpy, round shape that never changes for that day (a
     smooth curve through 36 points of its edge, `roundPath`), with a lighter patch on top, a side that deepens toward
-    the water and its shadow in the water, in SVG. It grows with the exercises of the day, so they always fit (7 at
+    the water and its shadow in the water, in SVG. In the islands' weeks, the same edge is filled with 16 px voxels,
+    with an 8 px side and rock showing below it, then two narrower rows of rock, the first squeezed to three quarters
+    then under half its width, as on the app icon. It grows with the exercises of the day, so they always fit (7 at
     most).
   - The seal (`seal-idle-animated`) sits on today's floe, clear of the cubes, or on its rim when they leave no room;
     it jumps three times when the day's first exercise is done. As the days pass, it moves on to the next floe.
@@ -196,6 +205,10 @@ bar.
     any: a calm grey-blue floe with nothing on it, never dead (missed days stay neutral); one an ice block covered is
     pale icy white, with the ice block on its date. The days to come: white
     clouds.
+  - A floating island follows the same statuses. Today, before anything is done: pale, yellowish grass. Once an
+    exercise is done: green grass, and for each exercise done a tree or a bush plus three pink, yellow or white flowers.
+    A past day without any is dead: dark, dry ground with a dead tree or two and tufts of dry grass. One an ice block
+    covered is the same pale icy white as a floe. The days to come are white voxel clouds.
   - Each exercise of the day is a round-cornered cube standing on the island, with no outline: white with a blue ▶
     and hopping when it is still to do today, good green with ✓ once done, pale grey-blue with a small dot when a past
     day missed it (never red), a dashed outline on the days to come. Cubes stand at random spots (tried again until
@@ -204,18 +217,18 @@ bar.
   - A tap on a cube opens a bubble above it with the time column, the name, the summary chips and a blue ▶ button
     that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
   - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
-    new spire or mound and its sparkles shoot up on today's island to twice their final size over 4 s, then shrink
-    back to it in the last second. After the day's first exercise, the floe turns from pale to bright ice blue over
-    the same 5 s. The fish counter pops to the new balance. When it was the day's first exercise, the ball pops out of the exercise's cube and flies to the ball
+    new spire or mound and its sparkles (or tree or bush and its flowers) shoot up on today's island to twice their
+    final size over 4 s, then shrink back to it in the last second. After the day's first exercise, the floe turns
+    from pale to bright ice blue (the island from sand to green) over the same 5 s. The fish counter pops to the new balance. When it was the day's first exercise, the ball pops out of the exercise's cube and flies to the ball
     of the streak chip, which holds the old number until it lands, then pops to the new one. Today's progress shows
     the new count at once.
   - An exercise put on today today wears a small "New" tag (brand-deep on brand-soft) on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - A tap on the streak pill opens a bubble under it, "How Floe works", with a line behind each icon (💪, a
-    exercise icon, ❄️, the ball, blue ▶, calendar, install icon), titled with the Floe wordmark, then the six badges
+    exercise icon, ❄️ or 🌱, the ball, blue ▶, calendar, install icon), titled with the Floe wordmark, then the six badges
     (`Badge`: the coral badge, gold for 100, the number in its white disc; faded until earned; screen readers get "3
     days: earned" or "7 days: not yet"), then: "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
-    which ones.", "Each exercise done piles up snow on today's island.", "It also gives 10 fish, 3 times a day. Finish all of
+    which ones.", "Each exercise done piles up snow on today's island." ("grows plants" in the islands' weeks), "It also gives 10 fish, 3 times a day. Finish all of
     today's to open a chest.", "One exercise a
     day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.", "An ice block from the shop covers a missed
     day, so the streak holds.", "Do each exercise to the end. Leaving the app
@@ -226,8 +239,9 @@ bar.
     tapped. Only one bubble is open at a time: opening a cube's closes it, and the other way round.
   - After a run cancelled by leaving the app, a white notice above the path says "Bridge stopped when you left the
     app. Start again anytime." in big dark letters, centred, until the next tap.
-  - Beside each island, on the side it sways away from, a round white cloud floats in the sky, a little faded and
-    behind the trail and the islands (`skyClouds`). It is drawn from the day, so it never moves.
+  - Beside each island, on the side it sways away from, a white cloud floats in the sky, a little faded and
+    behind the trail and the islands (`skyClouds`): round in the floes' weeks, made of voxels (white on top, shaded
+    underneath, in one of two shapes) in the islands' weeks. It is drawn from the day, so it never moves.
   - Below the last island, the trail fades out.
   - The shop (from the fish counter, `Shop`): "Shop", the balance, then the ice block (what it does, "1 of 2" held,
     and a coral Reward button with the fish and 50, greyed out without the fish or the room), "Seal costumes" (the
@@ -258,8 +272,8 @@ bar.
   keep the screen on (Wake Lock, where supported) and to warn before the tab is closed or reloaded (the browser's own
   message; mobile browsers often skip it).
 - **Done** (overlay): the seal (`seal-celebrate` for a run that counted, `seal-neutral` otherwise) over "Bridge
-  done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️) on a surface disc, each
-  line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up", "+10 fish" (the fish, left out past
+  done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️ or 🌱) on a surface disc, each
+  line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up" ("Plants growing" in the islands' weeks), "+10 fish" (the fish, left out past
   the 3rd exercise of the day) and "Today's goal: +20 fish" (the open chest, when this exercise opened the day's chest) and "7-day badge: +20 fish" (the badge, when it
   reached a milestone). Then a
   "Collect rewards" button (Floe's Reward button, coral) back to the path, where the rewards play. A run that changed nothing shows why ("Already done
@@ -323,17 +337,19 @@ bar.
   `--radius-sm/md/lg/pill` (10, 16, 24, pill), spacing `--space-1` to `--space-12`, and `--press` for the edge.
 - Light and dark themes: the dark values apply when the system asks for dark, unless `<html>` carries
   `data-theme="light"`; `data-theme="dark"` forces dark. The only other colours are the path's own shades (the ice,
-  the snow, the cubes' edges), which stay light ice in both themes; on the dark ice the sky's clouds and the days to
+  the snow, the floating islands' grass, rock and plants, the cubes' edges), which stay the same in both themes; on the dark ice the sky's clouds and the days to
   come fade (`--path-cloud`, `--path-later`). `npm run shots` takes the light screenshots; `SHOTS_SCHEME=dark npm run
   shots` takes the same in dark (`shots/dark-*`).
 - Focus shows as a 3 px `--focus` (brand) ring, 2 px off the control.
-- The path is the memorable part: a chain of round floating floes, grouped in stages, where snow piles up as
-  exercises are done, that stay calm, never dead, when a day is missed, and where the seal waits on today's. Each floe
-  is one small SVG (shadow, side, top, patch) drawn from the same path, so even a long path stays light. The ice
-  colours live in `PathScreen.tsx` (`PALETTE`), the snow's and the clouds' in `PathScreen.module.css`.
-- The app icon (`public/icon.svg`, from the Floe design system) is the coral ball over its floe bar on a full-bleed
-  cobalt square, both inside the maskable safe circle. `npm run icons` turns it into the favicon and the PWA and
-  home-screen icons (`pwa-assets.config.ts`, cobalt `#2D5BFF` behind them). The browser bar is ice in the light theme
+- The path is the memorable part: a chain of islands, grouped in stages, where the seal waits on today's. One week
+  they are round floes where snow piles up as exercises are done, calm when a day is missed; the next they are
+  floating voxel islands that turn green and bloom, and die when a day is missed. Each floe is one small SVG (shadow,
+  side, top, patch) drawn from the same path; each layer of a floating island is one zero-size element whose box
+  shadows are its voxels. So even a long path stays light. The islands' colours live in `PathScreen.tsx` (`PALETTE`,
+  by season), the snow's, the plants' and the clouds' in `PathScreen.module.css`.
+- The app icon (`public/icon.svg`) is still Athlethera's: a floating voxel island on the sky with the game's green
+  done cube on it. `npm run icons` turns it into the favicon and the PWA and home-screen icons
+  (`pwa-assets.config.ts`). The browser bar is ice in the light theme
   and the dark ice `#0B1A2B` in the dark one (`index.html`); the PWA manifest keeps ice.
 - Layout: portrait phones first, 360 px wide and up; the path is laid out on 360 px (`PATH_WIDTH`) and centred, so
   wider screens just get more sky. Safe areas (notch, home bar) are respected. Motion is limited to the cubes still

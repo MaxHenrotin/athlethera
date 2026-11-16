@@ -560,3 +560,16 @@ describe('storage errors', () => {
     expect(screen.getByRole('heading', { name: "Your progress can't be loaded" })).toBeTruthy();
   });
 });
+
+describe('the floating islands week', () => {
+  it('grows plants instead of piling up snow, in the rules and in the rewards', async () => {
+    vi.setSystemTime(new Date(2026, 9, 19, 18));
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('0 day streak'));
+    expect(within(screen.getByRole('dialog')).getByText(/grows plants on today's island/)).toBeTruthy();
+    await click(screen.getByLabelText('Your path'));
+    await start('Bridge, today: to do');
+    await runThrough();
+    expect(rewards()).toEqual(['Streak +1', 'Plants growing', '+10 fish', `Today's goal: +${goalBonus('2026-10-19')} fish`]);
+  });
+});
