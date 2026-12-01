@@ -285,11 +285,11 @@ export function PathScreen({ world }: { world: World }) {
   return (
     <section className={s.screen}>
       <header className={s.hud}>
-        <ThemePicker />
         <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed} unseen={!state.rulesSeen}
           open={open === 'rules'} onClick={toggleRules} ballRef={ballRef} />
         <FishCount count={state.fish} bump={!!rewards?.fish || !!rewards?.goal} onClick={() => { setOpen(null); setShop(true); }} />
         <TodayProgress />
+        <span className={s.themeSwitch}><ThemePicker /></span>
       </header>
       {flight && rewards?.first && !landed && (
         <img className={s.flying} src={ball} alt="" onAnimationEnd={() => setLanded(true)}

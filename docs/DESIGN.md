@@ -189,11 +189,11 @@ bar.
     account, never sent anywhere), lists what the save holds (the exercises or the physio's plan and their name, the
     days exercised and the stops for pain, the streak, fish, ice blocks and badges, how Floe is used, the goal and the theme) and
     that clearing the site's data or removing Floe deletes it for good. "Got it", Escape or a tap outside closes it.
-- **Path** (home tab, under the floes and the floating islands): a top bar with the theme switch on the left (a round
-  white button showing ❄️, 🌱 or 📋 over the browser's own picker, "Floes", "Islands" or "Simple list"; screen readers
-  get "Theme"), the streak chip (the coral ball and the number), then the fish counter (the coral fish and
+- **Path** (home tab, under the floes and the floating islands): a top bar with the streak chip (the coral ball and the
+  number) on the left, the theme switch under it (a round white button showing ❄️, 🌱 or 📋 over the browser's own
+  picker, "Floes", "Islands" or "Simple list"; screen readers get "Theme"), then the fish counter (the coral fish and
   the number, a button that opens the shop) and today's progress (Floe's ProgressFloe: "Today", a floe track filled
-  in brand, "1/3" and the Floe chest of today's goal, closed and faded until it opens), which is not a button. Under 440 px the word
+  in brand, "1/3" and the Floe chest of today's goal, closed and faded until it opens), which is not a button. Under 380 px the word
   "Today" is left out. The top bar floats
   over the path,
   which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the
