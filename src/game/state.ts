@@ -1,4 +1,4 @@
-export const STATE_VERSION = 11;
+export const STATE_VERSION = 12;
 
 /**
  * One version of an exercise. A timed one: each set lasts `seconds`, and the player does as many good reps as they can
@@ -36,6 +36,20 @@ export type Goal = 'rehab' | 'strength' | 'mobility' | 'habit';
  */
 export type Theme = 'floes' | 'islands' | 'plain';
 export const THEMES: Theme[] = ['floes', 'islands', 'plain'];
+
+/**
+ * What one exercise earned, kept in the chest until the player opens it: the day it was done and the exercise,
+ * whether it was the day's first (the streak went up), its fish, the bonus of the day's goal it reached (0 for none)
+ * and the streak badge it earned (0 for none).
+ */
+export interface Reward {
+  day: string;
+  id: string;
+  first: boolean;
+  fish: number;
+  goal: number;
+  milestone: number;
+}
 
 /** A stage of a physio's plan, named and explained by the physio, from the day it starts. */
 export interface StageNote {
@@ -90,7 +104,9 @@ export interface SaveState {
   milestones: number[];
   /** How the app looks. The rules run the same under every theme: the plain list only hides the game. */
   theme: Theme;
+  /** What the exercises earned since the chest was last opened: their fish are paid when it opens. */
+  chest: Reward[];
 }
 
 export const createInitialState = (): SaveState =>
-  ({ version: STATE_VERSION, mode: null, goal: null, physio: null, stageNotes: {}, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0, freezes: 0, frozen: [], milestones: [], theme: 'floes' });
+  ({ version: STATE_VERSION, mode: null, goal: null, physio: null, stageNotes: {}, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0, freezes: 0, frozen: [], milestones: [], theme: 'floes', chest: [] });

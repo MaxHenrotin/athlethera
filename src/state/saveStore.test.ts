@@ -30,6 +30,22 @@ describe('saveStore', () => {
     await store.getState().init();
     expect(store.getState().save.firstDay).toBe('2026-10-01');
   });
+  it('opens the chest: its fish are paid', async () => {
+    const repo = new MemoryRepository(stateWith({ active: [exercise('a')] }));
+    const store = make(repo);
+    await store.getState().init();
+    await store.getState().validateExercise('a');
+    expect(store.getState().save.chest).toHaveLength(1);
+    await store.getState().openChest();
+    expect(await repo.load()).toMatchObject({ chest: [], fish: store.getState().save.fish });
+    expect(store.getState().save.fish).toBeGreaterThan(0);
+  });
+  it('pays on load what earlier days left in the chest', async () => {
+    const reward = { day: '2026-10-15', id: 'a', first: true, fish: 10, goal: 0, milestone: 0 };
+    const store = make(new MemoryRepository(stateWith({ chest: [reward] })));
+    await store.getState().init();
+    expect(store.getState().save).toMatchObject({ chest: [], fish: 10 });
+  });
   it('saves the theme the player picks', async () => {
     const repo = new MemoryRepository(stateWith());
     const store = make(repo);

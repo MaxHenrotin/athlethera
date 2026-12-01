@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { exercise, rec, stateWith } from '../test/fixtures';
+import { openChest } from './chest';
 import { FISH_PER_EXERCISE, goalBonus } from './fish';
 import { validateExercise } from './run';
 
 const at = (d: number, h = 18) => new Date(2026, 9, d, h).getTime();
 const TODAY = '2026-10-16';
 const four = ['a', 'b', 'c', 'd'].map((id) => exercise(id));
-const validate = (s: ReturnType<typeof stateWith>, ...ids: string[]) => ids.reduce((acc, id) => validateExercise(acc, id, at(16)), s);
+/** Validates the exercises in turn, then opens the chest, so their fish are paid. */
+const validate = (s: ReturnType<typeof stateWith>, ...ids: string[]) => openChest(ids.reduce((acc, id) => validateExercise(acc, id, at(16)), s));
 
 describe('goalBonus', () => {
   it('is 15 to 30 fish, in steps of 5, the same for a day every time', () => {
@@ -26,7 +28,7 @@ describe('fish for exercises', () => {
   });
   it('pays nothing for a run that does not count', () => {
     const once = validate(stateWith({ active: four }), 'a');
-    expect(validateExercise(once, 'a', at(16, 20)).fish).toBe(once.fish);
+    expect(openChest(validateExercise(once, 'a', at(16, 20))).fish).toBe(once.fish);
   });
   it('adds to what was already saved', () => {
     expect(validate(stateWith({ active: four, fish: 45 }), 'a').fish).toBe(55);

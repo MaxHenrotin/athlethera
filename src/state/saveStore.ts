@@ -1,4 +1,5 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
+import { openChest, settleChest } from '../game/chest';
 import { dayKey, type Clock } from '../game/clock';
 import { removeExercise, saveExercise, setPlan, type Plan } from '../game/exercises';
 import { buyFreeze, coverMissedDays } from '../game/freeze';
@@ -31,9 +32,16 @@ export type SaveStoreState = {
   setTheme(theme: Theme): Promise<void>;
   /** Buys an ice block with fish, when the rules allow. */
   buyFreeze(): Promise<void>;
-  /** Covers the missed days before today with ice blocks, when that saves the streak (on load and each new day). */
-  coverMissedDays(): Promise<void>;
+  /** Opens the chest: pays the fish of what the exercises earned. */
+  openChest(): Promise<void>;
+  /**
+   * Turns to a new day (on load and each new day): ice blocks cover the missed days before it when that saves the
+   * streak, and the chest pays what earlier days left in it.
+   */
+  turnDay(): Promise<void>;
 };
+
+const turnDay = (s: SaveState, today: string) => settleChest(coverMissedDays(s, today), today);
 
 /** The save, backed by a repository: every change is one atomic read-modify-write, so a failed write loses nothing. */
 export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): StoreApi<SaveStoreState> {
@@ -64,8 +72,8 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
       }
       await change((s) => {
         const started = s.firstDay ? s : { ...s, firstDay: today() };
-        const covered = coverMissedDays(started, today());
-        return covered === s ? null : covered;
+        const turned = turnDay(started, today());
+        return turned === s ? null : turned;
       });
     },
     startSolo: (goal) => change((s) => (s.mode ? null : startSolo(s, goal))),
@@ -83,9 +91,13 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
       const bought = buyFreeze(s);
       return bought === s ? null : bought;
     }),
-    coverMissedDays: () => change((s) => {
-      const covered = coverMissedDays(s, today());
-      return covered === s ? null : covered;
+    openChest: () => change((s) => {
+      const opened = openChest(s);
+      return opened === s ? null : opened;
+    }),
+    turnDay: () => change((s) => {
+      const turned = turnDay(s, today());
+      return turned === s ? null : turned;
     }),
   }));
   return store;

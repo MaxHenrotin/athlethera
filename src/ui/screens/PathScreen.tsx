@@ -5,6 +5,7 @@ import iceBlock from '../../assets/brand/ice-block.svg';
 import wordmarkDark from '../../assets/brand/floe-wordmark-reverse.svg';
 import wordmark from '../../assets/brand/floe-wordmark.svg';
 import sealIdle from '../../assets/mascot/seal-idle-animated.svg';
+import { rewardFish } from '../../game/chest';
 import { pathDays, type ExerciseStatus, type PathDay } from '../../game/path';
 import { stages, type Stage } from '../../game/stages';
 import type { Exercise } from '../../game/state';
@@ -14,6 +15,7 @@ import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
 import { Icon } from '../components/Icon';
 import { MILESTONES } from '../../game/milestones';
 import { Badge } from '../components/Badge';
+import { ChestSheet } from '../components/ChestSheet';
 import { ComingSoon } from '../components/ComingSoon';
 import { FishCount } from '../components/FishCount';
 import { Shop } from '../components/Shop';
@@ -29,7 +31,7 @@ import s from './PathScreen.module.css';
 const TAIL = 200;
 /** Half the bubble's width, plus a margin from the edge of the path. */
 const BUBBLE_HALF = 158;
-/** How long the path plays a run's rewards: the snow takes 5 s to pile up. */
+/** How long the path plays what the chest gave: the snow takes 5 s to pile up. */
 const REWARDS_MS = 5500;
 
 const STATUS: Record<ExerciseStatus, string> = { done: 'done', pain: 'stopped because of pain', missed: 'missed', todo: 'to do', locked: 'locked' };
@@ -120,12 +122,17 @@ function trail(places: IslandPlace[]): string {
 
 type Open = { id: string; day: string; x: number; y: number };
 
+/**
+ * A day's island. `done` is what shows on it: today, the exercises whose rewards still wait in the chest are left out,
+ * so the island stays pale until the chest is opened. `growth` is what the chest just gave there, with the exercise
+ * that was the day's first, whose cube the ball flies from.
+ */
 function DayIsland({ day, world, done, place, exercises, growth, fromRef, onOpen, onAdd }: {
-  day: PathDay; world: World; done: string[]; place: IslandPlace; exercises: Exercise[]; growth: { id: string; first: boolean } | null;
+  day: PathDay; world: World; done: string[]; place: IslandPlace; exercises: Exercise[]; growth: { ids: string[]; first: string | null } | null;
   fromRef: React.Ref<HTMLButtonElement>; onOpen: (open: Open) => void; onAdd: (() => void) | null;
 }) {
   const label = day.isToday ? 'Today' : dayLabel(day.day);
-  const mode = MODE[day.status];
+  const mode = day.status === 'done' && done.length === 0 ? 'neutral' : MODE[day.status];
   const isle = island(day.day, world, day.exercises.length, mode, done);
   const { cubes, seal, growths, sparkles } = isle;
   const colors = PALETTE[world];
@@ -133,8 +140,8 @@ function DayIsland({ day, world, done, place, exercises, growth, fromRef, onOpen
   const { cx, cy, r } = place;
   const at = (p: { x: number; y: number }) => ({ left: cx + p.x, top: cy + p.y });
   const things = [
-    ...growths.map(({ id, kind, ...p }, k) => ({ ...p, key: `g${k}`, cls: s[kind], sprout: growth?.id === id })),
-    ...sparkles.map(({ id, color, ...p }, k) => ({ ...p, key: `s${k}`, cls: `${s[sparkle]} ${s[`${sparkle}${color}`]}`, sprout: growth?.id === id })),
+    ...growths.map(({ id, kind, ...p }, k) => ({ ...p, key: `g${k}`, cls: s[kind], sprout: !!growth?.ids.includes(id) })),
+    ...sparkles.map(({ id, color, ...p }, k) => ({ ...p, key: `s${k}`, cls: `${s[sparkle]} ${s[`${sparkle}${color}`]}`, sprout: !!growth?.ids.includes(id) })),
   ].sort((a, b) => a.y - b.y);
   return (
     <div className={`${s.day} ${day.status === 'locked' ? s.later : ''}`} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
@@ -168,7 +175,7 @@ function DayIsland({ day, world, done, place, exercises, growth, fromRef, onOpen
         return status === 'locked' ? (
           <span key={id} className={`${s.cube} ${s.cube_locked}`} style={at(cubes[k])} role="img" aria-label={text} />
         ) : (
-          <button key={id} ref={growth?.id === id ? fromRef : undefined} className={`${s.cube} ${s[`cube_${status}`]}`}
+          <button key={id} ref={growth?.first === id ? fromRef : undefined} className={`${s.cube} ${s[`cube_${status}`]}`}
             style={at(cubes[k])} aria-label={text}
             onClick={(ev) => {
               ev.stopPropagation();
@@ -216,7 +223,7 @@ function Rules({ milestones, world }: { milestones: number[]; world: World }) {
         {world === 'floes'
           ? <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>❄️</span>Each exercise done piles up snow on today's island.</li>
           : <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🌱</span>Each exercise done grows plants on today's island.</li>}
-        <li><img className={s.ruleIcon} src={fish} alt="" />It also gives 10 fish, 3 times a day. Finish all of today's to open a chest.</li>
+        <li><img className={s.ruleIcon} src={fish} alt="" />It fills the chest at the top right with 10 fish, 3 times a day, and more once all of today's are done. Tap it to collect.</li>
         <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.</li>
         <li><img className={s.ruleIcon} src={iceBlock} alt="" />An ice block from the shop covers a missed day, so the streak holds.</li>
         <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. You can pause it.</li>
@@ -241,9 +248,12 @@ export function PathScreen({ world }: { world: World }) {
   const signs = stageList.length > 1 || stageList[0]?.name ? stageList : [];
   const places = islandLayout(days.map((d) => d.exercises.length), days.map((d) => signs.some((st) => st.from === d.day)));
   const streak = currentStreak(state.days, today, state.frozen);
+  /** Today's rewards still in the chest: the island and the streak wait for it to open. */
+  const waiting = state.chest.filter((r) => r.day === today);
   /** The one bubble open: a cube's, or the rules under the streak. */
   const [open, setOpen] = useState<Open | 'rules' | null>(null);
   const [shop, setShop] = useState(false);
+  const [chest, setChest] = useState(false);
   const [stageOpen, setStageOpen] = useState<Stage | null>(null);
   const todayRef = useRef<HTMLDivElement>(null);
   /** When the streak goes up, the ball flies from the cube of the exercise to the ball of the streak. */
@@ -255,20 +265,32 @@ export function PathScreen({ world }: { world: World }) {
 
   useEffect(() => {
     todayRef.current?.scrollIntoView?.({ block: 'center' });
+    // Leaving the path stops what the chest gave, so it never plays twice.
+    return () => ui.getState().setRewards(null);
+  }, [ui]);
+
+  // What the chest gave plays on today's island, brought into view, then stops.
+  useEffect(() => {
+    if (!rewards) return;
+    todayRef.current?.scrollIntoView?.({ block: 'center' });
     const from = fromRef.current?.getBoundingClientRect();
     const to = ballRef.current?.getBoundingClientRect();
     if (from && to) {
       const x = from.left + from.width / 2;
       const y = from.top + from.height / 2;
       setFlight({ x, y, dx: to.left + to.width / 2 - x, dy: to.top + to.height / 2 - y });
+      setLanded(false);
     }
-  }, []);
-
-  useEffect(() => {
-    if (!rewards) return;
     const id = setTimeout(() => ui.getState().setRewards(null), REWARDS_MS);
     return () => clearTimeout(id);
   }, [rewards, ui]);
+
+  /** Opens the chest: its fish are paid, and the path plays what it gave. */
+  function collect() {
+    setChest(false);
+    ui.getState().setRewards(waiting);
+    void save.getState().openChest();
+  }
 
   function toggleRules() {
     setOpen(null);
@@ -281,22 +303,31 @@ export function PathScreen({ world }: { world: World }) {
   const opened = cube && state.exercises.find((e) => e.id === cube.id);
   const left = cube ? Math.min(Math.max(cube.x, BUBBLE_HALF), PATH_WIDTH - BUBBLE_HALF) : 0;
   const last = places[places.length - 1];
+  /** What the chest gave on `day`, and the exercise the ball flies from. */
+  const grown = (day: string) => {
+    const given = rewards?.filter((r) => r.day === day) ?? [];
+    return given.length ? { ids: given.map((r) => r.id), first: given.find((r) => r.first)?.id ?? null } : null;
+  };
+  const flying = !!rewards?.some((r) => r.first) && !landed;
+  /** The streak goes up when the ball lands, after the chest is opened. */
+  const shownStreak = waiting.some((r) => r.first) || flying ? Math.max(0, streak - 1) : streak;
 
   return (
     <section className={s.screen}>
       <header className={s.hud}>
-        <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed} unseen={!state.rulesSeen}
+        <StreakPill streak={shownStreak} bump={landed} unseen={!state.rulesSeen}
           open={open === 'rules'} onClick={toggleRules} ballRef={ballRef} />
-        <FishCount count={state.fish} bump={!!rewards?.fish || !!rewards?.goal} onClick={() => { setOpen(null); setShop(true); }} />
-        <TodayProgress />
+        <FishCount count={state.fish} bump={!!rewards && rewardFish(rewards) > 0} onClick={() => { setOpen(null); setShop(true); }} />
+        <TodayProgress ready={waiting.length > 0} onOpen={() => { setOpen(null); setChest(true); }} />
         <span className={s.themeSwitch}><ThemePicker /></span>
       </header>
-      {flight && rewards?.first && !landed && (
+      {flight && flying && (
         <img className={s.flying} src={ball} alt="" onAnimationEnd={() => setLanded(true)}
           style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px` } as React.CSSProperties} />
       )}
       {open === 'rules' && <Rules milestones={state.milestones} world={world} />}
       {shop && <Shop onClose={() => setShop(false)} />}
+      {chest && waiting.length > 0 && <ChestSheet rewards={waiting} world={world} onCollect={collect} />}
       {stageOpen && (
         <ComingSoon ai={!stageOpen.note} onClose={() => setStageOpen(null)}
           title={stageOpen.name ? `Stage ${stageOpen.index}: ${stageOpen.name}` : `Stage ${stageOpen.index}`}
@@ -328,8 +359,9 @@ export function PathScreen({ world }: { world: World }) {
             );
           })}
           {days.map((day, i) => (
-            <DayIsland key={day.day} day={day} world={world} done={state.days[day.day]?.done ?? []} place={places[i]} exercises={state.exercises}
-              growth={rewards?.day === day.day ? rewards : null} fromRef={fromRef} onOpen={setOpen}
+            <DayIsland key={day.day} day={day} world={world} place={places[i]} exercises={state.exercises}
+              done={(state.days[day.day]?.done ?? []).filter((id) => !waiting.some((r) => r.day === day.day && r.id === id))}
+              growth={grown(day.day)} fromRef={fromRef} onOpen={setOpen}
               onAdd={day.isToday && day.status === 'today' && day.exercises.length === 0 ? () => ui.getState().setTab('exercises') : null} />
           ))}
           {opened && cube && (

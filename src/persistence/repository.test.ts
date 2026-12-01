@@ -35,6 +35,15 @@ describe('migrate', () => {
     expect(migrate(structuredClone(kept))).toEqual(kept);
     expect(migrate({ ...saved, days: { '2026-10-15': { done: ['a'], goal: false, pain: ['b', 3] } } }).days['2026-10-15'].pain).toEqual([]);
   });
+  it('keeps the rewards waiting in the chest, and drops those it cannot read', () => {
+    const reward = { day: '2026-10-15', id: 'a', first: true, fish: 10, goal: 0, milestone: 0 };
+    const kept = { ...saved, chest: [reward] };
+    expect(migrate(structuredClone(kept))).toEqual(kept);
+    expect(migrate({ ...saved, chest: [reward, { day: 3 }, 'x'] }).chest).toEqual([reward]);
+  });
+  it('reads a version 11 save: the chest is empty, its fish were paid at once', () => {
+    expect(migrate({ ...saved, version: 11, chest: undefined })).toEqual(saved);
+  });
   it('keeps the theme the player picked', () => {
     expect(migrate({ ...saved, theme: 'plain' }).theme).toBe('plain');
     expect(migrate({ ...saved, theme: 'neon' }).theme).toBe('floes');

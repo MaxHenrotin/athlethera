@@ -2,6 +2,7 @@
   flex: 1; min-width: 0; max-width: 240px; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
   background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-pill);
 }
+.summary { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
 .label { font: 800 15px/20px var(--font-body); }
 /* No room for the word on the narrowest phones: the track and the count say it. */
 @media (max-width: 380px) { .label { display: none; } }
@@ -9,6 +10,13 @@
 .track { flex: 1; height: 14px; border-radius: var(--radius-pill); background: var(--floe); overflow: hidden; }
 .fill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--brand); transition: width .3s ease-out; }
 .count { font: 18px var(--font-display); font-variant-numeric: tabular-nums; }
-/* The chest of today's goal: faded until it opens. */
+/* The chest: faded while empty, open once today's goal is reached and collected. */
 .chest { width: 30px; height: 30px; flex: none; margin-right: -4px; opacity: .45; }
 .open { opacity: 1; }
+/* Full of rewards: bigger, bright and hopping, on a coral glow, until the player opens it. */
+.ready {
+  flex: none; width: 40px; height: 40px; margin: -4px -8px -4px -2px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; background: var(--coral-soft); animation: hop 1.2s ease-in-out infinite;
+}
+.ready .chest { width: 32px; height: 32px; margin: 0; opacity: 1; }
+@keyframes hop { 50% { translate: 0 -5px; } }

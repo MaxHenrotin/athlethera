@@ -19,9 +19,9 @@ export function App() {
   const { tab, overlay, editing } = useUi((u) => u);
   const { save } = useApp();
   const today = useToday();
-  // A new day may follow missed ones: an ice block covers them when it can.
+  // A new day may follow missed ones, which an ice block covers when it can, and a chest left unopened.
   useEffect(() => {
-    if (status === 'ready') void save.getState().coverMissedDays();
+    if (status === 'ready') void save.getState().turnDay();
   }, [save, status, today]);
   if (status === 'loading') return null;
   return (

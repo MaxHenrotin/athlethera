@@ -42,7 +42,7 @@ describe('validateExercise', () => {
   it('counts an exercise stopped because of pain as done, and remembers why it stopped', () => {
     const s = validateExercise(validate(base, 'a'), 'b', at(16), true);
     expect(s.days[TODAY]).toEqual({ done: ['a', 'b'], goal: false, pain: ['b'] });
-    expect(s.fish).toBe(validate(base, 'a', 'b').fish);
+    expect(s.chest).toEqual(validate(base, 'a', 'b').chest);
   });
   it('gives nothing more for an exercise done again', () => {
     const once = validate(base, 'a');

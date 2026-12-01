@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exercise, rec, stateWith } from '../test/fixtures';
+import { openChest } from './chest';
 import { MILESTONES, milestoneBonus } from './milestones';
 import { validateExercise } from './run';
 
@@ -15,7 +16,7 @@ describe('milestones', () => {
   it('earns the badge and its fish when today\'s first exercise reaches one', () => {
     const s = validateExercise(stateWith({ active: two, days: before(2) }), 'a', at);
     expect(s.milestones).toEqual([3]);
-    expect(s.fish).toBe(10 + 10);
+    expect(openChest(s).fish).toBe(10 + 10);
   });
   it('earns nothing between milestones, nor for a second exercise of the day', () => {
     expect(validateExercise(stateWith({ active: two, days: before(3) }), 'a', at).milestones).toEqual([]);
@@ -24,7 +25,7 @@ describe('milestones', () => {
   });
   it('earns a badge once, even when a later streak reaches it again', () => {
     const s = validateExercise(stateWith({ active: two, days: before(2), milestones: [3] }), 'a', at);
-    expect(s).toMatchObject({ milestones: [3], fish: 10 });
+    expect(openChest(s)).toMatchObject({ milestones: [3], fish: 10 });
   });
   it('counts the days an ice block covered as kept, not as done', () => {
     const days = { '2026-10-13': rec(), '2026-10-14': rec() };

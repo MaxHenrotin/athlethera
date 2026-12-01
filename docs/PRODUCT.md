@@ -103,6 +103,9 @@ in the code. The decisions below were taken on 2026-10-19.
   floes, the floating islands or a simple list without any game (no path, seal, streak, fish or rewards; the rules
   keep running underneath). The weekly alternation is gone. Without instrumentation, which theme people prefer has to
   come from asking them.
+- Chest (Max, 2026-12-01): an exercise done earns a chest at the top right instead of its rewards. Opening it plays
+  them: the snow or plants, the fish, the ball flying to the streak. The streak itself counts at once, so a forgotten
+  chest never costs one.
 - Red: only for pain and safety. Missed days are neutral (a calm floe, a muted grey cross instead of a red one) and the copy
   carries no guilt ("Stop", "One exercise a day keeps your streak going.").
 - AI: show where AI will plug in (creating an exercise from the physio's description, help while doing one, a

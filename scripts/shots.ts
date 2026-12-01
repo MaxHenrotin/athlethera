@@ -136,7 +136,12 @@ async function main() {
     await tap('Start Clamshell');
     await page.waitForTimeout(3000 + 4000 + 500);
     await shot('11-done');
-    await tap('Collect rewards');
+    // The rewards wait in the chest at the top right, until the player opens it.
+    await tap('Back to path');
+    await shot('11b-path-chest');
+    await tap('Open your chest');
+    await shot('11c-chest');
+    await tap('Collect');
     await shot('12-path-done');
     await page.getByLabel('Your path').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await shot('13-path-end');

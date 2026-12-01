@@ -2,7 +2,7 @@ import { dayFish } from '../game/fish';
 import { MAX_FREEZES } from '../game/freeze';
 import { MILESTONES } from '../game/milestones';
 import { MAX_ACTIVE_EXERCISES } from '../game/schedule';
-import { createInitialState, STATE_VERSION, THEMES, type DayRecord, type Exercise, type Goal, type SaveState } from '../game/state';
+import { createInitialState, STATE_VERSION, THEMES, type DayRecord, type Exercise, type Goal, type Reward, type SaveState } from '../game/state';
 
 /** A save written by a newer app version: never treat it as empty, never overwrite it. */
 export class UnsupportedSaveVersionError extends Error {
@@ -29,6 +29,9 @@ const isExercise = (v: unknown): v is Exercise =>
   && isNum(v.restSeconds) && isNum(v.addedAt) && (v.replaces === null || isStr(v.replaces));
 
 const isDayRecord = (v: unknown): v is DayRecord => isObj(v) && isStrList(v.done);
+
+const isReward = (v: unknown): v is Reward =>
+  isObj(v) && isStr(v.day) && isStr(v.id) && typeof v.first === 'boolean' && isNum(v.fish) && isNum(v.goal) && isNum(v.milestone);
 
 const objects = (v: unknown) => (Array.isArray(v) ? v.filter(isObj) : []);
 
@@ -102,5 +105,7 @@ export function migrate(stored: unknown): SaveState {
     milestones: Array.isArray(raw.milestones) ? MILESTONES.filter((m) => (raw.milestones as unknown[]).includes(m)) : [],
     // Version 10 had no theme: the path changed between the floes and the floating islands every week.
     theme: THEMES.find((t) => t === raw.theme) ?? 'floes',
+    // Version 11 had no chest: each exercise's fish were paid at once.
+    chest: Array.isArray(raw.chest) ? raw.chest.filter(isReward).map(({ day, id, first, fish, goal, milestone }) => ({ day, id, first, fish, goal, milestone })) : [],
   };
 }

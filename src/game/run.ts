@@ -1,6 +1,6 @@
 import { dayKey } from './clock';
 import { exerciseFish, goalBonus, goalReached } from './fish';
-import { milestoneBonus, newMilestone } from './milestones';
+import { newMilestone } from './milestones';
 import { exercisesOn } from './schedule';
 import type { Exercise, SaveState } from './state';
 
@@ -39,8 +39,9 @@ export function runOutcome(state: SaveState, id: string, day: string, today: str
 
 /**
  * Records a finished run on the day of `now`, or one stopped because of `pain`, which counts the same. Only an exercise
- * of that day, not yet validated, earns anything: its fish, the day's chest when it was the last exercise of the day
- * still to do, and a streak milestone's badge when it was the day's first.
+ * of that day, not yet validated, earns anything: its fish, the bonus of the day's goal when it was the last exercise of
+ * the day still to do, and a streak milestone's badge when it was the day's first. The streak and the badge count at
+ * once; what they earned goes into the chest, paid when the player opens it.
  */
 export function validateExercise(state: SaveState, id: string, now: number, pain = false): SaveState {
   const day = dayKey(now);
@@ -49,12 +50,13 @@ export function validateExercise(state: SaveState, id: string, now: number, pain
   const done = [...(before?.done ?? []), id];
   const painful = [...(before?.pain ?? []), ...(pain ? [id] : [])];
   const next = { ...state, days: { ...state.days, [day]: { done, goal: before?.goal ?? false, pain: painful } } };
-  const chest = !next.days[day].goal && goalReached(next, day);
+  const reached = !next.days[day].goal && goalReached(next, day);
   const milestone = before ? 0 : newMilestone(next, day);
+  const reward = { day, id, first: !before, fish: exerciseFish(done.length), goal: reached ? goalBonus(day) : 0, milestone };
   return {
     ...next,
-    days: { ...next.days, [day]: { ...next.days[day], goal: next.days[day].goal || chest } },
-    fish: state.fish + exerciseFish(done.length) + (chest ? goalBonus(day) : 0) + milestoneBonus(milestone),
+    days: { ...next.days, [day]: { ...next.days[day], goal: next.days[day].goal || reached } },
     milestones: milestone ? [...state.milestones, milestone] : state.milestones,
+    chest: [...state.chest, reward],
   };
 }

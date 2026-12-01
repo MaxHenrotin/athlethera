@@ -1,4 +1,5 @@
 import { createStore } from 'zustand/vanilla';
+import type { Reward } from '../game/state';
 
 export type Tab = 'path' | 'exercises';
 
@@ -15,11 +16,10 @@ export type UiState = {
   /** The exercise open in the editor ('new' for a new one). */
   editing: string | null;
   /**
-   * What the last run earned, which the path plays once: snow piling up on its day's island and, when it was the day's
-   * `first` exercise, the ball flying to the streak, which goes up. `fish` is what the exercise paid, `goal` what the
-   * chest of the day's goal gave (0 when it did not open), `milestone` the streak badge it earned (0 for none).
+   * What the chest just gave, which the path plays once: snow piling up on today's island for each exercise and, when
+   * one was the day's first, the ball flying to the streak, which goes up.
    */
-  rewards: { day: string; id: string; first: boolean; fish: number; goal: number; milestone: number } | null;
+  rewards: Reward[] | null;
   setTab(tab: Tab): void;
   setOverlay(overlay: Overlay | null): void;
   edit(id: string | null): void;

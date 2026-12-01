@@ -1,0 +1,21 @@
+.chest { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.art { width: 88px; height: 88px; margin-top: -4px; animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { from { scale: .4; } }
+.title { font: 28px/1.1 var(--font-display); }
+/* What the chest held: a reward, so coral. */
+.rewards {
+  width: 100%; margin: 0; padding: 10px; list-style: none; display: flex; flex-direction: column; gap: 6px;
+  background: var(--coral-soft); color: var(--coral-ink); border-radius: var(--radius-lg);
+}
+.reward {
+  display: flex; align-items: center; gap: 12px; padding: 2px 6px 2px 0; text-align: left; font: 20px/1.2 var(--font-display);
+  animation: drop .5s cubic-bezier(.3, 1.6, .5, 1) backwards;
+}
+.reward:nth-child(2) { animation-delay: .15s; }
+.reward:nth-child(3) { animation-delay: .3s; }
+.reward:nth-child(4) { animation-delay: .45s; }
+.reward:nth-child(5) { animation-delay: .6s; }
+.badge { width: 38px; margin: 0 3px; }
+@keyframes drop { from { transform: translateY(-30px) scale(.8); opacity: 0; } }
+.icon { width: 44px; height: 44px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: var(--surface); object-fit: contain; }
+.chest > button { width: 100%; }

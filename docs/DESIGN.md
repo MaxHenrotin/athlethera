@@ -116,14 +116,19 @@ sound.
 - Today's "done/total" (`todayProgress`): the exercises validated today, out of today's exercises plus any validated
   today without being one of them.
 
-### Fish and today's goal (`fish.ts`)
+### Fish, today's goal and the chest (`fish.ts`, `chest.ts`)
 
 - Fish are the currency, apart from the streak (the streak is the ball). They reward showing up, not doing more.
 - Each exercise validated pays 10 fish (`FISH_PER_EXERCISE`), for the first 3 of a day only (`PAID_EXERCISES_PER_DAY`).
 - Today's goal is reached when every exercise of the day is done (`goalReached`, from `todayProgress`). The
-  exercise that reaches it also opens the day's chest: 15, 20, 25 or 30 fish, drawn from the day (`goalBonus`), so the
-  same every time. A day's chest opens once (`goal` in its record), even if an exercise joins the day afterwards.
-- The save keeps the balance (`fish`); `validateExercise` adds to it, and the shop spends it.
+  exercise that reaches it also earns the goal's bonus: 15, 20, 25 or 30 fish, drawn from the day (`goalBonus`), so the
+  same every time. A day's goal pays once (`goal` in its record), even if an exercise joins the day afterwards.
+- What an exercise earns goes into the chest (`chest` in the save, one `Reward` per exercise: its day, whether it was
+  the day's first, its fish, the goal's bonus and the badge it earned). The streak and the badge count at once, so a
+  chest left closed never costs a streak; only the fish wait. Opening the chest (`openChest`) pays them all. When the
+  day turns (on load and at midnight), what earlier days left in it is paid on its own (`settleChest`), so it only
+  ever holds today's.
+- The save keeps the balance (`fish`); opening the chest adds to it, and the shop spends it.
 
 ### Ice blocks (`freeze.ts`)
 
@@ -137,8 +142,8 @@ sound.
 ### Milestones (`milestones.ts`)
 
 - Badges at 3, 7, 14, 30, 50 and 100 days of streak (`MILESTONES`), each earned once (`milestones` in the save), with
-  10, 20, 30, 50, 75 and 100 fish (`milestoneBonus`). The day's first exercise earns it when it brings the streak to a
-  milestone not earned yet.
+  10, 20, 30, 50, 75 and 100 fish (`milestoneBonus`, paid through the chest). The day's first exercise earns it when it
+  brings the streak to a milestone not earned yet.
 
 ### Stages (`stages.ts`)
 
@@ -193,7 +198,8 @@ bar.
   number) on the left, the theme switch under it (a round white button showing ❄️, 🌱 or 📋 over the browser's own
   picker, "Floes", "Islands" or "Simple list"; screen readers get "Theme"), then the fish counter (the coral fish and
   the number, a button that opens the shop) and today's progress (Floe's ProgressFloe: "Today", a floe track filled
-  in brand, "1/3" and the Floe chest of today's goal, closed and faded until it opens), which is not a button. Under 380 px the word
+  in brand, "1/3" and the Floe chest). The chest is closed and faded while empty, and open once today's goal is reached
+  and collected. While it holds rewards, it is a button ("Open your chest"): bigger, on a coral-soft disc, hopping. Under 380 px the word
   "Today" is left out. The top bar floats
   over the path,
   which scrolls under the whole screen, so the islands pass under it. On a pale ice-blue background (`--ice`), the
@@ -232,20 +238,27 @@ bar.
     piling up).
   - A tap on a cube opens a bubble above it with the time column, the name, the summary chips and a blue ▶ button
     that starts the run. A tap anywhere else closes it. Every cube of today and of past days can be started.
-  - Back on the path after a run that counted, every reward plays there at once, a single time (`uiStore.rewards`). The
+  - Back on the path after a run that counted, the cube shows its ✓ and today's progress its new count, but the rest
+    waits in the chest: today's island stays as it was (pale until a reward is collected), and the streak and the fish
+    keep their numbers. A tap on the chest opens "Your chest" (`ChestSheet`): the open chest, then what it holds in one
+    coral-soft card, each icon (the ball, ❄️ or 🌱, the fish, the open chest, the badge) on a surface disc, each line
+    dropping in: "Streak +1" (when the day's first exercise is in it), "Snow piling up" ("Plants growing" on the
+    floating islands), "+20 fish" (the exercises' fish together, left out when they paid none), "Today's goal: +20
+    fish" and "7-day badge: +20 fish". "Collect" (Floe's Reward button, coral, or Escape) pays the fish and closes it,
+    and every reward plays on today's island at once, a single time (`uiStore.rewards`), scrolled into view. The
     new spire or mound and its sparkles (or tree or bush and its flowers) shoot up on today's island to twice their
     final size over 4 s, then shrink back to it in the last second. After the day's first exercise, the floe turns
-    from pale to bright ice blue (the island from sand to green) over the same 5 s. The fish counter pops to the new balance. When it was the day's first exercise, the ball pops out of the exercise's cube and flies to the ball
-    of the streak chip, which holds the old number until it lands, then pops to the new one. Today's progress shows
-    the new count at once.
+    from pale to bright ice blue (the island from sand to green) over the same 5 s. The fish counter pops to the new balance. When the day's first exercise was in it, the ball pops out of that exercise's cube and flies to the ball
+    of the streak chip, which holds the old number until it lands, then pops to the new one. Leaving the path stops
+    it.
   - An exercise put on today today wears a small "New" tag (brand-deep on brand-soft) on its cube until it is done.
   - With no exercise today and nothing done, today's island holds a single "+" cube, which opens the Exercises tab.
   - A tap on the streak pill opens a bubble under it, "How Floe works", with a line behind each icon (💪, a
     exercise icon, ❄️ or 🌱, the ball, blue ▶, calendar, install icon), titled with the Floe wordmark, then the six badges
     (`Badge`: the coral badge, gold for 100, the number in its white disc; faded until earned; screen readers get "3
     days: earned" or "7 days: not yet"), then: "Add simple exercises to do every day, for your shape or your therapy. Ask your physio
-    which ones.", "Each exercise done piles up snow on today's island." ("grows plants" on the floating islands), "It also gives 10 fish, 3 times a day. Finish all of
-    today's to open a chest.", "One exercise a
+    which ones.", "Each exercise done piles up snow on today's island." ("grows plants" on the floating islands), "It fills the chest at the top right with 10 fish, 3
+    times a day, and more once all of today's are done. Tap it to collect.", "One exercise a
     day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.", "An ice block from the shop covers a missed
     day, so the streak holds.", "Do each exercise to the end. You can pause it.", "Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow." and, in a browser tab only
     (not once installed, `display-mode: standalone`), "Add Floe to your home screen: Share › Add to Home Screen
@@ -299,17 +312,14 @@ bar.
   browser to keep the screen on (Wake Lock, where supported, taken again when the page comes back in sight) and to
   warn before the tab is closed or reloaded (the browser's own message; mobile browsers often skip it).
 - **Done** (overlay): the seal (`seal-celebrate` for a run that counted, `seal-neutral` otherwise) over "Bridge
-  done!", then, for a run that counted, the list of what it earned in one coral-soft card (a reward), each icon (the ball, ❄️ or 🌱) on a surface disc, each
-  line dropping in: "Streak +1" (the day's first exercise only), "Snow piling up" ("Plants growing" on the floating islands), "+10 fish" (the fish, left out past
-  the 3rd exercise of the day) and "Today's goal: +20 fish" (the open chest, when this exercise opened the day's chest) and "7-day badge: +20 fish" (the badge, when it
-  reached a milestone). Then a
-  "Collect rewards" button (Floe's Reward button, coral) back to the path, where the rewards play. A run that changed nothing shows why ("Already done
-  today." or "Only today's exercises count.") and "Back to path".
-  In the simple list: no seal and no rewards, only "Bridge done", why it changed nothing when it did, and "Back". A run
-  there sets no rewards to play, so switching back to the path afterwards plays nothing.
+  done!", then, for a run that counted, the closed chest and "Your chest is waiting at the top right." on a coral-soft
+  card, and "Back to path" (primary). A run that changed nothing shows why ("Already done today." or "Only today's
+  exercises count.") and a Quiet "Back to path".
+  In the simple list: no seal and no chest, only "Bridge done", why it changed nothing when it did, and "Back". What
+  the run earned still goes into the chest, which waits for the path if the player switches back the same day.
   After a stop for pain there is no celebration and no list of rewards: the resting seal (`seal-rest`) over "Take it
   easy", then "Don't push through pain. Rest, and talk to a physio or a doctor about it." on a pain-soft card,
-  "Bridge still counts for today." when the run counted, and "Back to path" (primary), where the rewards still play. In
+  "Bridge still counts for today." when the run counted, and "Back to path" (primary); what it earned waits in the chest. In
   the simple list the seal is left out and the button says "Back".
 - **Exercises** (second tab, for a player on their own): "My exercises" with an "Add" button (plus icon) and a card per exercise, those of the next days
   first and newest first: the time column, name in Nunito 800 (with an uppercase "NEW" tag on brand-soft when it was put on today today and is not done yet), summary
@@ -391,7 +401,7 @@ bar.
   and the dark ice `#0B1A2B` in the dark one (`index.html`); the PWA manifest keeps ice.
 - Layout: portrait phones first, 360 px wide and up; the path is laid out on 360 px (`PATH_WIDTH`) and centred, so
   wider screens just get more sky. Safe areas (notch, home bar) are respected. Motion is limited to the cubes still
-  to do, the rewards of a run (the done screen's list dropping in, the island growing, the ball flying to the
+  to do, the chest while it holds rewards, the rewards it gives (its list dropping in, the island growing, the ball flying to the
   streak and its count popping) and button presses, and `prefers-reduced-motion` turns it off
   (delays included).
 - Every visual change is checked with `npm run shots` (360×640, 375×667, 390×844, 430×932), which also fails on
@@ -411,11 +421,11 @@ bar.
 - Components stay thin: they read the stores through `useSave`, `useUi` and `useToday` (the day key, re-read every
   30 s so the app turns over at midnight) and call store actions.
 
-### Save format (version 11)
+### Save format (version 12)
 
 ```ts
 {
-  version: 11,
+  version: 12,
   mode: 'patient' | 'solo' | null,     // how the app is used; null shows the welcome screen
   goal: 'rehab' | 'strength' | 'mobility' | 'habit' | null,  // a solo player's goal
   physio: { name, practice } | null,   // who set a patient's plan
@@ -432,11 +442,12 @@ bar.
   frozen: string[],                    // the missed days an ice block covered
   milestones: number[],                // the streak badges earned
   theme: 'floes' | 'islands' | 'plain',  // how the app looks, from the switch at the top left
+  chest: { day, id, first, fish, goal, milestone }[],  // what the exercises earned, paid when the chest is opened
 }
 ```
 
 `migrate()` (`src/persistence/repository.ts`) checks every stored value and drops what it cannot read (a fresh save if
-nothing is left). It also reads the older versions. Version 10 had no theme: it reads as the floes. Version 9 had no exercise counted in reps and no stop for pain
+nothing is left). It also reads the older versions. Version 11 had no chest: the fish were paid at once, so it starts empty. Version 10 had no theme: it reads as the floes. Version 9 had no exercise counted in reps and no stop for pain
 (`pain` empty). Version 8 had one way to use the app: it reads as a player on
 their own (`mode` 'solo', no goal, no physio). Version 7 had no ice blocks and no badges. Version 6 had no `goal` (false) and no `fish`: an older save is credited
 with what its days' exercises would have paid (10 for each of the first 3 a day, no chests). Version 5 also kept the chests of each day (dropped). Version 4 had no `rulesSeen` (false). Version 3 had no `replaces` (none is known) and no `planned`.
