@@ -1,0 +1,7 @@
+.title { margin: 0 16px 4px; }
+.start { width: 52px; height: 52px; padding: 0; flex: none; }
+.done {
+  flex: none; padding: 4px 12px; border-radius: var(--radius-pill); background: var(--good-soft); color: var(--good);
+  font: 800 13px var(--font-body); text-align: center;
+}
+.pain { max-width: 84px; background: var(--pain-soft); color: var(--pain-deep); }

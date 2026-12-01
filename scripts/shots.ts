@@ -141,6 +141,22 @@ async function main() {
     await page.getByLabel('Your path').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await shot('13-path-end');
 
+    // Themes, from the switch at the top left: the floating islands, then the simple list without any game.
+    const theme = (value: string) => page.getByRole('combobox', { name: 'Theme' }).selectOption(value);
+    await theme('islands');
+    await page.locator('[class*="todayLabel"]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await shot('19-theme-islands');
+    await theme('plain');
+    await shot('20-plain-today');
+    await tap('Start Glute bridge');
+    await page.waitForTimeout(3000);
+    await shot('21-plain-run');
+    await tap('Stop because of pain');
+    await shot('22-plain-pain');
+    await tap('Back');
+    await shot('23-plain-today-after');
+    await theme('floes');
+
     // A patient: their physio's code, then the plan, stage by stage, on a fresh save.
     await context.close();
     ({ context, page } = await fresh());

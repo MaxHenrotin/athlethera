@@ -35,6 +35,13 @@ describe('migrate', () => {
     expect(migrate(structuredClone(kept))).toEqual(kept);
     expect(migrate({ ...saved, days: { '2026-10-15': { done: ['a'], goal: false, pain: ['b', 3] } } }).days['2026-10-15'].pain).toEqual([]);
   });
+  it('keeps the theme the player picked', () => {
+    expect(migrate({ ...saved, theme: 'plain' }).theme).toBe('plain');
+    expect(migrate({ ...saved, theme: 'neon' }).theme).toBe('floes');
+  });
+  it('reads a version 10 save: the floes, until the player picks a theme', () => {
+    expect(migrate({ ...saved, version: 10, theme: undefined })).toEqual(saved);
+  });
   it('reads a version 9 save: no exercise was stopped because of pain', () => {
     expect(migrate({ ...saved, version: 9, days: { '2026-10-15': { done: ['a', 'b'], goal: false } } })).toEqual(saved);
   });

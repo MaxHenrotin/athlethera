@@ -2,7 +2,7 @@ import { dayFish } from '../game/fish';
 import { MAX_FREEZES } from '../game/freeze';
 import { MILESTONES } from '../game/milestones';
 import { MAX_ACTIVE_EXERCISES } from '../game/schedule';
-import { createInitialState, STATE_VERSION, type DayRecord, type Exercise, type Goal, type SaveState } from '../game/state';
+import { createInitialState, STATE_VERSION, THEMES, type DayRecord, type Exercise, type Goal, type SaveState } from '../game/state';
 
 /** A save written by a newer app version: never treat it as empty, never overwrite it. */
 export class UnsupportedSaveVersionError extends Error {
@@ -100,5 +100,7 @@ export function migrate(stored: unknown): SaveState {
     freezes: isNum(raw.freezes) ? Math.max(0, Math.min(MAX_FREEZES, Math.floor(raw.freezes))) : 0,
     frozen: isStrList(raw.frozen) ? raw.frozen : Array.isArray(raw.frozen) ? raw.frozen.filter(isStr) : [],
     milestones: Array.isArray(raw.milestones) ? MILESTONES.filter((m) => (raw.milestones as unknown[]).includes(m)) : [],
+    // Version 10 had no theme: the path changed between the floes and the floating islands every week.
+    theme: THEMES.find((t) => t === raw.theme) ?? 'floes',
   };
 }

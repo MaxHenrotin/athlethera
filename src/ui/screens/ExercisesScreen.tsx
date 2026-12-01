@@ -87,7 +87,7 @@ function SoloExercises({ state, today, edit }: { state: SaveState; today: string
       </header>
       {list.length === 0 ? (
         <div className={`${c.card} ${s.empty}`}>
-          <img className={s.seal} src={sealEncourage} alt="" />
+          {state.theme !== 'plain' && <img className={s.seal} src={sealEncourage} alt="" />}
           <p className={s.emptyTitle}>No exercises yet</p>
           {add(s.bigAdd)}
         </div>

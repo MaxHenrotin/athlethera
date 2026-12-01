@@ -6,7 +6,6 @@ import wordmarkDark from '../../assets/brand/floe-wordmark-reverse.svg';
 import wordmark from '../../assets/brand/floe-wordmark.svg';
 import sealIdle from '../../assets/mascot/seal-idle-animated.svg';
 import { pathDays, type ExerciseStatus, type PathDay } from '../../game/path';
-import { season, type Season } from '../../game/season';
 import { stages, type Stage } from '../../game/stages';
 import type { Exercise } from '../../game/state';
 import { currentStreak } from '../../game/streak';
@@ -19,9 +18,10 @@ import { ComingSoon } from '../components/ComingSoon';
 import { FishCount } from '../components/FishCount';
 import { Shop } from '../components/Shop';
 import { StreakPill } from '../components/StreakPill';
+import { ThemePicker } from '../components/ThemePicker';
 import { TodayProgress } from '../components/TodayProgress';
 import { dayLabel } from '../format';
-import { island, islandLayout, PATH_WIDTH, roundPath, skyClouds, SQUASH, VOXEL, type Cell, type IslandMode, type IslandPlace } from '../island';
+import { island, islandLayout, PATH_WIDTH, roundPath, skyClouds, SQUASH, VOXEL, type Cell, type IslandMode, type IslandPlace, type World } from '../island';
 import { unlockSound } from '../sound';
 import s from './PathScreen.module.css';
 
@@ -42,14 +42,14 @@ const FROZEN: Colors = { top: ['#f1f8fe', '#e3f0fa'], side: '#bfe0f7', base: '#9
 const CLOUD: Colors = { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6', under: ['#c3cfdc', '#b8c5d3'] };
 
 /**
- * The islands' colours, by season. A floe: its top and a light patch on it, its side, thicker and deeper blue toward
+ * The islands' colours, by world. A floe: its top and a light patch on it, its side, thicker and deeper blue toward
  * the water, and its shadow in the water; bright ice blue once an exercise is done (where white snow piles up), pale
  * today before that, a calm grey-blue on a missed day. A floating island: its top, then its side and the
  * rock below, showing at its lower edge, then the narrower rows of rock under it; green once an exercise is done, sand
  * today before that, a calm sage on a missed day. Neither is ever dead. Both are pale icy white when an ice block covered the day, and
  * cloud white for the days to come.
  */
-const PALETTE: Record<Season, Record<IslandMode, Colors>> = {
+const PALETTE: Record<World, Record<IslandMode, Colors>> = {
   floes: {
     alive: { top: ['#bfe0f7', '#b4daf4'], side: '#8ec3ea', base: '#6ba2d0', under: ['#5a92c3', '#4c84b6'] },
     neutral: { top: ['#e4f0f9', '#dcebf6'], side: '#a9d3f0', base: '#7fb3dd', under: ['#6ba2d0', '#5a92c3'] },
@@ -120,16 +120,16 @@ function trail(places: IslandPlace[]): string {
 
 type Open = { id: string; day: string; x: number; y: number };
 
-function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd }: {
-  day: PathDay; done: string[]; place: IslandPlace; exercises: Exercise[]; growth: { id: string; first: boolean } | null;
+function DayIsland({ day, world, done, place, exercises, growth, fromRef, onOpen, onAdd }: {
+  day: PathDay; world: World; done: string[]; place: IslandPlace; exercises: Exercise[]; growth: { id: string; first: boolean } | null;
   fromRef: React.Ref<HTMLButtonElement>; onOpen: (open: Open) => void; onAdd: (() => void) | null;
 }) {
   const label = day.isToday ? 'Today' : dayLabel(day.day);
   const mode = MODE[day.status];
-  const isle = island(day.day, day.exercises.length, mode, done);
+  const isle = island(day.day, world, day.exercises.length, mode, done);
   const { cubes, seal, growths, sparkles } = isle;
-  const colors = PALETTE[isle.season];
-  const sparkle = isle.season === 'floes' ? 'sparkle' : 'flower';
+  const colors = PALETTE[world];
+  const sparkle = world === 'floes' ? 'sparkle' : 'flower';
   const { cx, cy, r } = place;
   const at = (p: { x: number; y: number }) => ({ left: cx + p.x, top: cy + p.y });
   const things = [
@@ -139,7 +139,7 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
   return (
     <div className={`${s.day} ${day.status === 'locked' ? s.later : ''}`} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
       {/* The day's first exercise turns the island from pale to bright ice blue, or from sand to green. */}
-      {isle.season === 'floes' ? (
+      {isle.world === 'floes' ? (
         <span className={s.floeAt} style={{ left: cx, top: cy }}>
           <Floe d={roundPath(isle.outline)} r={r} colors={colors[mode]} />
           {growth?.first && <Floe d={roundPath(isle.outline)} r={r} colors={colors.neutral} className={s.greening} />}
@@ -193,7 +193,7 @@ function DayIsland({ day, done, place, exercises, growth, fromRef, onOpen, onAdd
 }
 
 /** The bubble under the streak: how the app works, and how to install it when it runs in a browser tab. */
-function Rules({ milestones, look }: { milestones: number[]; look: Season }) {
+function Rules({ milestones, world }: { milestones: number[]; world: World }) {
   const installed = window.matchMedia('(display-mode: standalone)').matches;
   return (
     <div className={s.rules} role="dialog" aria-labelledby="rules-title">
@@ -213,7 +213,7 @@ function Rules({ milestones, look }: { milestones: number[]; look: Season }) {
       </ul>
       <ul className={s.rulesList}>
         <li><span className={`${s.ruleIcon} ${s.ruleArm}`}><Icon name="exercise" /></span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
-        {look === 'floes'
+        {world === 'floes'
           ? <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>❄️</span>Each exercise done piles up snow on today's island.</li>
           : <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🌱</span>Each exercise done grows plants on today's island.</li>}
         <li><img className={s.ruleIcon} src={fish} alt="" />It also gives 10 fish, 3 times a day. Finish all of today's to open a chest.</li>
@@ -230,7 +230,7 @@ function Rules({ milestones, look }: { milestones: number[]; look: Season }) {
   );
 }
 
-export function PathScreen() {
+export function PathScreen({ world }: { world: World }) {
   const { save, ui } = useApp();
   const state = useSave((x) => x.save);
   const rewards = useUi((u) => u.rewards);
@@ -285,6 +285,7 @@ export function PathScreen() {
   return (
     <section className={s.screen}>
       <header className={s.hud}>
+        <ThemePicker />
         <StreakPill streak={rewards?.first && !landed ? streak - 1 : streak} bump={landed} unseen={!state.rulesSeen}
           open={open === 'rules'} onClick={toggleRules} ballRef={ballRef} />
         <FishCount count={state.fish} bump={!!rewards?.fish || !!rewards?.goal} onClick={() => { setOpen(null); setShop(true); }} />
@@ -294,7 +295,7 @@ export function PathScreen() {
         <img className={s.flying} src={ball} alt="" onAnimationEnd={() => setLanded(true)}
           style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px` } as React.CSSProperties} />
       )}
-      {open === 'rules' && <Rules milestones={state.milestones} look={season(today)} />}
+      {open === 'rules' && <Rules milestones={state.milestones} world={world} />}
       {shop && <Shop onClose={() => setShop(false)} />}
       {stageOpen && (
         <ComingSoon ai={!stageOpen.note} onClose={() => setStageOpen(null)}
@@ -303,7 +304,7 @@ export function PathScreen() {
       )}
       <div className={s.scroll} aria-label="Your path" onClick={() => setOpen(null)}>
         <div className={s.column} style={{ height: last.top + last.height + TAIL }}>
-          {skyClouds(days.map((d) => d.day), places).map((c, i) => c.season === 'floes'
+          {skyClouds(world, days.map((d) => d.day), places).map((c, i) => c.world === 'floes'
             ? <span key={i} className={s.cloud} style={{ left: c.x, top: c.y, scale: String(c.size) }} aria-hidden="true" />
             : <span key={i} className={`${s.voxels} ${s.voxelCloud}`} aria-hidden="true"
               style={{ left: c.x, top: c.y, boxShadow: layer(c.cells, 0, (alt) => (alt ? '#e3ebf3' : '#fff')) }} />)}
@@ -327,7 +328,7 @@ export function PathScreen() {
             );
           })}
           {days.map((day, i) => (
-            <DayIsland key={day.day} day={day} done={state.days[day.day]?.done ?? []} place={places[i]} exercises={state.exercises}
+            <DayIsland key={day.day} day={day} world={world} done={state.days[day.day]?.done ?? []} place={places[i]} exercises={state.exercises}
               growth={rewards?.day === day.day ? rewards : null} fromRef={fromRef} onOpen={setOpen}
               onAdd={day.isToday && day.status === 'today' && day.exercises.length === 0 ? () => ui.getState().setTab('exercises') : null} />
           ))}

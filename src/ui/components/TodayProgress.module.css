@@ -3,8 +3,8 @@
   background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-pill);
 }
 .label { font: 800 15px/20px var(--font-body); }
-/* No room for the word on the narrowest phones: the track and the count say it. */
-@media (max-width: 380px) { .label { display: none; } }
+/* No room for the word beside the theme switch, except on the widest phones: the track and the count say it. */
+@media (max-width: 440px) { .label { display: none; } }
 /* ProgressFloe: a rounded floe track filled with brand. */
 .track { flex: 1; height: 14px; border-radius: var(--radius-pill); background: var(--floe); overflow: hidden; }
 .fill { display: block; height: 100%; border-radius: var(--radius-pill); background: var(--brand); transition: width .3s ease-out; }

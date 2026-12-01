@@ -654,15 +654,105 @@ describe('storage errors', () => {
   });
 });
 
-describe('the floating islands week', () => {
-  it('grows plants instead of piling up snow, in the rules and in the rewards', async () => {
-    vi.setSystemTime(new Date(2026, 9, 19, 18));
-    await renderApp({ initial: stateWith({ active: [bridge] }) });
+describe('themes', () => {
+  /** The switch at the top left. */
+  const theme = () => screen.getByRole('combobox', { name: 'Theme' }) as HTMLSelectElement;
+  const pick = async (value: string) => {
+    await act(async () => {
+      fireEvent.change(theme(), { target: { value } });
+    });
+  };
+  it('switches between the floes, the floating islands and a simple list, and keeps the choice', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    expect(theme().value).toBe('floes');
+    expect([...theme().options].map((o) => o.textContent)).toEqual(['Floes', 'Islands', 'Simple list']);
+    await pick('islands');
+    expect((await repo.load()).theme).toBe('islands');
+    await pick('plain');
+    expect(screen.getByRole('heading', { name: 'Today' })).toBeTruthy();
+    expect(theme().value).toBe('plain');
+  });
+  it('stays on the floating islands every week, which grow plants instead of piling up snow', async () => {
+    vi.setSystemTime(new Date(2026, 9, 26, 18));
+    await renderApp({ initial: stateWith({ active: [bridge], theme: 'islands' }) });
     await click(button('0 day streak'));
     expect(within(screen.getByRole('dialog')).getByText(/grows plants on today's island/)).toBeTruthy();
     await click(screen.getByLabelText('Your path'));
     await start('Bridge, today: to do');
     await runThrough();
-    expect(rewards()).toEqual(['Streak +1', 'Plants growing', '+10 fish', `Today's goal: +${goalBonus('2026-10-19')} fish`]);
+    expect(rewards()).toEqual(['Streak +1', 'Plants growing', '+10 fish', `Today's goal: +${goalBonus('2026-10-26')} fish`]);
+  });
+  it('stays on the floes every week', async () => {
+    vi.setSystemTime(new Date(2026, 9, 19, 18));
+    await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('0 day streak'));
+    expect(within(screen.getByRole('dialog')).getByText(/piles up snow on today's island/)).toBeTruthy();
+  });
+
+  describe('the simple list', () => {
+    const plain = (over: Parameters<typeof stateWith>[0] = {}) => stateWith({ active: [bridge], theme: 'plain', ...over });
+    it('lists today\'s exercises, without the path, the seal, the streak, the fish or today\'s progress', async () => {
+      const b = exercise('b', { name: 'Squat' });
+      await renderApp({ initial: plain({ active: [bridge, b], days: { [TODAY]: rec(['b']) } }) });
+      expect(screen.queryByLabelText('Your path')).toBeNull();
+      expect(screen.queryByLabelText(/day streak/)).toBeNull();
+      expect(screen.queryByRole('button', { name: /fish/ })).toBeNull();
+      expect(screen.queryByRole('img', { name: /^Today: / })).toBeNull();
+      expect(document.querySelector('img')).toBeNull();
+      const items = within(screen.getByRole('list', { name: "Today's exercises" })).getAllByRole('listitem');
+      expect(items.map((li) => within(li).getByRole('heading').textContent)).toEqual(['Bridge', 'Squat']);
+      expect(within(items[0]).getByRole('button', { name: 'Start Bridge' })).toBeTruthy();
+      expect(within(items[1]).getByText('Done')).toBeTruthy();
+      expect(within(items[1]).queryByRole('button')).toBeNull();
+      expect(button('Today').getAttribute('aria-current')).toBe('page');
+    });
+    it('runs an exercise without the seal, then ends on a plain done screen: no rewards, but it still counts', async () => {
+      const { repo } = await renderApp({ initial: plain() });
+      await click(button('Start Bridge'));
+      expect(screen.queryByRole('button', { name: 'Ask the seal' })).toBeNull();
+      await wait(3);
+      await wait(10);
+      expect(screen.getByRole('heading', { name: 'Rest' })).toBeTruthy();
+      expect(document.querySelector('img')).toBeNull();
+      await wait(5);
+      await wait(10);
+      expect(screen.getByRole('heading', { name: 'Bridge done' })).toBeTruthy();
+      expect(screen.queryByRole('list', { name: 'Rewards' })).toBeNull();
+      expect(document.querySelector('img')).toBeNull();
+      const saved = await repo.load();
+      expect(saved.days[TODAY]).toEqual({ done: ['a'], goal: true, pain: [] });
+      expect(saved.fish).toBe(10 + goalBonus(TODAY));
+      await click(button('Back'));
+      expect(within(screen.getByRole('listitem')).getByText('Done')).toBeTruthy();
+    });
+    it('plays no reward on the path after switching back to a game theme', async () => {
+      await renderApp({ initial: plain() });
+      await click(button('Start Bridge'));
+      await runThrough();
+      await click(button('Back'));
+      await act(async () => {
+        fireEvent.change(screen.getByRole('combobox', { name: 'Theme' }), { target: { value: 'floes' } });
+      });
+      expect(screen.getByLabelText('1 day streak')).toBeTruthy();
+      expect(flying()).toHaveLength(0);
+      expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(0);
+    });
+    it('keeps the advice after a stop for pain, without the seal', async () => {
+      await renderApp({ initial: plain() });
+      await click(button('Start Bridge'));
+      await click(button('Stop because of pain'));
+      expect(screen.getByText(/Don't push through pain/)).toBeTruthy();
+      expect(screen.getByText('Bridge still counts for today.')).toBeTruthy();
+      expect(document.querySelector('img')).toBeNull();
+      await click(button('Back'));
+      expect(within(screen.getByRole('listitem')).getByText('Stopped for pain')).toBeTruthy();
+    });
+    it('sends a player with nothing today to add exercises', async () => {
+      await renderApp({ initial: stateWith({ theme: 'plain' }) });
+      expect(screen.getByText('Nothing planned today.')).toBeTruthy();
+      await click(button('Add your exercises'));
+      expect(screen.getByRole('heading', { name: 'My exercises' })).toBeTruthy();
+      expect(document.querySelector('img')).toBeNull();
+    });
   });
 });

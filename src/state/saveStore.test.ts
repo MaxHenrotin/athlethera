@@ -30,6 +30,14 @@ describe('saveStore', () => {
     await store.getState().init();
     expect(store.getState().save.firstDay).toBe('2026-10-01');
   });
+  it('saves the theme the player picks', async () => {
+    const repo = new MemoryRepository(stateWith());
+    const store = make(repo);
+    await store.getState().init();
+    await store.getState().setTheme('plain');
+    expect(store.getState().save.theme).toBe('plain');
+    expect((await repo.load()).theme).toBe('plain');
+  });
   it('shows an error when the save cannot be read', async () => {
     const store = make(failing('load'));
     await store.getState().init();

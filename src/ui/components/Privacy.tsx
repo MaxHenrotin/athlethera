@@ -9,7 +9,7 @@ const STORED = [
   'Your exercises, or your physio\'s plan and their name',
   'The days you exercised, and when you stopped because of pain',
   'Your streak, fish, ice blocks and badges',
-  'How you use Floe, and your goal',
+  'How you use Floe, your goal and your theme',
 ];
 
 /** Which data the app stores, and where. */

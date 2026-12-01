@@ -1,4 +1,4 @@
-export const STATE_VERSION = 10;
+export const STATE_VERSION = 11;
 
 /**
  * One version of an exercise. A timed one: each set lasts `seconds`, and the player does as many good reps as they can
@@ -29,6 +29,13 @@ export interface Exercise {
 
 /** What a player training on their own wants to work on, chosen when they start. */
 export type Goal = 'rehab' | 'strength' | 'mobility' | 'habit';
+
+/**
+ * How the app looks, picked with the switch at the top left: a path of round floes of ice, a path of floating voxel
+ * islands, or a plain list of today's exercises without any game (no path, seal, streak, fish or rewards).
+ */
+export type Theme = 'floes' | 'islands' | 'plain';
+export const THEMES: Theme[] = ['floes', 'islands', 'plain'];
 
 /** A stage of a physio's plan, named and explained by the physio, from the day it starts. */
 export interface StageNote {
@@ -81,7 +88,9 @@ export interface SaveState {
   frozen: string[];
   /** The streak milestones reached (3, 7, 14, 30, 50, 100 days), each badge earned once. */
   milestones: number[];
+  /** How the app looks. The rules run the same under every theme: the plain list only hides the game. */
+  theme: Theme;
 }
 
 export const createInitialState = (): SaveState =>
-  ({ version: STATE_VERSION, mode: null, goal: null, physio: null, stageNotes: {}, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0, freezes: 0, frozen: [], milestones: [] });
+  ({ version: STATE_VERSION, mode: null, goal: null, physio: null, stageNotes: {}, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0, freezes: 0, frozen: [], milestones: [], theme: 'floes' });

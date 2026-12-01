@@ -1,0 +1,7 @@
+.picker {
+  position: relative; display: grid; place-items: center; width: 48px; height: 48px; flex: none;
+  border-radius: 50%; background: var(--surface); border: 2px solid var(--line); font: 22px/1 var(--font-body); cursor: pointer;
+}
+/* Invisible, over the whole button: a tap opens the browser's own list. 16 px keeps iOS from zooming in. */
+.select { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.picker:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }

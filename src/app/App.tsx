@@ -8,12 +8,14 @@ import { OnboardingScreen } from '../ui/screens/OnboardingScreen';
 import { PathScreen } from '../ui/screens/PathScreen';
 import { RunScreen } from '../ui/screens/RunScreen';
 import { StorageErrorScreen } from '../ui/screens/StorageErrorScreen';
+import { TodayScreen } from '../ui/screens/TodayScreen';
 import s from './App.module.css';
 
 export function App() {
   const status = useSave((x) => x.status);
   const error = useSave((x) => x.error);
   const started = useSave((x) => x.save.mode !== null);
+  const theme = useSave((x) => x.save.theme);
   const { tab, overlay, editing } = useUi((u) => u);
   const { save } = useApp();
   const today = useToday();
@@ -30,7 +32,7 @@ export function App() {
         : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} outcome={overlay.outcome} pain={overlay.pain} />
         : (
           <>
-            {tab === 'path' ? <PathScreen /> : <ExercisesScreen />}
+            {tab === 'exercises' ? <ExercisesScreen /> : theme === 'plain' ? <TodayScreen /> : <PathScreen world={theme} />}
             <BottomNav />
           </>
         )}

@@ -96,9 +96,13 @@ in the code. The decisions below were taken on 2026-10-19.
   round SVG floes, with the seal on today's. The path is grouped in **stages** of the rehab or training: a stage is a
   stretch where the plan stays the same, so it works without AI; the physio names and explains them in their plan,
   and AI will name and explain them for players on their own (shown as coming soon).
-- Seasons (Max, 2026-11-16): the path alternates two worlds, a week each, changing on Mondays and the same for every
+- Seasons (Max, 2026-11-16; replaced by the themes below): the path alternated two worlds, a week each, changing on Mondays and the same for every
   player: Floe's round floes, then Athlethera's floating voxel islands (grass, trees, bushes and flowers, voxel
   clouds). A missed day is calm in both, never dead. The seal, the fish and every other reward stay the same in both.
+- Themes instead of seasons (Max, 2026-12-01): for A/B testing, a switch at the top left lets each player pick the
+  floes, the floating islands or a simple list without any game (no path, seal, streak, fish or rewards; the rules
+  keep running underneath). The weekly alternation is gone. Without instrumentation, which theme people prefer has to
+  come from asking them.
 - Red: only for pain and safety. Missed days are neutral (a calm floe, a muted grey cross instead of a red one) and the copy
   carries no guilt ("Stop", "One exercise a day keeps your streak going.").
 - AI: show where AI will plug in (creating an exercise from the physio's description, help while doing one, a

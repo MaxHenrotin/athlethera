@@ -1,4 +1,7 @@
-import { season, type Season } from '../game/season';
+import type { Theme } from '../game/state';
+
+/** The path's two worlds, one per game theme: round floes of ice, or floating voxel islands. */
+export type World = Exclude<Theme, 'plain'>;
 
 /** Voxel size of the floating islands, in px, and how flat every island looks (its height over its width). */
 export const VOXEL = 16;
@@ -130,22 +133,22 @@ export type Island = {
    * For each exercise done, in the order they were done, with the exercise behind it: an ice spire or a snow mound on
    * a floe, a tree or a bush on a floating island.
    */
-  growths: (Spot & { kind: (typeof GROWTHS)[Season][number]; id: string })[];
+  growths: (Spot & { kind: (typeof GROWTHS)[World][number]; id: string })[];
   /** Three sparkles (flowers on a floating island) for each exercise done, in one of three colours. */
   sparkles: (Spot & { color: 1 | 2 | 3; id: string })[];
 } & (
   /** A floe: points around its round, lumpy edge, from its centre, already squashed. */
-  | { season: 'floes'; outline: Spot[] }
+  | { world: 'floes'; outline: Spot[] }
   /** A floating island: its voxels, and the rows of rock under it, narrower and narrower (top first). */
-  | { season: 'islands'; cells: Cell[]; underside: Cell[][] }
+  | { world: 'islands'; cells: Cell[]; underside: Cell[][] }
 );
 
 /**
- * The island of `day`, in the day's season, with a cube per exercise (`count`) and, when alive, a snow pile or a plant
+ * The island of `day`, in `world`, with a cube per exercise (`count`) and, when alive, a snow pile or a plant
  * and a few sparkles or flowers per exercise in `done`. Everything is drawn from the day, so an island never changes
  * shape, and what grew keeps its spot as more exercises are done.
  */
-export function island(day: string, count: number, mode: IslandMode, done: string[]): Island {
+export function island(day: string, world: World, count: number, mode: IslandMode, done: string[]): Island {
   const r = islandRadius(count);
   const rand = random(day);
   const lumps = Array.from({ length: LUMPS }, () => MIN_LUMP + rand() * (MAX_LUMP - MIN_LUMP));
@@ -154,7 +157,6 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
     const i = Math.floor(f);
     return r * (lumps[i % LUMPS] * (1 - (f - i)) + lumps[(i + 1) % LUMPS] * (f - i));
   };
-  const look = season(day);
   const cubes = cubeSpots(r, count, rand);
   const taken = cubes.map((c) => boxOf('cube', c));
   const seal = sealSpot(r, edge, taken, rand);
@@ -164,24 +166,24 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
   if (mode === 'alive') {
     for (const id of done) {
       const own = random(day + id);
-      const kind = GROWTHS[look][own() < 0.5 ? 0 : 1];
+      const kind = GROWTHS[world][own() < 0.5 ? 0 : 1];
       const spot = place(kind, r, taken, own);
       if (spot) growths.push({ ...spot, kind, id });
       for (let k = 0; k < 3; k++) {
         const color = (1 + Math.floor(own() * 3)) as 1 | 2 | 3;
-        const glint = place(SPARKLE[look], r, taken, own);
+        const glint = place(SPARKLE[world], r, taken, own);
         if (glint) sparkles.push({ ...glint, color, id });
       }
     }
   }
   const things = { cubes, seal, growths, sparkles };
-  if (look === 'floes') {
+  if (world === 'floes') {
     const outline = Array.from({ length: EDGE_POINTS }, (_, k) => {
       const a = (k / EDGE_POINTS) * Math.PI * 2;
       const d = edge(a);
       return { x: Math.round(Math.cos(a) * d * 10) / 10, y: Math.round(Math.sin(a) * d * SQUASH * 10) / 10 };
     });
-    return { ...things, season: look, outline };
+    return { ...things, world, outline };
   }
   /** The voxels inside the island's edge once squeezed to `width` of its width (keeping its height). */
   const footprint = (width: number) => {
@@ -196,7 +198,7 @@ export function island(day: string, count: number, mode: IslandMode, done: strin
     }
     return inside;
   };
-  return { ...things, season: look, cells: footprint(1), underside: UNDERSIDE.map(footprint) };
+  return { ...things, world, cells: footprint(1), underside: UNDERSIDE.map(footprint) };
 }
 
 /** A closed SVG path through the points, rounded: each stretch is a curve that keeps the line smooth through them. */
@@ -242,21 +244,21 @@ const CLOUD_SHAPES = [
 ];
 
 /**
- * A cloud of the sky, in the season of its day: round, with its centre and its size (1 or 1.3), or made of voxels,
+ * A cloud of the sky, in the path's world: round, with its centre and its size (1 or 1.3), or made of voxels,
  * with its top centre and its voxels from there (`alt` for the shaded ones).
  */
-export type SkyCloud = { x: number; y: number } & ({ season: 'floes'; size: number } | { season: 'islands'; cells: Cell[] });
+export type SkyCloud = { x: number; y: number } & ({ world: 'floes'; size: number } | { world: 'islands'; cells: Cell[] });
 
 /** A cloud beside each day's island, on the side it sways away from, drawn from the day so it never moves. */
-export function skyClouds(days: string[], places: IslandPlace[]): SkyCloud[] {
+export function skyClouds(world: World, days: string[], places: IslandPlace[]): SkyCloud[] {
   return places.map((p, i) => {
     const rand = random(`${days[i]} sky`);
     const big = rand() < 0.5 ? 0 : 1;
     const offset = 28 + rand() * 28;
     const at = { x: Math.round(i % 2 ? offset : PATH_WIDTH - offset), y: Math.round(p.top + p.height * (0.2 + rand() * 0.6)) };
-    if (season(days[i]) === 'floes') return { ...at, season: 'floes', size: big ? 1.3 : 1 };
+    if (world === 'floes') return { ...at, world, size: big ? 1.3 : 1 };
     const cells = CLOUD_SHAPES[big].flatMap((row, j) => [...row].flatMap((ch, k) =>
       ch === ' ' ? [] : [{ x: (k - row.length / 2) * VOXEL, y: j * VOXEL, alt: ch === '=' }]));
-    return { ...at, season: 'islands', cells };
+    return { ...at, world, cells };
   });
 }

@@ -1,7 +1,7 @@
 /* The path scrolls under the whole screen; the top bar floats over it, so islands pass under it. */
 .screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--ice); }
 .hud {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 6px;
   padding: calc(12px + var(--safe-t)) 16px 12px; pointer-events: none;
 }
 .hud > * { pointer-events: auto; }

@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { BOX, island, islandLayout, islandRadius, MAX_LUMP, PATH_WIDTH, roundPath, skyClouds, SQUASH, STAGE_GAP, VOXEL, type Island } from './island';
+import { BOX, island, islandLayout, islandRadius, MAX_LUMP, PATH_WIDTH, roundPath, skyClouds, SQUASH, STAGE_GAP, VOXEL, type Island, type World } from './island';
 
-/** Days of the floes' weeks, then of the floating islands' weeks. */
+/** Days drawn as floes in these tests, then days drawn as floating islands. */
 const FLOE_DAYS = ['2026-10-16', '2026-10-27', '2026-11-11', '2026-11-29', '2026-12-07'];
 const ISLAND_DAYS = ['2026-11-02', '2027-01-01', '2026-12-31', '2026-03-29', '2026-11-17'];
 const DAYS = [...FLOE_DAYS, ...ISLAND_DAYS];
+const world = (day: string): World => (FLOE_DAYS.includes(day) ? 'floes' : 'islands');
 /** A floating island's voxels and the rock under it. */
 const voxels = (i: Island) => {
-  if (i.season !== 'islands') throw new Error('not a floating island');
+  if (i.world !== 'islands') throw new Error('not a floating island');
   return i;
 };
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `e${i}`);
@@ -28,18 +29,20 @@ describe('islandRadius', () => {
 
 describe('island', () => {
   it('is the same island for the same day', () => {
-    expect(island('2026-10-16', 4, 'alive', ['e1'])).toEqual(island('2026-10-16', 4, 'alive', ['e1']));
-    expect(island('2026-10-16', 4, 'alive', [])).not.toEqual(island('2026-10-17', 4, 'alive', []));
+    expect(island('2026-10-16', 'floes', 4, 'alive', ['e1'])).toEqual(island('2026-10-16', 'floes', 4, 'alive', ['e1']));
+    expect(island('2026-10-16', 'floes', 4, 'alive', [])).not.toEqual(island('2026-10-17', 'islands', 4, 'alive', []));
   });
-  it('is a floe in the floes\' weeks and a floating island in the others', () => {
-    for (const day of FLOE_DAYS) expect(island(day, 3, 'alive', []).season).toBe('floes');
-    for (const day of ISLAND_DAYS) expect(island(day, 3, 'alive', []).season).toBe('islands');
+  it('is a round floe or a floating island, as the theme asks, whatever the day', () => {
+    for (const day of DAYS) {
+      expect(island(day, 'floes', 3, 'alive', []).world).toBe('floes');
+      expect(island(day, 'islands', 3, 'alive', []).world).toBe('islands');
+    }
   });
   it('has a round, lumpy edge around its centre on a floe, never past its widest reach', () => {
     for (const day of FLOE_DAYS) {
       const r = islandRadius(3);
-      const isle = island(day, 3, 'neutral', []);
-      if (isle.season !== 'floes') throw new Error('not a floe');
+      const isle = island(day, world(day), 3, 'neutral', []);
+      if (isle.world !== 'floes') throw new Error('not a floe');
       expect(isle.outline.length).toBeGreaterThan(20);
       for (const p of isle.outline) {
         const d = Math.hypot(p.x, p.y / SQUASH);
@@ -51,21 +54,21 @@ describe('island', () => {
   it('tapers underneath a floating island: each row of rock below it is narrower than the one above', () => {
     const width = (cells: Spot[]) => Math.max(...cells.map((c) => c.x)) - Math.min(...cells.map((c) => c.x));
     for (const day of ISLAND_DAYS) {
-      const { cells, underside } = voxels(island(day, 3, 'alive', []));
+      const { cells, underside } = voxels(island(day, world(day), 3, 'alive', []));
       expect(underside).toHaveLength(2);
       expect(width(underside[0])).toBeLessThan(width(cells));
       expect(width(underside[1])).toBeLessThan(width(underside[0]));
     }
   });
   it('makes a floating island of whole voxels around its centre', () => {
-    const { cells } = voxels(island('2026-11-17', 3, 'neutral', []));
+    const { cells } = voxels(island('2026-11-17', 'islands', 3, 'neutral', []));
     expect(cells.length).toBeGreaterThan(20);
     for (const c of cells) expect([c.x / VOXEL, c.y / VOXEL].every(Number.isInteger)).toBe(true);
   });
   it('leaves room for the seal, on the floe or on its rim, clear of the cubes and the snow', () => {
     for (const day of DAYS) {
       for (let n = 1; n <= 7; n++) {
-        const { seal, cubes, growths } = island(day, n, 'alive', ids(n));
+        const { seal, cubes, growths } = island(day, world(day), n, 'alive', ids(n));
         expect(seal).not.toBeNull();
         for (const c of cubes) expect(apart(box('seal', seal!), box('cube', c))).toBe(true);
         for (const g of growths) expect(apart(box('seal', seal!), box(g.kind, g))).toBe(true);
@@ -76,7 +79,7 @@ describe('island', () => {
     for (const day of DAYS) {
       for (let n = 1; n <= 7; n++) {
         const r = islandRadius(n);
-        const { cubes, growths } = island(day, n, 'alive', ids(n));
+        const { cubes, growths } = island(day, world(day), n, 'alive', ids(n));
         expect(cubes).toHaveLength(n);
         expect(growths).toHaveLength(n);
         for (const p of [...cubes, ...growths]) expect(inside(p, r)).toBe(true);
@@ -89,43 +92,43 @@ describe('island', () => {
   it('scatters a few cubes instead of lining them up', () => {
     const days = Array.from({ length: 20 }, (_, i) => `2026-11-${String(i + 1).padStart(2, '0')}`);
     const spread = days.filter((day) => {
-      const ys = island(day, 3, 'neutral', []).cubes.map((c) => c.y);
+      const ys = island(day, world(day), 3, 'neutral', []).cubes.map((c) => c.y);
       return Math.max(...ys) - Math.min(...ys) > 24;
     });
     expect(spread.length).toBeGreaterThanOrEqual(15);
   });
   it('keeps each pile and sparkle where it stands when more exercises are done', () => {
-    const one = island('2026-10-16', 4, 'alive', ['e2']);
-    const three = island('2026-10-16', 4, 'alive', ['e2', 'e0', 'e3']);
+    const one = island('2026-10-16', 'floes', 4, 'alive', ['e2']);
+    const three = island('2026-10-16', 'floes', 4, 'alive', ['e2', 'e0', 'e3']);
     expect(three.growths[0]).toEqual(one.growths[0]);
     expect(three.sparkles.slice(0, 3)).toEqual(one.sparkles);
   });
   it('scatters a few sparkles with each exercise done, around the cubes', () => {
     for (const day of DAYS) {
-      const { cubes, sparkles } = island(day, 5, 'alive', ['e0', 'e3']);
+      const { cubes, sparkles } = island(day, world(day), 5, 'alive', ['e0', 'e3']);
       expect(sparkles.map((f) => f.id)).toEqual(['e0', 'e0', 'e0', 'e3', 'e3', 'e3']);
       for (const f of sparkles) {
         expect(inside(f, islandRadius(5))).toBe(true);
         for (const c of cubes) expect(apart(box('sparkle', f), box('cube', c))).toBe(true);
       }
     }
-    expect(island('2026-10-16', 3, 'quiet', []).sparkles).toEqual([]);
+    expect(island('2026-10-16', 'floes', 3, 'quiet', []).sparkles).toEqual([]);
   });
   it('piles up an ice spire or a snow mound for each exercise done, the same one every time', () => {
-    const { growths } = island('2026-10-16', 7, 'alive', ids(7));
+    const { growths } = island('2026-10-16', 'floes', 7, 'alive', ids(7));
     expect(growths.map((p) => p.id)).toEqual(ids(7));
     const kinds = growths.map((p) => p.kind);
     expect(new Set(kinds)).toEqual(new Set(['spire', 'mound']));
   });
   it('grows a tree or a bush, and flowers, for each exercise done on a floating island', () => {
-    const { growths, sparkles } = island('2026-11-02', 7, 'alive', ids(7));
+    const { growths, sparkles } = island('2026-11-02', 'islands', 7, 'alive', ids(7));
     expect(growths.map((p) => p.id)).toEqual(ids(7));
     expect(new Set(growths.map((p) => p.kind))).toEqual(new Set(['tree', 'bush']));
     expect(sparkles.length).toBeGreaterThan(7);
   });
-  it('leaves a missed day bare and calm in both seasons: nothing grows there, and nothing dies', () => {
+  it('leaves a missed day bare and calm in both worlds: nothing grows there, and nothing dies', () => {
     for (const day of ['2026-10-16', '2026-11-17']) {
-      const quiet = island(day, 3, 'quiet', []);
+      const quiet = island(day, world(day), 3, 'quiet', []);
       expect(quiet.growths).toEqual([]);
       expect(quiet.sparkles).toEqual([]);
       expect(quiet).not.toHaveProperty('decor');
@@ -133,9 +136,9 @@ describe('island', () => {
   });
   it('leaves today bare until an exercise is done, and the days to come bare too', () => {
     for (const mode of ['neutral', 'cloud'] as const) {
-      expect(island('2026-10-16', 3, mode, ['e0']).growths).toEqual([]);
-      expect(island('2026-10-16', 3, mode, ['e0']).sparkles).toEqual([]);
-      expect(island('2026-11-17', 3, mode, ['e0']).growths).toEqual([]);
+      expect(island('2026-10-16', 'floes', 3, mode, ['e0']).growths).toEqual([]);
+      expect(island('2026-10-16', 'floes', 3, mode, ['e0']).sparkles).toEqual([]);
+      expect(island('2026-11-17', 'islands', 3, mode, ['e0']).growths).toEqual([]);
     }
   });
 });
@@ -174,18 +177,20 @@ describe('islandLayout', () => {
 });
 
 describe('skyClouds', () => {
-  it('puts a cloud beside each island, on the side it sways away from, the same every time', () => {
+  it('puts a cloud beside each island, on the side it sways away from, the same every time, in the theme\'s world', () => {
     const places = islandLayout([1, 3, 7, 2, 5, 4, 1, 6, 2, 3]);
-    const clouds = skyClouds(DAYS, places);
-    expect(clouds).toEqual(skyClouds(DAYS, places));
-    expect(clouds).toHaveLength(DAYS.length);
-    clouds.forEach((c, i) => {
-      expect(c.x < PATH_WIDTH / 2).toBe(i % 2 === 1);
-      expect(c.y).toBeGreaterThanOrEqual(places[i].top);
-      expect(c.y).toBeLessThan(places[i].top + places[i].height);
-      if (c.season === 'floes') expect([1, 1.3]).toContain(c.size);
-      else expect(c.cells.length).toBeGreaterThan(4);
-      expect(c.season).toBe(FLOE_DAYS.includes(DAYS[i]) ? 'floes' : 'islands');
-    });
+    for (const w of ['floes', 'islands'] as const) {
+      const clouds = skyClouds(w, DAYS, places);
+      expect(clouds).toEqual(skyClouds(w, DAYS, places));
+      expect(clouds).toHaveLength(DAYS.length);
+      clouds.forEach((c, i) => {
+        expect(c.x < PATH_WIDTH / 2).toBe(i % 2 === 1);
+        expect(c.y).toBeGreaterThanOrEqual(places[i].top);
+        expect(c.y).toBeLessThan(places[i].top + places[i].height);
+        if (c.world === 'floes') expect([1, 1.3]).toContain(c.size);
+        else expect(c.cells.length).toBeGreaterThan(4);
+        expect(c.world).toBe(w);
+      });
+    }
   });
 });

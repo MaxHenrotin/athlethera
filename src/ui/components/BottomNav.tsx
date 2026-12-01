@@ -1,5 +1,6 @@
 import { useApp, useSave, useUi } from '../../state/StoreProvider';
 import type { Tab } from '../../state/uiStore';
+import { Icon } from './Icon';
 import s from './BottomNav.module.css';
 
 const PathIcon = () => (
@@ -18,17 +19,20 @@ const ListIcon = () => (
   </svg>
 );
 
-/** A patient's exercises are their physio's plan. */
-const tabs = (patient: boolean): [Tab, string, () => React.JSX.Element][] =>
-  [['path', 'Path', PathIcon], ['exercises', patient ? 'My plan' : 'Exercises', ListIcon]];
+const TodayIcon = () => <Icon name="calendar" />;
+
+/** A patient's exercises are their physio's plan. The simple list theme has today's exercises instead of a path. */
+const tabs = (patient: boolean, plain: boolean): [Tab, string, () => React.JSX.Element][] =>
+  [plain ? ['path', 'Today', TodayIcon] : ['path', 'Path', PathIcon], ['exercises', patient ? 'My plan' : 'Exercises', ListIcon]];
 
 export function BottomNav() {
   const { ui } = useApp();
   const tab = useUi((u) => u.tab);
   const patient = useSave((x) => x.save.mode === 'patient');
+  const plain = useSave((x) => x.save.theme === 'plain');
   return (
     <nav className={s.nav}>
-      {tabs(patient).map(([id, label, Icon]) => (
+      {tabs(patient, plain).map(([id, label, Icon]) => (
         <button key={id} className={`${s.tab} ${tab === id ? s.active : ''}`} aria-current={tab === id ? 'page' : undefined}
           onClick={() => ui.getState().setTab(id)}>
           <Icon />

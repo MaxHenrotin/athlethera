@@ -49,10 +49,10 @@ function SetDots({ exercise, done }: { exercise: Exercise; done: number }) {
 
 /**
  * One step of the run. Remounted for each (React `key`), so that its timer and its animations start over. A set
- * counted in reps has no countdown: it ends when the player taps Done.
+ * counted in reps has no countdown: it ends when the player taps Done. The simple list theme (`plain`) leaves the seal out.
  */
-function PhaseView({ exercise, steps, at, paused, onNext, onPause, onGiveUp, onAsk, onPain }: {
-  exercise: Exercise; steps: Phase[]; at: number; paused: boolean;
+function PhaseView({ exercise, steps, at, paused, plain, onNext, onPause, onGiveUp, onAsk, onPain }: {
+  exercise: Exercise; steps: Phase[]; at: number; paused: boolean; plain: boolean;
   onNext: () => void; onPause: () => void; onGiveUp: () => void; onAsk: () => void; onPain: () => void;
 }) {
   const phase = steps[at];
@@ -78,12 +78,12 @@ function PhaseView({ exercise, steps, at, paused, onNext, onPause, onGiveUp, onA
       </div>
       <div className={s.body}>
         <div className={`${c.card} ${s.card}`}>
-          {rest ? <img className={s.seal} src={sealRest} alt="" />
+          {rest ? !plain && <img className={s.seal} src={sealRest} alt="" />
             : art && <img className={s.art} src={art} alt="" />}
           <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
           {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}
           {exercise.instruction && <p className={s.instruction}>{exercise.instruction}</p>}
-          <button className={`${c.btn} ${c.btnQuiet} ${c.btnSmall} ${s.ask}`} onClick={onAsk}><Icon name="ai" className={c.btnIcon} />Ask the seal</button>
+          {!plain && <button className={`${c.btn} ${c.btnQuiet} ${c.btnSmall} ${s.ask}`} onClick={onAsk}><Icon name="ai" className={c.btnIcon} />Ask the seal</button>}
         </div>
         <div className={s.target}>
           {counted ? (
@@ -118,6 +118,7 @@ function PhaseView({ exercise, steps, at, paused, onNext, onPause, onGiveUp, onA
 export function RunScreen({ id, day }: { id: string; day: string }) {
   const { save, ui } = useApp();
   const exercise = useSave((x) => x.save.exercises.find((e) => e.id === id));
+  const plain = useSave((x) => x.save.theme === 'plain');
   const today = useToday();
   const [steps] = useState(() => (exercise ? phases(exercise) : []));
   const [at, setAt] = useState(0);
@@ -155,14 +156,15 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
     const goal = !before.days[today]?.goal && after.days[today]?.goal ? goalBonus(today) : 0;
     const milestone = after.milestones.find((m) => !before.milestones.includes(m)) ?? 0;
     const fish = after.fish - before.fish - goal - milestoneBonus(milestone);
-    ui.getState().setRewards(outcome === 'counts' ? { day: today, id, first: !before.days[today], fish, goal, milestone } : null);
+    // The simple list plays no reward, not even later on the path.
+    ui.getState().setRewards(outcome === 'counts' && !plain ? { day: today, id, first: !before.days[today], fish, goal, milestone } : null);
     ui.getState().setOverlay({ screen: 'done', id, outcome, pain });
   }
   const next = () => (at + 1 < steps.length ? setAt(at + 1) : void finish());
 
   return (
     <>
-      <PhaseView key={at} exercise={exercise} steps={steps} at={at} paused={paused} onNext={next} onPause={() => setPaused(!paused)}
+      <PhaseView key={at} exercise={exercise} steps={steps} at={at} paused={paused} plain={plain} onNext={next} onPause={() => setPaused(!paused)}
         onGiveUp={() => setConfirming(true)} onAsk={() => setAsking(true)} onPain={() => void finish(true)} />
       {asking && (
         <ComingSoon ai title="Ask the seal" onClose={() => setAsking(false)}

@@ -4,7 +4,7 @@ import { removeExercise, saveExercise, setPlan, type Plan } from '../game/exerci
 import { buyFreeze, coverMissedDays } from '../game/freeze';
 import { validateExercise } from '../game/run';
 import { findPlan, startPlan, startSolo } from '../game/start';
-import { createInitialState, type Exercise, type Goal, type SaveState } from '../game/state';
+import { createInitialState, type Exercise, type Goal, type SaveState, type Theme } from '../game/state';
 import { UnsupportedSaveVersionError, type SaveRepository } from '../persistence/repository';
 
 /** Why the save cannot be used (shown by the storage error screen). */
@@ -27,6 +27,8 @@ export type SaveStoreState = {
   validateExercise(id: string, pain?: boolean): Promise<void>;
   /** Records that the rules were opened, so the streak drops its "!". */
   seeRules(): Promise<void>;
+  /** Changes how the app looks. */
+  setTheme(theme: Theme): Promise<void>;
   /** Buys an ice block with fish, when the rules allow. */
   buyFreeze(): Promise<void>;
   /** Covers the missed days before today with ice blocks, when that saves the streak (on load and each new day). */
@@ -76,6 +78,7 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
     removeExercise: (id) => change((s) => removeExercise(s, id, today())),
     validateExercise: (id, pain) => change((s) => validateExercise(s, id, clock.now(), pain)),
     seeRules: () => change((s) => (s.rulesSeen ? null : { ...s, rulesSeen: true })),
+    setTheme: (theme) => change((s) => (s.theme === theme ? null : { ...s, theme })),
     buyFreeze: () => change((s) => {
       const bought = buyFreeze(s);
       return bought === s ? null : bought;
