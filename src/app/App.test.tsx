@@ -557,7 +557,7 @@ describe('my exercises', () => {
     expect(screen.getByText('Glute bridge')).toBeTruthy();
     expect(screen.getByRole('img', { name: '3 sets of 30 s, 30 s rest' })).toBeTruthy();
     expect(screen.getByRole('img', { name: '2:30 in all' })).toBeTruthy();
-    await click(button('Path'));
+    await click(button('Journey'));
     expect(button('Glute bridge, today: to do')).toBeTruthy();
   });
   it('adds an exercise counted in reps', async () => {
@@ -603,7 +603,7 @@ describe('my exercises', () => {
     await click(button('Edit Bridge'));
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Glute bridge' } });
     await click(button('Save'));
-    await click(button('Path'));
+    await click(button('Journey'));
     expect(button('Bridge, Thu 15: done')).toBeTruthy();
     expect(button('Glute bridge, today: to do')).toBeTruthy();
   });
@@ -637,7 +637,7 @@ describe('my exercises', () => {
     await click(screen.getByRole('switch', { name: 'Today' }));
     await click(button('Save'));
     expect(screen.getByText('From tomorrow')).toBeTruthy();
-    await click(button('Path'));
+    await click(button('Journey'));
     expect(screen.queryByRole('button', { name: /Plank/ })).toBeNull();
   });
   it('marks an exercise added today as new, and deleting it takes it off today\'s island', async () => {
@@ -646,13 +646,13 @@ describe('my exercises', () => {
     await click(button('Save'));
     const card = screen.getByRole('heading', { name: 'Plank' }).closest('li') as HTMLElement;
     expect(within(card).getByText('New')).toBeTruthy();
-    await click(button('Path'));
+    await click(button('Journey'));
     expect(within(button('Plank, today: to do')).getByText('New')).toBeTruthy();
     await click(button('Exercises'));
     await click(button('Edit Plank'));
     await click(button('Delete now'));
     await click(button('Yes, delete'));
-    await click(button('Path'));
+    await click(button('Journey'));
     expect(screen.queryByRole('button', { name: /Plank/ })).toBeNull();
   });
   it('deletes an exercise from the list, leaving it in today\'s', async () => {
@@ -662,7 +662,7 @@ describe('my exercises', () => {
     await click(button('Delete from tomorrow'));
     await click(button('Yes, delete'));
     expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Plank']);
-    await click(button('Path'));
+    await click(button('Journey'));
     expect(button('Bridge, today: to do')).toBeTruthy();
   });
 });

@@ -222,7 +222,7 @@ bar.
     and the seal's costumes, when Floe was opened and whether an exercise followed) and that clearing the site's data or
     removing Floe deletes it for good. "Download my data" (Quiet) saves the whole save as `floe-data-<day>.json` on
     the device, for the player to send to the team after a test. "Got it", Escape or a tap outside closes it.
-- **Path** (home tab, under the floes): a top bar with the streak chip (the coral ball with a
+- **Journey** (home tab, under the floes): a top bar with the streak chip (the coral ball with a
   small white flame in it, and the number) on the left, then the fish counter (the coral fish and
   the number, a button that opens the shop) and today's progress (Floe's ProgressFloe: "Today", a floe track filled
   in brand, "1/3" and the Floe chest). The chest is closed and faded while empty, and open once today's goal is reached
@@ -327,26 +327,28 @@ bar.
   the thinking seal and an "AI" tag (the AI icon), closed by "Got it" without closing what is behind. In the exercise
   editor, under its title: "Describe it" (microphone: "Describe it out loud", AI fills in the exercise from the
   physio's words) and "Make a visual" ("A picture of the move", from Floe's exercise library). In a run, the
-  encouraging seal leans against the ring's lower right, sized with the screen (about a third of its width, between
-  100 and 160 px, the ring leaving it room), with a white speech bubble above its head holding only the AI's sparkles
+  encouraging seal leans against the disc's lower right, sized with the screen (about a third of its width, between
+  100 and 160 px, the disc leaving it room), with a white speech bubble above its head holding only the AI's sparkles
   (screen readers get "Ask the seal"): help on how to do it, pointing back to the physio. It is left out during a rest
   and in the simple list; the run keeps going behind the sheet.
 - **Run** (overlay): a "Stop" button (Floe's Stop: red outline and icon, never filled, never moving), a progress bar
   and the time left ("2:29"). For a timed exercise the bar fills over the whole run's time; for one counted in reps it
   fills set by set, and there is no time left to show.
-  Below, one white card with the picture of the move when the exercise has one (a physio's plan), the exercise's name as a big title ("Rest" during a rest) over its instruction, a
-  countdown ring (a brand arc on a white disc around the time, leaving room beside it for the seal; for a set counted in reps, the white disc with the
-  reps, "12 reps", and no countdown), one dot per set (done in good green, current in
-  brand, to do in white; screen readers get "Set 2 of 3") and a cue in big letters.
-  Every text is centred. On short phones (under 700 px tall) the picture, the title, the instruction and the ring shrink so
-  the whole run fits above the controls. The card sits halfway between the top bar and the ring, the cue halfway between the dots
+  Below, straight on the page (no card), the picture of the move on a small white tile when the exercise has one (a
+  physio's plan), the exercise's name as a big title ("Rest" during a rest) over its instruction in muted text, then the
+  countdown on a flat white disc: the time drains along its rim in a brand arc over a `--floe` track, the time in big
+  Fredoka in the middle, leaving room beside it for the seal (for a set counted in reps, the disc with the reps,
+  "12 reps", and no countdown). Under it, one dot per set (done and current in brand, to do in white; screen
+  readers get "Set 2 of 3") and a cue in big letters.
+  Every text is centred. On short phones (under 700 px tall) the picture, the title, the instruction and the disc shrink so
+  the whole run fits above the controls. The title sits halfway between the top bar and the disc, the cue halfway between the dots
   and the bottom bar. The bottom bar stays in sight, even when the screen scrolls: "Done" (primary) during a set
   counted in reps only, then "Stop because of pain" (orange, like the cube it leaves on the path, with `--on-pain`
-  text, as wide as Done), over one small muted line: "Unusual pain or symptoms? Stop and see a health professional." The bar and the ring move
+  text, as wide as Done), over one small muted line: "Unusual pain or symptoms? Stop and see a health professional." The bar and the disc's arc move
   at an even pace (CSS animations, kept under reduced motion since they show the time).
   The cue says what to do: "Get in position" to get ready, "Do your reps" during a set, "Breathe and shake it out"
-  during a rest. During a rest the whole screen turns deep blue (`--brand-deep`) and the card shows the resting seal (`seal-rest`, not in the simple list) above "Rest" and adds "Up next: set 3 of 3" under its title; the bar fills in white there. The
-  last 3 seconds of every countdown stand out: one short beep each, the ring turns good green, the time gives way to one big
+  during a rest. During a rest the run goes out on the sea of the path (`--sea`, with a few white waves swelling and drifting) and "Up next: set 3 of 3" shows on a white tag under "Rest"; the resting seal (`seal-rest`, not in the simple list) sleeps on the disc, the time below it. The
+  last 3 seconds of every countdown stand out: one short beep each, the arc turns good green, the time gives way to one big
   digit that pops in, and the cue becomes "Almost there!" in a set or "Get in position" in a rest. A longer, higher
   beep and a vibration (where supported) mark the end. Sound goes through Web Audio, unlocked by the tap on ▶ (a
   phone's silent mode can still mute it). "Stop" asks first ("Stop Bridge?", "Keep going" as the primary button or "Yes,

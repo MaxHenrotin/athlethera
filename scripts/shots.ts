@@ -105,7 +105,7 @@ async function main() {
     await tap('Close');
     await tap(/^Exercises$/);
     await shot('05-exercises');
-    await tap(/^Path$/);
+    await tap(/^Journey$/);
     await tap(/day streak$/);
     await shot('05b-rules');
     await tap(/day streak$/);
@@ -174,7 +174,7 @@ async function main() {
     await tap('Got it');
     await tap('My plan');
     await shot('17-patient-plan');
-    await tap(/^Path$/);
+    await tap(/^Journey$/);
     await tap('Heel slide, today: to do');
     await tap('Start Heel slide');
     await shot('18-patient-run');

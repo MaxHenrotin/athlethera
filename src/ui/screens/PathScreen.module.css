@@ -51,7 +51,7 @@
   border: 0; border-radius: var(--radius-sm); padding: 0; display: grid; place-items: center; cursor: pointer;
   background: var(--face); box-shadow: 0 8px 0 var(--edge);
 }
-.cube svg, .cube > span[aria-hidden] { width: 22px; height: 22px; }
+.cube svg, .add > span { width: 22px; height: 22px; }
 .cube_todo { --face: var(--surface); --edge: #9cc4e4; color: var(--brand); animation: hop 1.2s ease-in-out infinite; }
 @keyframes hop { 50% { translate: 0 -8px; } }
 .cube_done { --face: var(--good); --edge: #05493d; color: var(--on-brand); }

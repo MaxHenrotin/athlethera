@@ -23,7 +23,7 @@ const TodayIcon = () => <Icon name="calendar" />;
 
 /** A patient's exercises are their physio's plan. The simple list theme has today's exercises instead of a path. */
 const tabs = (patient: boolean, plain: boolean): [Tab, string, () => React.JSX.Element][] =>
-  [plain ? ['path', 'Today', TodayIcon] : ['path', 'Path', PathIcon], ['exercises', patient ? 'My plan' : 'Exercises', ListIcon]];
+  [plain ? ['path', 'Today', TodayIcon] : ['path', 'Journey', PathIcon], ['exercises', patient ? 'My plan' : 'Exercises', ListIcon]];
 
 export function BottomNav() {
   const { ui } = useApp();

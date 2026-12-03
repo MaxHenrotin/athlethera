@@ -14,6 +14,9 @@ import { FINAL_SECONDS, useCountdown } from '../useCountdown';
 import { illustrationUrl } from '../illustrations';
 import s from './RunScreen.module.css';
 
+/** The waves on the sea of a rest: left and top (in % of the screen), and how far into its swell each one starts. */
+const WAVES = [[12, 18, 0], [78, 12, 1.4], [86, 44, 2.6], [8, 52, 3.4], [70, 70, .8], [10, 64, 2]];
+
 const sum = (list: Phase[]) => list.reduce((total, p) => total + p.seconds, 0);
 
 /** What to do right now, in a few words. A set counted in reps has no countdown to end. */
@@ -28,7 +31,8 @@ function Dial({ seconds, left }: { seconds: number; left: number }) {
   return (
     <div className={`${s.ring} ${final ? s.final : ''}`}>
       <svg className={s.dial} viewBox="0 0 100 100" aria-hidden="true">
-        <circle className={s.arc} cx="50" cy="50" r="41.5" pathLength="1" style={{ '--d': `${seconds}s` } as React.CSSProperties} />
+        <circle className={s.track} cx="50" cy="50" r="43" />
+        <circle className={s.arc} cx="50" cy="50" r="43" pathLength="1" style={{ '--d': `${seconds}s` } as React.CSSProperties} />
       </svg>
       <div className={s.ringInner}>
         {final ? <span key={left} className={s.count}>{left}</span> : formatSeconds(left)}
@@ -41,7 +45,7 @@ function SetDots({ exercise, done }: { exercise: Exercise; done: number }) {
   return (
     <div className={s.dots} role="img" aria-label={`Set ${done + 1} of ${exercise.sets}`}>
       {Array.from({ length: exercise.sets }, (_, i) => (
-        <span key={i} className={`${s.dot} ${i < done ? s.dotDone : i === done ? s.dotNow : ''}`} />
+        <span key={i} className={`${s.dot} ${i <= done ? s.dotOn : ''}`} />
       ))}
     </div>
   );
@@ -69,6 +73,15 @@ function PhaseView({ exercise, steps, at, plain, onNext, onGiveUp, onAsk, onPain
   const art = illustrationUrl(exercise.illustration);
   return (
     <section className={`${s.screen} ${rest ? s.rest : ''}`}>
+      {rest && (
+        <div className={s.sea} aria-hidden="true">
+          {WAVES.map(([x, y, delay], i) => (
+            <svg key={i} className={s.wave} viewBox="0 0 44 12" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `-${delay}s` }}>
+              <path d="M3 8q5-6 10 0t10 0t10 0t9-1" />
+            </svg>
+          ))}
+        </div>
+      )}
       <div className={s.top}>
         <button className={`${c.btn} ${c.btnStop} ${c.btnSmall}`} onClick={onGiveUp}><Icon name="stop" className={c.btnIcon} />Stop</button>
         <div className={s.bar} role="progressbar" aria-label="Progress" aria-valuenow={Math.round(from * 100)}>
@@ -77,9 +90,8 @@ function PhaseView({ exercise, steps, at, plain, onNext, onGiveUp, onAsk, onPain
         {timed && <span className={s.left} role="timer" aria-label="Time left">{formatSeconds(total - before - phase.seconds + left)}</span>}
       </div>
       <div className={s.body}>
-        <div className={`${c.card} ${s.card}`}>
-          {rest ? !plain && <Seal className={s.seal} src={sealRest} rest />
-            : art && <img className={s.art} src={art} alt="" />}
+        <div className={s.head}>
+          {!rest && art && <img className={s.art} src={art} alt="" />}
           <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
           {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}
           {exercise.instruction && <p className={s.instruction}>{exercise.instruction}</p>}
@@ -91,7 +103,8 @@ function PhaseView({ exercise, steps, at, plain, onNext, onGiveUp, onAsk, onPain
                 <div className={`${s.ringInner} ${s.reps}`}>{exercise.reps}<span className={s.repsWord}>reps</span></div>
               </div>
             ) : <Dial seconds={phase.seconds} left={left} />}
-            {/* The seal against the ring, with the AI in its speech bubble (coming soon). */}
+            {/* During a rest the seal sleeps on the disc; during a set it leans against it, the AI in its speech bubble (coming soon). */}
+            {!plain && rest && <Seal className={s.restSeal} src={sealRest} rest />}
             {!plain && !rest && (
               <div className={s.coach}>
                 <Seal className={s.coachSeal} src={sealEncourage} />
