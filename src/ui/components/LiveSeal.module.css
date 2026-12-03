@@ -1,0 +1,3 @@
+/* The seal's layer covers today's whole day, over the floe and the cubes; only the seal itself takes taps. */
+.layer { position: absolute; left: 0; top: 0; z-index: 2; overflow: visible; pointer-events: none; }
+.seal { pointer-events: auto; cursor: pointer; }

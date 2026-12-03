@@ -72,6 +72,22 @@ describe('saveStore', () => {
     expect(store.getState().save.days['2026-10-16']).toEqual({ done: ['a'], goal: true, pain: [] });
     expect((await repo.load()).days['2026-10-16']).toBeDefined();
   });
+  it('records each open, on load and on coming back, and whether an exercise was done then', async () => {
+    const repo = new MemoryRepository(stateWith({ active: [exercise('a')] }));
+    const store = make(repo);
+    await store.getState().init();
+    await store.getState().validateExercise('a');
+    await store.getState().reopen();
+    expect((await repo.load()).opens).toEqual([{ at: NOW, acted: true }, { at: NOW, acted: false }]);
+  });
+  it('buys a costume with fish, and puts it on or takes it off', async () => {
+    const store = make(new MemoryRepository(stateWith({ fish: 500 })));
+    await store.getState().init();
+    await store.getState().buyCostume('goggles');
+    expect(store.getState().save).toMatchObject({ costumes: ['goggles'], costume: 'goggles' });
+    await store.getState().wearCostume(null);
+    expect(store.getState().save.costume).toBeNull();
+  });
   it('edits the exercise list, from today or tomorrow', async () => {
     const store = make();
     await store.getState().saveExercise(exercise('a'), null, { today: true, next: true });

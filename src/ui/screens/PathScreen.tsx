@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import ball from '../../assets/brand/floe-ball.svg';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import ball from '../../assets/brand/streak-ball.svg';
 import fish from '../../assets/brand/fish.svg';
 import iceBlock from '../../assets/brand/ice-block.svg';
 import wordmarkDark from '../../assets/brand/floe-wordmark-reverse.svg';
 import wordmark from '../../assets/brand/floe-wordmark.svg';
-import sealIdle from '../../assets/mascot/seal-idle-animated.svg';
+import sealHappy from '../../assets/mascot/seal-happy.svg';
 import { rewardFish } from '../../game/chest';
+import { firstOpenToday } from '../../game/opens';
 import { pathDays, type ExerciseStatus, type PathDay } from '../../game/path';
+import { sealMood, sealUnlocks, type SealMood } from '../../game/seal';
 import { stages, type Stage } from '../../game/stages';
 import type { Exercise } from '../../game/state';
 import { currentStreak } from '../../game/streak';
@@ -17,13 +19,14 @@ import { MILESTONES } from '../../game/milestones';
 import { Badge } from '../components/Badge';
 import { ChestSheet } from '../components/ChestSheet';
 import { ComingSoon } from '../components/ComingSoon';
+import { LiveSeal } from '../components/LiveSeal';
 import { FishCount } from '../components/FishCount';
 import { Shop } from '../components/Shop';
 import { StreakPill } from '../components/StreakPill';
 import { ThemePicker } from '../components/ThemePicker';
 import { TodayProgress } from '../components/TodayProgress';
 import { dayLabel } from '../format';
-import { island, islandLayout, PATH_WIDTH, roundPath, skyClouds, SQUASH, VOXEL, type Cell, type IslandMode, type IslandPlace, type World } from '../island';
+import { island, islandLayout, PATH_WIDTH, roundPath, seaWaves, SQUASH, WAVE_LOOP, type Drift, type IslandMode, type IslandPlace } from '../island';
 import { unlockSound } from '../sound';
 import s from './PathScreen.module.css';
 
@@ -40,59 +43,58 @@ const STAGE_STATUS: Record<Stage['status'], string> = { past: 'done', now: 'unde
 const MODE: Record<PathDay['status'], IslandMode> = { done: 'alive', missed: 'quiet', frozen: 'frozen', today: 'neutral', locked: 'cloud' };
 
 type Colors = { top: [string, string]; side: string; base: string; under: [string, string] };
-const FROZEN: Colors = { top: ['#f1f8fe', '#e3f0fa'], side: '#bfe0f7', base: '#9cc8ea', under: ['#8dbbe0', '#7eafd7'] };
+const FROZEN: Colors = { top: ['#cdeef6', '#bde7f2'], side: '#93d3e6', base: '#6fb8d2', under: ['#5fa9c6', '#519bba'] };
 const CLOUD: Colors = { top: ['#ffffff', '#f7fafd'], side: '#e1e9f1', base: '#cfdae6', under: ['#c3cfdc', '#b8c5d3'] };
 
 /**
- * The islands' colours, by world. A floe: its top and a light patch on it, its side, thicker and deeper blue toward
- * the water, and its shadow in the water; bright ice blue once an exercise is done (where white snow piles up), pale
- * today before that, a calm grey-blue on a missed day. A floating island: its top, then its side and the
- * rock below, showing at its lower edge, then the narrower rows of rock under it; green once an exercise is done, sand
- * today before that, a calm sage on a missed day. Neither is ever dead. Both are pale icy white when an ice block covered the day, and
- * cloud white for the days to come.
+ * The floes' colours: its top and a light patch on it, its side, thicker and deeper blue toward the water, and its
+ * shadow in the water; bright ice blue once an exercise is done (where white snow piles up), pale today before that,
+ * a calm grey-blue on a missed day (never dead), glassy cyan ice when an ice block covered the day, and cloud white
+ * for the days to come.
  */
-const PALETTE: Record<World, Record<IslandMode, Colors>> = {
-  floes: {
-    alive: { top: ['#bfe0f7', '#b4daf4'], side: '#8ec3ea', base: '#6ba2d0', under: ['#5a92c3', '#4c84b6'] },
-    neutral: { top: ['#e4f0f9', '#dcebf6'], side: '#a9d3f0', base: '#7fb3dd', under: ['#6ba2d0', '#5a92c3'] },
-    quiet: { top: ['#dce5ee', '#d5dfe9'], side: '#b9c8d7', base: '#9eb1c4', under: ['#91a5b9', '#8599ae'] },
-    frozen: FROZEN,
-    cloud: CLOUD,
-  },
-  islands: {
-    alive: { top: ['#7ed957', '#77d351'], side: '#8b5a2b', base: '#5d6470', under: ['#535a66', '#4a505b'] },
-    neutral: { top: ['#dcd59b', '#d7d095'], side: '#a88b62', base: '#8a8f99', under: ['#7d828c', '#71767f'] },
-    quiet: { top: ['#c3cdb6', '#bcc7ae'], side: '#a8977c', base: '#8a8f99', under: ['#7d828c', '#71767f'] },
-    frozen: FROZEN,
-    cloud: CLOUD,
-  },
+const PALETTE: Record<IslandMode, Colors> = {
+  alive: { top: ['#bfe0f7', '#b4daf4'], side: '#8ec3ea', base: '#6ba2d0', under: ['#5a92c3', '#4c84b6'] },
+  neutral: { top: ['#e4f0f9', '#dcebf6'], side: '#a9d3f0', base: '#7fb3dd', under: ['#6ba2d0', '#5a92c3'] },
+  quiet: { top: ['#dce5ee', '#d5dfe9'], side: '#b9c8d7', base: '#9eb1c4', under: ['#91a5b9', '#8599ae'] },
+  frozen: FROZEN,
+  cloud: CLOUD,
 };
 
-/** One layer of voxels as box shadows of a zero-size element: each shadow, spread to a voxel, is one cell. */
-const layer = (cells: Cell[], dy: number, color: (alt: boolean) => string) =>
-  cells.map((c) => `${c.x + VOXEL / 2}px ${c.y + VOXEL / 2 + dy}px 0 ${VOXEL / 2}px ${color(c.alt)}`).join(',');
-
-/** A floating island, drawn around its centre: the narrower rows of rock under it, then its rock, side and top. */
-function Voxels({ cells, underside, colors, className = '' }: { cells: Cell[]; underside: Cell[][]; colors: Colors; className?: string }) {
-  return (
-    <span className={`${s.floeAt} ${className}`}>
-      {underside.map((row, k) => <span key={k} className={s.voxels} style={{ boxShadow: layer(row, 24 + 8 * k, () => colors.under[k]) }} />).reverse()}
-      <span className={s.voxels} style={{ boxShadow: layer(cells, 16, () => colors.base) }} />
-      <span className={s.voxels} style={{ boxShadow: layer(cells, 8, () => colors.side) }} />
-      <span className={s.voxels} style={{ boxShadow: layer(cells, 0, (alt) => colors.top[alt ? 1 : 0]) }} />
-    </span>
-  );
-}
-
-/** The floe itself, drawn around its centre: shadow in the water, side, top and a light patch. */
+/**
+ * The floe itself, drawn around its centre: the ice under the surface, then its side, its top with a light patch, and
+ * a bright rim along its edge.
+ */
 function Floe({ d, r, colors, className = '' }: { d: string; r: number; colors: Colors; className?: string }) {
   return (
     <svg className={`${s.floe} ${className}`} aria-hidden="true">
       <ellipse cx="0" cy="26" rx={Math.round(r * 1.06)} ry={Math.round(r * SQUASH * 0.98)} fill={colors.under[0]} opacity=".22" />
       <path d={d} transform="translate(0 18)" fill={colors.base} />
       <path d={d} transform="translate(0 9)" fill={colors.side} />
-      <path d={d} fill={colors.top[0]} />
+      <path d={d} fill={colors.top[0]} stroke="#fff" strokeOpacity=".6" strokeWidth="2" />
       <path d={d} transform={`translate(${Math.round(-r * 0.12)} ${Math.round(-r * 0.12)}) scale(.62)`} fill={colors.top[1]} />
+    </svg>
+  );
+}
+
+/**
+ * The snow on a floe of outline `d`: round drifts over a bluish underside that shows their thickness, kept inside the
+ * floe. A `full` floe is white to its edge, the drifts adding relief on top. When the chest was just opened, the drifts from `fresh` on are new, and land
+ * one after the other.
+ */
+function Snow({ d, drifts, full, fresh }: { d: string; drifts: Drift[]; full: boolean; fresh: number | null }) {
+  const clip = useId();
+  const layer = (dy: number) => drifts.map((d, k) => (
+    <ellipse key={k} cx={d.x} cy={d.y + dy} rx={d.r} ry={Math.round(d.r * 0.82 * 10) / 10}
+      className={fresh !== null && k >= fresh ? s.drift : undefined} style={{ '--k': k - (fresh ?? 0) } as React.CSSProperties} />
+  ));
+  return (
+    <svg className={s.floe} aria-hidden="true">
+      <clipPath id={clip}><path d={d} /></clipPath>
+      <g clipPath={`url(#${clip})`}>
+        {full && <path d={d} fill="#fff" className={fresh !== null ? s.drift : undefined} style={{ '--k': drifts.length - (fresh ?? 0) } as React.CSSProperties} />}
+        <g fill="#c3dbef">{layer(5)}</g>
+        <g fill="#fff">{layer(0)}</g>
+      </g>
     </svg>
   );
 }
@@ -121,46 +123,38 @@ function trail(places: IslandPlace[]): string {
 }
 
 type Open = { id: string; day: string; x: number; y: number };
+/** Today's seal: its mood, and what it plays on coming back to the path (the hop in `from` yesterday's floe, the cheer). */
+type Live = { mood: SealMood; from: { x: number; y: number } | null; cheer: boolean; onCued: () => void };
 
 /**
  * A day's island. `done` is what shows on it: today, the exercises whose rewards still wait in the chest are left out,
  * so the island stays pale until the chest is opened. `growth` is what the chest just gave there, with the exercise
- * that was the day's first, whose cube the ball flies from.
+ * that was the day's first, whose cube the ball flies from. `live` is set on today's island, where the seal lives.
  */
-function DayIsland({ day, world, done, place, exercises, growth, fromRef, onOpen, onAdd }: {
-  day: PathDay; world: World; done: string[]; place: IslandPlace; exercises: Exercise[]; growth: { ids: string[]; first: string | null } | null;
-  fromRef: React.Ref<HTMLButtonElement>; onOpen: (open: Open) => void; onAdd: (() => void) | null;
+function DayIsland({ day, done, place, exercises, growth, fromRef, live, onOpen, onAdd }: {
+  day: PathDay; done: string[]; place: IslandPlace; exercises: Exercise[]; growth: { ids: string[]; first: string | null } | null;
+  fromRef: React.Ref<HTMLButtonElement>; live: Live | null; onOpen: (open: Open) => void; onAdd: (() => void) | null;
 }) {
   const label = day.isToday ? 'Today' : dayLabel(day.day);
   const mode = day.status === 'done' && done.length === 0 ? 'neutral' : MODE[day.status];
-  const isle = island(day.day, world, day.exercises.length, mode, done);
-  const { cubes, seal, growths, sparkles } = isle;
-  const colors = PALETTE[world];
-  const sparkle = world === 'floes' ? 'sparkle' : 'flower';
+  const { cubes, seal, spires, snow, drifts, snowman, outline } = island(day.day, day.exercises.length, mode, done);
+  const fresh = growth ? growth.ids.filter((id) => done.includes(id)) : [];
+  /** The drifts that lay there before the chest was opened: the others are new. */
+  const before = fresh.length ? island(day.day, day.exercises.length, mode, done.filter((id) => !fresh.includes(id))).drifts.length : null;
   const { cx, cy, r } = place;
   const at = (p: { x: number; y: number }) => ({ left: cx + p.x, top: cy + p.y });
   const things = [
-    ...growths.map(({ id, kind, ...p }, k) => ({ ...p, key: `g${k}`, cls: s[kind], sprout: !!growth?.ids.includes(id) })),
-    ...sparkles.map(({ id, color, ...p }, k) => ({ ...p, key: `s${k}`, cls: `${s[sparkle]} ${s[`${sparkle}${color}`]}`, sprout: !!growth?.ids.includes(id) })),
+    ...spires.map(({ id, ...p }, k) => ({ ...p, key: `g${k}`, cls: s.spire, sprout: !!growth?.ids.includes(id) })),
+    ...(snowman ? [{ ...snowman, key: 'snowman', cls: s.snowman, sprout: fresh.length > 0 }] : []),
   ].sort((a, b) => a.y - b.y);
   return (
     <div className={`${s.day} ${day.status === 'locked' ? s.later : ''}`} style={{ top: place.top, height: place.height }} role="group" aria-label={`${label}: ${DAY_STATUS[day.status]}`}>
-      {/* The day's first exercise turns the island from pale to bright ice blue, or from sand to green. */}
-      {isle.world === 'floes' ? (
-        <span className={s.floeAt} style={{ left: cx, top: cy }}>
-          <Floe d={roundPath(isle.outline)} r={r} colors={colors[mode]} />
-          {growth?.first && <Floe d={roundPath(isle.outline)} r={r} colors={colors.neutral} className={s.greening} />}
-        </span>
-      ) : (
-        <span className={s.floeAt} style={{ left: cx, top: cy }}>
-          <Voxels cells={isle.cells} underside={isle.underside} colors={colors[mode]} />
-          {growth?.first && <Voxels cells={isle.cells} underside={[]} colors={colors.neutral} className={s.greening} />}
-        </span>
-      )}
-      {/* The seal waits on today's floe, and jumps for joy when the day's first exercise is done. */}
-      {day.isToday && seal && (
-        <img className={`${s.seal} ${growth?.first ? s.sealJump : ''}`} src={sealIdle} alt="" style={at(seal)} />
-      )}
+      {/* The day's first exercise turns the floe from pale to bright ice blue. */}
+      <span className={s.floeAt} style={{ left: cx, top: cy }}>
+        <Floe d={roundPath(outline)} r={r} colors={PALETTE[mode]} />
+        {growth?.first && <Floe d={roundPath(outline)} r={r} colors={PALETTE.neutral} className={s.greening} />}
+        {drifts.length > 0 && <Snow d={roundPath(outline)} drifts={drifts} full={snow === 1} fresh={before} />}
+      </span>
       {things.map(({ key, cls, sprout, ...p }) => (
         <span key={key} className={`${cls} ${sprout ? s.sprout : ''}`} style={at(p)} aria-hidden="true" />
       ))}
@@ -186,6 +180,9 @@ function DayIsland({ day, world, done, place, exercises, growth, fromRef, onOpen
           </button>
         );
       })}
+      {live && seal && (
+        <LiveSeal home={{ x: cx + seal.x, y: cy + seal.y }} floe={{ cx, cy, outline }} height={place.height} {...live} />
+      )}
       {onAdd && (
         <button className={`${s.cube} ${s.cube_todo} ${s.add}`} style={{ left: cx, top: cy + 20 }} aria-label="Add your exercises"
           onClick={(ev) => {
@@ -200,44 +197,47 @@ function DayIsland({ day, world, done, place, exercises, growth, fromRef, onOpen
 }
 
 /** The bubble under the streak: how the app works, and how to install it when it runs in a browser tab. */
-function Rules({ milestones, world }: { milestones: number[]; world: World }) {
+function Rules({ milestones }: { milestones: number[] }) {
   const installed = window.matchMedia('(display-mode: standalone)').matches;
   return (
     <div className={s.rules} role="dialog" aria-labelledby="rules-title">
-      <h3 id="rules-title" className={s.rulesTitle}>
-        How{' '}
-        <picture>
-          <source srcSet={wordmarkDark} media="(prefers-color-scheme: dark)" />
-          <img className={s.wordmark} src={wordmark} alt="Floe" />
-        </picture>{' '}
-        works
-      </h3>
-      <ul className={s.badges} aria-label="Badges">
-        {MILESTONES.map((m) => {
-          const earned = milestones.includes(m);
-          return <li key={m} aria-label={`${m} days: ${earned ? 'earned' : 'not yet'}`}><Badge days={m} earned={earned} /></li>;
-        })}
-      </ul>
-      <ul className={s.rulesList}>
-        <li><span className={`${s.ruleIcon} ${s.ruleArm}`}><Icon name="exercise" /></span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
-        {world === 'floes'
-          ? <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>❄️</span>Each exercise done piles up snow on today's island.</li>
-          : <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>🌱</span>Each exercise done grows plants on today's island.</li>}
-        <li><img className={s.ruleIcon} src={fish} alt="" />It fills the chest at the top right with 10 fish, 3 times a day, and more once all of today's are done. Tap it to collect.</li>
-        <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.</li>
-        <li><img className={s.ruleIcon} src={iceBlock} alt="" />An ice block from the shop covers a missed day, so the streak holds.</li>
-        <li><span className={`${s.ruleIcon} ${s.rulePlay}`}><Play /></span>Do each exercise to the end. You can pause it.</li>
-        <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="calendar" /></span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
-        {!installed && (
-          <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="install" /></span>
-            Add Floe to your home screen: Share › Add to Home Screen on iPhone, menu › Install app on Android.</li>
-        )}
-      </ul>
+      <div className={s.rulesBody}>
+        <h3 id="rules-title" className={s.rulesTitle}>
+          How{' '}
+          <picture>
+            <source srcSet={wordmarkDark} media="(prefers-color-scheme: dark)" />
+            <img className={s.wordmark} src={wordmark} alt="Floe" />
+          </picture>{' '}
+          works
+        </h3>
+        <ul className={s.badges} aria-label="Badges">
+          {MILESTONES.map((m) => {
+            const earned = milestones.includes(m);
+            return <li key={m} aria-label={`${m} days: ${earned ? 'earned' : 'not yet'}`}><Badge days={m} earned={earned} /></li>;
+          })}
+        </ul>
+        <ul className={s.rulesList}>
+          <li><span className={`${s.ruleIcon} ${s.ruleArm}`}><Icon name="exercise" /></span>Add simple exercises to do every day, for your shape or your therapy. Ask your physio which ones.</li>
+          <li><span className={`${s.ruleIcon} ${s.ruleTile}`}>❄️</span>Each exercise done piles up snow on today's floe. Do them all for a snowman.</li>
+          <li><img className={s.ruleIcon} src={sealHappy} alt="" />The seal sleeps until your first exercise, then learns new tricks as you go.</li>
+          <li><img className={s.ruleIcon} src={fish} alt="" />It fills the chest at the top right with 10 fish, 3 times a day, and more once all of today's are done. Tap it to collect.</li>
+          <li><img className={s.ruleIcon} src={ball} alt="" />One exercise a day keeps your streak going. Badges at 3, 7, 14, 30, 50 and 100 days.</li>
+          <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="calendar" /></span>Today's exercises are locked in, except "new" ones. Removing one takes effect tomorrow.</li>
+          {!installed && (
+            <li><span className={`${s.ruleIcon} ${s.ruleTile}`}><Icon name="install" /></span>
+              Add Floe to your home screen: Share › Add to Home Screen on iPhone, menu › Install app on Android.</li>
+          )}
+        </ul>
+        <div className={s.rulesTheme}>
+          <span>Theme</span>
+          <ThemePicker />
+        </div>
+      </div>
     </div>
   );
 }
 
-export function PathScreen({ world }: { world: World }) {
+export function PathScreen() {
   const { save, ui } = useApp();
   const state = useSave((x) => x.save);
   const rewards = useUi((u) => u.rewards);
@@ -250,6 +250,14 @@ export function PathScreen({ world }: { world: World }) {
   const streak = currentStreak(state.days, today, state.frozen);
   /** Today's rewards still in the chest: the island and the streak wait for it to open. */
   const waiting = state.chest.filter((r) => r.day === today);
+  const todayAt = days.findIndex((d) => d.isToday);
+  /** The seal's mood follows the exercises whose chest was opened: the tricks it learns are rewards too. */
+  const total = days[todayAt]?.exercises.length ?? 0;
+  const collected = (state.days[today]?.done ?? []).filter((id) => !waiting.some((r) => r.id === id)).length;
+  const mood = useMemo(() => sealMood(collected, total), [collected, total]);
+  const unlocks = sealUnlocks(mood, sealMood(state.days[today]?.done.length ?? 0, total));
+  /** On coming back to the path: the hop to today's floe on the day's first open, the cheer for a chest just earned. */
+  const [cue] = useState(() => ({ hop: !ui.getState().hopped && firstOpenToday(state, today), cheer: ui.getState().cheer }));
   /** The one bubble open: a cube's, or the rules under the streak. */
   const [open, setOpen] = useState<Open | 'rules' | null>(null);
   const [shop, setShop] = useState(false);
@@ -319,15 +327,14 @@ export function PathScreen({ world }: { world: World }) {
           open={open === 'rules'} onClick={toggleRules} ballRef={ballRef} />
         <FishCount count={state.fish} bump={!!rewards && rewardFish(rewards) > 0} onClick={() => { setOpen(null); setShop(true); }} />
         <TodayProgress ready={waiting.length > 0} onOpen={() => { setOpen(null); setChest(true); }} />
-        <span className={s.themeSwitch}><ThemePicker /></span>
       </header>
       {flight && flying && (
         <img className={s.flying} src={ball} alt="" onAnimationEnd={() => setLanded(true)}
           style={{ left: flight.x, top: flight.y, '--dx': `${flight.dx}px`, '--dy': `${flight.dy}px` } as React.CSSProperties} />
       )}
-      {open === 'rules' && <Rules milestones={state.milestones} world={world} />}
+      {open === 'rules' && <Rules milestones={state.milestones} />}
       {shop && <Shop onClose={() => setShop(false)} />}
-      {chest && waiting.length > 0 && <ChestSheet rewards={waiting} world={world} onCollect={collect} />}
+      {chest && waiting.length > 0 && <ChestSheet rewards={waiting} unlocks={unlocks} onCollect={collect} />}
       {stageOpen && (
         <ComingSoon ai={!stageOpen.note} onClose={() => setStageOpen(null)}
           title={stageOpen.name ? `Stage ${stageOpen.index}: ${stageOpen.name}` : `Stage ${stageOpen.index}`}
@@ -335,10 +342,12 @@ export function PathScreen({ world }: { world: World }) {
       )}
       <div className={s.scroll} aria-label="Your path" onClick={() => setOpen(null)}>
         <div className={s.column} style={{ height: last.top + last.height + TAIL }}>
-          {skyClouds(world, days.map((d) => d.day), places).map((c, i) => c.world === 'floes'
-            ? <span key={i} className={s.cloud} style={{ left: c.x, top: c.y, scale: String(c.size) }} aria-hidden="true" />
-            : <span key={i} className={`${s.voxels} ${s.voxelCloud}`} aria-hidden="true"
-              style={{ left: c.x, top: c.y, boxShadow: layer(c.cells, 0, (alt) => (alt ? '#e3ebf3' : '#fff')) }} />)}
+          {seaWaves(days.map((d) => d.day), places).map((w, i) => (
+            <svg key={i} className={s.wave} viewBox="0 0 44 12" aria-hidden="true"
+              style={{ left: w.x, top: w.y, scale: String(w.size), animationDelay: `-${w.delay}s`, animationDuration: `${WAVE_LOOP}s` }}>
+              <path d="M3 8q5-6 10 0t10 0t10 0t9-1" />
+            </svg>
+          ))}
           <svg className={s.trail} aria-hidden="true">
             <path d={trail(places)} />
           </svg>
@@ -359,9 +368,13 @@ export function PathScreen({ world }: { world: World }) {
             );
           })}
           {days.map((day, i) => (
-            <DayIsland key={day.day} day={day} world={world} place={places[i]} exercises={state.exercises}
+            <DayIsland key={day.day} day={day} place={places[i]} exercises={state.exercises}
               done={(state.days[day.day]?.done ?? []).filter((id) => !waiting.some((r) => r.day === day.day && r.id === id))}
               growth={grown(day.day)} fromRef={fromRef} onOpen={setOpen}
+              live={i === todayAt ? {
+                mood, cheer: cue.cheer, onCued: () => ui.getState().sealCued(),
+                from: cue.hop && i > 0 ? { x: places[i - 1].cx, y: places[i - 1].top + places[i - 1].cy - places[i].top } : null,
+              } : null}
               onAdd={day.isToday && day.status === 'today' && day.exercises.length === 0 ? () => ui.getState().setTab('exercises') : null} />
           ))}
           {opened && cube && (

@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { phases, runOutcome, type Phase } from '../../game/run';
 import type { Exercise } from '../../game/state';
 import { useApp, useSave, useToday } from '../../state/StoreProvider';
+import sealEncourage from '../../assets/mascot/seal-encourage.svg';
 import sealRest from '../../assets/mascot/seal-rest.svg';
 import c from '../components/chunky.module.css';
 import { ComingSoon } from '../components/ComingSoon';
 import { Icon } from '../components/Icon';
+import { Seal } from '../components/Seal';
 import sheet from '../components/Sheet.module.css';
 import { formatSeconds } from '../format';
 import { FINAL_SECONDS, useCountdown } from '../useCountdown';
@@ -49,14 +51,14 @@ function SetDots({ exercise, done }: { exercise: Exercise; done: number }) {
  * One step of the run. Remounted for each (React `key`), so that its timer and its animations start over. A set
  * counted in reps has no countdown: it ends when the player taps Done. The simple list theme (`plain`) leaves the seal out.
  */
-function PhaseView({ exercise, steps, at, paused, plain, onNext, onPause, onGiveUp, onAsk, onPain }: {
-  exercise: Exercise; steps: Phase[]; at: number; paused: boolean; plain: boolean;
-  onNext: () => void; onPause: () => void; onGiveUp: () => void; onAsk: () => void; onPain: () => void;
+function PhaseView({ exercise, steps, at, plain, onNext, onGiveUp, onAsk, onPain }: {
+  exercise: Exercise; steps: Phase[]; at: number; plain: boolean;
+  onNext: () => void; onGiveUp: () => void; onAsk: () => void; onPain: () => void;
 }) {
   const phase = steps[at];
   const timed = exercise.reps === undefined;
   const counted = phase.kind === 'set' && !timed;
-  const left = useCountdown(phase.seconds, paused || counted, onNext);
+  const left = useCountdown(phase.seconds, counted, onNext);
   const total = sum(steps);
   const before = sum(steps.slice(0, at));
   const rest = phase.kind === 'rest';
@@ -66,7 +68,7 @@ function PhaseView({ exercise, steps, at, paused, plain, onNext, onPause, onGive
 
   const art = illustrationUrl(exercise.illustration);
   return (
-    <section className={`${s.screen} ${rest ? s.rest : ''} ${paused ? s.paused : ''}`}>
+    <section className={`${s.screen} ${rest ? s.rest : ''}`}>
       <div className={s.top}>
         <button className={`${c.btn} ${c.btnStop} ${c.btnSmall}`} onClick={onGiveUp}><Icon name="stop" className={c.btnIcon} />Stop</button>
         <div className={s.bar} role="progressbar" aria-label="Progress" aria-valuenow={Math.round(from * 100)}>
@@ -76,33 +78,34 @@ function PhaseView({ exercise, steps, at, paused, plain, onNext, onPause, onGive
       </div>
       <div className={s.body}>
         <div className={`${c.card} ${s.card}`}>
-          {rest ? !plain && <img className={s.seal} src={sealRest} alt="" />
+          {rest ? !plain && <Seal className={s.seal} src={sealRest} rest />
             : art && <img className={s.art} src={art} alt="" />}
           <h2 className={s.title}>{rest ? 'Rest' : exercise.name}</h2>
           {rest && <p className={s.next}>Up next: set {phase.set} of {exercise.sets}</p>}
           {exercise.instruction && <p className={s.instruction}>{exercise.instruction}</p>}
-          {!plain && <button className={`${c.btn} ${c.btnQuiet} ${c.btnSmall} ${s.ask}`} onClick={onAsk}><Icon name="ai" className={c.btnIcon} />Ask the seal</button>}
         </div>
         <div className={s.target}>
-          {counted ? (
-            <div className={s.ring} role="img" aria-label={`${exercise.reps} reps`}>
-              <div className={`${s.ringInner} ${s.reps}`}>{exercise.reps}<span className={s.repsWord}>reps</span></div>
-            </div>
-          ) : <Dial seconds={phase.seconds} left={left} />}
-          <SetDots exercise={exercise} done={phase.set - 1} />
-        </div>
-        <p className={s.cue}>{paused ? 'Paused' : cue(phase.kind, left, counted)}</p>
-        <div className={s.footer}>
-          <div className={s.controls}>
-            <button className={`${c.btn} ${paused ? '' : c.btnQuiet}`} onClick={onPause}>{paused ? 'Resume' : 'Pause'}</button>
-            {!rest && (
-              <button className={c.btn} disabled={paused || phase.kind === 'ready'} onClick={onNext}>{counted ? 'Done' : 'Finish set'}</button>
+          <div className={s.dialBox}>
+            {counted ? (
+              <div className={s.ring} role="img" aria-label={`${exercise.reps} reps`}>
+                <div className={`${s.ringInner} ${s.reps}`}>{exercise.reps}<span className={s.repsWord}>reps</span></div>
+              </div>
+            ) : <Dial seconds={phase.seconds} left={left} />}
+            {/* The seal against the ring, with the AI in its speech bubble (coming soon). */}
+            {!plain && !rest && (
+              <div className={s.coach}>
+                <Seal className={s.coachSeal} src={sealEncourage} />
+                <button className={s.ask} aria-label="Ask the seal" onClick={onAsk}><Icon name="ai" /></button>
+              </div>
             )}
           </div>
-          <div className={s.pain}>
-            <button className={`${c.btn} ${c.btnSmall} ${s.painStop}`} onClick={onPain}>Stop because of pain</button>
-            <p className={s.safety}>Stop if you feel unusual pain or symptoms, and see a health professional.</p>
-          </div>
+          <SetDots exercise={exercise} done={phase.set - 1} />
+        </div>
+        <p className={s.cue}>{cue(phase.kind, left, counted)}</p>
+        <div className={s.footer}>
+          {counted && <button className={`${c.btn} ${s.done}`} onClick={onNext}>Done</button>}
+          <button className={`${c.btn} ${c.btnSmall} ${s.painStop}`} onClick={onPain}>Stop because of pain</button>
+          <p className={s.safety}>Unusual pain or symptoms? Stop and see a health professional.</p>
         </div>
       </div>
     </section>
@@ -110,7 +113,7 @@ function PhaseView({ exercise, steps, at, paused, plain, onNext, onPause, onGive
 }
 
 /**
- * One run of an exercise: every countdown plays on its own, and can be paused; a set can end early. Giving up cancels
+ * One run of an exercise: every countdown plays on its own; a set counted in reps ends on Done. Giving up cancels
  * the run; only a run of today's island that reaches the end, or is stopped because of pain, can validate the exercise.
  */
 export function RunScreen({ id, day }: { id: string; day: string }) {
@@ -120,7 +123,6 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
   const today = useToday();
   const [steps] = useState(() => (exercise ? phases(exercise) : []));
   const [at, setAt] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [asking, setAsking] = useState(false);
 
@@ -155,7 +157,7 @@ export function RunScreen({ id, day }: { id: string; day: string }) {
 
   return (
     <>
-      <PhaseView key={at} exercise={exercise} steps={steps} at={at} paused={paused} plain={plain} onNext={next} onPause={() => setPaused(!paused)}
+      <PhaseView key={at} exercise={exercise} steps={steps} at={at} plain={plain} onNext={next}
         onGiveUp={() => setConfirming(true)} onAsk={() => setAsking(true)} onPain={() => void finish(true)} />
       {asking && (
         <ComingSoon ai title="Ask the seal" onClose={() => setAsking(false)}

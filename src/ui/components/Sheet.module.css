@@ -17,3 +17,5 @@
 .buttons > * { flex: 1; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes up { from { transform: translateY(60px) scale(.94); opacity: 0; } }
+/* A sheet that takes the focus itself shows no ring: it is not a control. */
+.sheet:focus { outline: none; }

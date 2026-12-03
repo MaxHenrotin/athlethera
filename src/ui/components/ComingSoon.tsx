@@ -4,6 +4,7 @@ import sealThinking from '../../assets/mascot/seal-thinking.svg';
 import c from './chunky.module.css';
 import s from './ComingSoon.module.css';
 import { Icon } from './Icon';
+import { Seal } from './Seal';
 import sheet from './Sheet.module.css';
 
 /**
@@ -20,7 +21,7 @@ export function ComingSoon({ title, text, ai = false, onClose }: { title: string
         onClose();
       }}>
       <div className={`${sheet.sheet} ${s.soon}`} role="dialog" aria-modal="true" aria-labelledby={id}>
-        <img className={s.seal} src={ai ? sealThinking : sealHappy} alt="" />
+        <Seal className={s.seal} src={ai ? sealThinking : sealHappy} />
         {ai && <span className={s.ai}><Icon name="ai" className={s.aiIcon} />AI</span>}
         <h2 id={id} className={s.title}>{title}</h2>
         <p className={s.text}>{text}</p>

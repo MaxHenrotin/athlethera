@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { OPEN_GAP_MS } from '../game/opens';
 import { useApp, useSave, useToday, useUi } from '../state/StoreProvider';
 import { BottomNav } from '../ui/components/BottomNav';
 import { DoneScreen } from '../ui/screens/DoneScreen';
@@ -23,6 +24,16 @@ export function App() {
   useEffect(() => {
     if (status === 'ready') void save.getState().turnDay();
   }, [save, status, today]);
+  // Coming back after a while away counts as a new open (the first one is recorded on load).
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onChange = () => {
+      if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt >= OPEN_GAP_MS) void save.getState().reopen();
+    };
+    document.addEventListener('visibilitychange', onChange);
+    return () => document.removeEventListener('visibilitychange', onChange);
+  }, [save]);
   if (status === 'loading') return null;
   return (
     <main className={s.app}>
@@ -32,7 +43,7 @@ export function App() {
         : overlay?.screen === 'done' ? <DoneScreen id={overlay.id} outcome={overlay.outcome} pain={overlay.pain} />
         : (
           <>
-            {tab === 'exercises' ? <ExercisesScreen /> : theme === 'plain' ? <TodayScreen /> : <PathScreen world={theme} />}
+            {tab === 'exercises' ? <ExercisesScreen /> : theme === 'plain' ? <TodayScreen /> : <PathScreen />}
             <BottomNav />
           </>
         )}

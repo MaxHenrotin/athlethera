@@ -6,6 +6,7 @@ import { useApp, useSave, useToday } from '../../state/StoreProvider';
 import sealEncourage from '../../assets/mascot/seal-encourage.svg';
 import c from '../components/chunky.module.css';
 import { Icon } from '../components/Icon';
+import { Seal } from '../components/Seal';
 import { ExerciseChips, ExerciseTime } from '../components/ExerciseInfo';
 import { PrivacyNote } from '../components/Privacy';
 import { dayLabel } from '../format';
@@ -87,7 +88,7 @@ function SoloExercises({ state, today, edit }: { state: SaveState; today: string
       </header>
       {list.length === 0 ? (
         <div className={`${c.card} ${s.empty}`}>
-          {state.theme !== 'plain' && <img className={s.seal} src={sealEncourage} alt="" />}
+          {state.theme !== 'plain' && <Seal className={s.seal} src={sealEncourage} />}
           <p className={s.emptyTitle}>No exercises yet</p>
           {add(s.bigAdd)}
         </div>

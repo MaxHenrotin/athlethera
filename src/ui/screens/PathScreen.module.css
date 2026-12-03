@@ -1,12 +1,11 @@
 /* The path scrolls under the whole screen; the top bar floats over it, so islands pass under it. */
-.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--ice); }
+/* The floes float on the sea. */
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; background: var(--sea); }
 .hud {
   position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: calc(12px + var(--safe-t)) 16px 12px; pointer-events: none;
 }
 .hud > * { pointer-events: auto; }
-/* The theme switch, under the streak. */
-.themeSwitch { position: absolute; left: 16px; top: 100%; }
 .scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-top: calc(80px + var(--safe-t)); }
 .column { position: relative; width: 360px; margin: 0 auto; }
 .trail {
@@ -16,24 +15,26 @@
 .trail path { fill: none; stroke: var(--floe); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 1 17; }
 .anchor { position: absolute; width: 1px; height: 1px; }
 
-/* A day: its island (a round floe or floating voxels), the date above it, and what stands on it. */
+/* A day: its floe, the date above it, and what stands on it. */
 .day { position: absolute; left: 0; width: 100%; }
-/* The island is drawn around a zero-size point at its centre. */
+/* The floe is drawn around a zero-size point at its centre. */
 .floeAt { position: absolute; width: 0; height: 0; }
-/* One layer of a floating island's voxels, drawn as the box shadows of a zero-size element. */
-.voxels { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .floe { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
-/* The sky's round clouds, a little faded, behind the trail and the islands. */
-.cloud {
-  position: absolute; width: 56px; height: 18px; translate: -50% 0; border-radius: var(--radius-pill);
-  background: #fff; box-shadow: inset 0 -5px 0 #dbe8f3; opacity: var(--path-cloud);
+/*
+ * A small wave on the water, behind the trail and the floes, fainter than before: each one swells, drifts a few pixels
+ * and fades away on its own beat. With reduced motion it stays still, at its faint opacity.
+ */
+.wave {
+  position: absolute; width: 44px; height: 12px; translate: -50% 0; overflow: visible;
+  opacity: calc(var(--path-wave) * .6); animation: swell ease-in-out infinite;
 }
-.cloud::before, .cloud::after { content: ''; position: absolute; border-radius: 50%; background: #fff; z-index: -1; }
-.cloud::before { left: 8px; top: -12px; width: 24px; height: 24px; }
-.cloud::after { left: 26px; top: -7px; width: 18px; height: 18px; }
-/* The voxel clouds of the floating islands' weeks. */
-.voxelCloud { opacity: var(--path-cloud); }
-/* The days to come, fainter on the dark ice. */
+.wave path { fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes swell {
+  from { opacity: 0; transform: translateX(-8px); }
+  50% { opacity: calc(var(--path-wave) * .6); }
+  to { opacity: 0; transform: translateX(8px); }
+}
+/* The days to come, fainter on the dark sea. */
 .later { opacity: var(--path-later); }
 .greening { position: absolute; left: 0; top: 0; animation: greening 5s ease-in-out .3s forwards; }
 @keyframes greening { to { opacity: 0; } }
@@ -65,44 +66,35 @@
   border-radius: var(--radius-pill); padding: 2px 6px 1px; font: 11px/1.2 var(--font-display); transform: rotate(8deg);
 }
 
+/* A new drift of snow lands, one after the other. */
+.drift { transform-box: fill-box; transform-origin: 50% 100%; animation: drift .5s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(.3s + var(--k) * 70ms); }
+@keyframes drift { from { scale: 0; } }
 /* What piles up on a floe as exercises are done. Each stands on its foot, in front of the cubes. */
-.spire, .mound, .sparkle { position: absolute; z-index: 2; transform: translate(-50%, -100%); }
-/* An ice spire: two rounded peaks, the tall one in front. */
-.spire { width: 18px; height: 36px; background: #d9eefb; border-radius: 9px 9px 5px 5px; box-shadow: inset -5px -4px 0 #a9d3f0; }
+.spire, .snowman { position: absolute; z-index: 2; transform: translate(-50%, -100%); }
+/* A small ice spire: two rounded peaks, the tall one in front. */
+.spire { width: 13px; height: 26px; background: #d9eefb; border-radius: 7px 7px 4px 4px; box-shadow: inset -4px -3px 0 #a9d3f0; }
 .spire::before {
-  content: ''; position: absolute; left: -9px; bottom: 0; width: 14px; height: 20px; z-index: -1;
-  background: #bfe0f7; border-radius: 7px 7px 4px 4px; box-shadow: inset -4px -3px 0 #8ec3ea;
+  content: ''; position: absolute; left: -7px; bottom: 0; width: 10px; height: 15px; z-index: -1;
+  background: #bfe0f7; border-radius: 5px 5px 3px 3px; box-shadow: inset -3px -2px 0 #8ec3ea;
 }
-/* A round snow mound. */
-.mound { width: 28px; height: 14px; background: #fff; border-radius: 14px 14px 7px 7px; box-shadow: inset 0 -5px 0 #d4e7f6; }
-.mound::after { content: ''; position: absolute; left: 4px; top: -8px; width: 14px; height: 14px; border-radius: 50%; background: #fff; }
-.sparkle { width: 8px; height: 8px; border-radius: 50%; background: var(--glint); box-shadow: 0 0 0 1px rgba(14, 42, 71, .15); }
-.sparkle1 { --glint: #fff; }
-.sparkle2 { --glint: #9db5ff; }
-.sparkle3 { --glint: var(--coral); }
-/* What grows on a floating island. Each stands on its foot, in front of the cubes. */
-.tree, .bush, .flower { position: absolute; z-index: 2; transform: translate(-50%, -100%); }
-.tree { width: 8px; height: 14px; background: #7a4a24; }
-.tree::before { content: ''; position: absolute; left: -10px; bottom: 12px; width: 28px; height: 20px; background: #3fa34a; box-shadow: inset 0 -6px 0 #2f8a3b; }
-.tree::after { content: ''; position: absolute; left: -5px; bottom: 30px; width: 18px; height: 14px; background: #5cc463; box-shadow: inset 0 -4px 0 #3fa34a; }
-.bush { width: 24px; height: 14px; background: #49b553; box-shadow: inset 0 -5px 0 #2f8a3b; }
-.bush::after { content: ''; position: absolute; left: 6px; top: -6px; width: 12px; height: 6px; background: #5cc463; }
-.flower { width: 8px; height: 8px; background: var(--petal); box-shadow: 0 0 0 1px rgba(42, 35, 64, .3), 0 6px 0 -2px #2f8a3b; }
-.flower1 { --petal: #ff7fb5; }
-.flower2 { --petal: #ffd23f; }
-.flower3 { --petal: #fff; }
-/* New snow or a new plant shoots up to twice its size for 4 s, then settles back in the last second. */
+/* The snowman of a day with every exercise done: a round body, a head with two eyes, and a coral scarf. */
+.snowman {
+  width: 26px; height: 22px; border-radius: 50%; background: #fff;
+  box-shadow: inset -4px -4px 0 #bcdaf2, 0 4px 0 rgba(90, 146, 195, .45);
+}
+.snowman::before {
+  content: ''; position: absolute; left: 4px; bottom: 17px; width: 18px; height: 18px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 45%, var(--ink) 0 1.5px, transparent 2px), radial-gradient(circle at 65% 45%, var(--ink) 0 1.5px, transparent 2px), #fff;
+  box-shadow: inset -3px -3px 0 #bcdaf2, 0 0 0 1.5px #d4e7f6;
+}
+.snowman::after { content: ''; position: absolute; left: 3px; bottom: 16px; width: 20px; height: 5px; border-radius: 3px; background: var(--coral); }
+/* New snow shoots up to twice its size for 4 s, then settles back in the last second. */
 .sprout { transform-origin: 50% 100%; animation: sprout 5s .3s backwards; }
 @keyframes sprout {
   from { scale: 0; animation-timing-function: cubic-bezier(.2, .6, .4, 1); }
   80% { scale: 2; animation-timing-function: ease-in-out; }
   to { scale: 1; }
 }
-
-/* The seal on today's floe, its feet at its spot; it jumps when the day's first exercise is done. */
-.seal { position: absolute; z-index: 2; width: 72px; height: 72px; transform: translate(-50%, -88%); pointer-events: none; }
-.sealJump { animation: jump .5s cubic-bezier(.3, 0, .5, 1) .4s 3 alternate; }
-@keyframes jump { to { translate: 0 -28px; } }
 
 /* A stage's sign, above the floe of its first day: its number and its name. */
 .stage {
@@ -134,6 +126,7 @@
 /* The rules, in a bubble under the streak. */
 .rules {
   position: absolute; top: calc(68px + var(--safe-t)); left: 16px; right: 16px; max-width: 400px; z-index: 5;
+  max-height: calc(100% - 80px - var(--safe-t)); display: flex; flex-direction: column;
   background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 var(--press) 0 var(--floe); padding: 14px 16px;
   transform-origin: 34px 0; animation: drop .18s ease-out;
 }
@@ -142,6 +135,8 @@
   border-radius: 3px 0 0 0; transform: rotate(45deg);
 }
 @keyframes drop { from { transform: scale(.85); opacity: 0; } }
+/* On a short screen the rules scroll inside the bubble, which keeps its arrow. */
+.rulesBody { min-height: 0; overflow-y: auto; }
 .rulesTitle { margin: 0 0 10px; font: 22px/1.1 var(--font-display); display: flex; align-items: center; gap: 6px; }
 .rulesTitle picture { display: contents; }
 .wordmark { height: 30px; margin-top: -4px; }
@@ -154,8 +149,11 @@
 .rulesList li { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.3; }
 .ruleIcon { position: relative; flex: none; width: 34px; height: 34px; display: grid; place-items: center; }
 .ruleIcon img { width: 100%; height: 100%; }
-.rulePlay { border-radius: 50%; background: var(--brand); color: var(--on-brand); }
-.rulePlay > span { width: 18px; height: 18px; margin-left: 2px; }
+.rulesTheme {
+  display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 2px solid var(--line);
+  font: 800 15px var(--font-body);
+}
+.rulesTheme > div { flex: 1; }
 .ruleTile { border-radius: 50%; background: var(--ice); font-size: 19px; }
 .ruleArm { border-radius: 50%; background: var(--brand-soft); font-size: 19px; }
 

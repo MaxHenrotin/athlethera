@@ -1,8 +1,9 @@
+import { COSTUMES } from '../game/costumes';
 import { dayFish } from '../game/fish';
 import { MAX_FREEZES } from '../game/freeze';
 import { MILESTONES } from '../game/milestones';
 import { MAX_ACTIVE_EXERCISES } from '../game/schedule';
-import { createInitialState, STATE_VERSION, THEMES, type DayRecord, type Exercise, type Goal, type Reward, type SaveState } from '../game/state';
+import { createInitialState, STATE_VERSION, THEMES, type DayRecord, type Exercise, type Goal, type Open, type Reward, type SaveState } from '../game/state';
 
 /** A save written by a newer app version: never treat it as empty, never overwrite it. */
 export class UnsupportedSaveVersionError extends Error {
@@ -32,6 +33,8 @@ const isDayRecord = (v: unknown): v is DayRecord => isObj(v) && isStrList(v.done
 
 const isReward = (v: unknown): v is Reward =>
   isObj(v) && isStr(v.day) && isStr(v.id) && typeof v.first === 'boolean' && isNum(v.fish) && isNum(v.goal) && isNum(v.milestone);
+
+const isOpen = (v: unknown): v is Open => isObj(v) && isNum(v.at) && typeof v.acted === 'boolean';
 
 const objects = (v: unknown) => (Array.isArray(v) ? v.filter(isObj) : []);
 
@@ -81,6 +84,7 @@ export function migrate(stored: unknown): SaveState {
   const entries = (v: unknown) => (isObj(v) ? Object.entries(v) : []);
   const days: SaveState['days'] = Object.fromEntries(entries(raw.days).flatMap(([k, d]) => (isDayRecord(d) ? [[k, dayRecord(d)]] : [])));
   // Before version 7 there were no fish: a save is credited with what its days' exercises would have paid.
+  const costumes = Array.isArray(raw.costumes) ? COSTUMES.filter((c) => (raw.costumes as unknown[]).includes(c)) : [];
   const fish = stored.version < 7 ? Object.values(days).reduce((sum, d) => sum + dayFish(d.done.length), 0)
     : isNum(raw.fish) && raw.fish >= 0 ? Math.floor(raw.fish) : 0;
   return {
@@ -103,9 +107,13 @@ export function migrate(stored: unknown): SaveState {
     freezes: isNum(raw.freezes) ? Math.max(0, Math.min(MAX_FREEZES, Math.floor(raw.freezes))) : 0,
     frozen: isStrList(raw.frozen) ? raw.frozen : Array.isArray(raw.frozen) ? raw.frozen.filter(isStr) : [],
     milestones: Array.isArray(raw.milestones) ? MILESTONES.filter((m) => (raw.milestones as unknown[]).includes(m)) : [],
-    // Version 10 had no theme: the path changed between the floes and the floating islands every week.
+    // Version 10 had no theme. The floating islands ('islands') are gone: they read as the floes.
     theme: THEMES.find((t) => t === raw.theme) ?? 'floes',
     // Version 11 had no chest: each exercise's fish were paid at once.
     chest: Array.isArray(raw.chest) ? raw.chest.filter(isReward).map(({ day, id, first, fish, goal, milestone }) => ({ day, id, first, fish, goal, milestone })) : [],
+    // Version 12 had no costumes and recorded no opens.
+    costumes,
+    costume: costumes.find((c) => c === raw.costume) ?? null,
+    opens: (Array.isArray(raw.opens) ? raw.opens : []).filter(isOpen).map(({ at, acted }) => ({ at, acted })),
   };
 }

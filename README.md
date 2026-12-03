@@ -2,13 +2,11 @@
 
 A mobile-first PWA that helps you do your physio exercises every day. A patient enters their physio's code and gets
 the plan the physio prepared (a demo code for now); a player on their own enters their exercises. Each exercise runs
-as timed sets or sets of reps, and the app runs the timers and the rests for you (with a pause, and a stop for pain).
-Each day is an island on a Duolingo-style path
-grouped in stages, with the seal on today's and a cube per exercise. A switch at the top left picks the theme. With
-the floes, the islands are round floes of ice, where snow piles up for each exercise done and a missed day stays calm.
-With the islands, they are floating voxel islands, which turn green and grow a tree or a bush and flowers for each
-exercise done, and stay calm and bare when a day is missed. The simple list drops the game and shows today's
-exercises only, so the team can test the app with and without it. Days with at least one exercise keep the streak (the seal's ball) up. The look follows the Floe
+as timed sets or sets of reps, and the app runs the timers and the rests for you (with a stop for pain).
+Each day is a round floe of ice on a Duolingo-style path
+grouped in stages, with the seal on today's and a cube per exercise. Snow covers the floe as the day's exercises are
+done, with a snowman once they all are; a missed day stays calm and bare. A theme switch in the rules swaps the path
+for a simple list without any game, so the team can test the app with and without it. Days with at least one exercise keep the streak (the seal's ball) up. The look follows the Floe
 brand (`docs/PRODUCT.md`).
 
 - React 19, TypeScript, Vite, Zustand, IndexedDB (through `idb-keyval`). Installable and works offline.

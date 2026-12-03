@@ -120,12 +120,8 @@ async function main() {
     await tap('Stop');
     await shot('09-give-up');
     await tap('Yes, stop');
-    // A run can be paused, and goes on where it was.
     await tap('Side plank, today: to do');
     await tap('Start Side plank');
-    await tap('Pause');
-    await shot('09b-paused');
-    await tap('Resume');
     await page.waitForTimeout(3000 + 5000 + 500);
     await shot('10-rest');
     // Stopped because of pain: a word to take it easy; it counts, and its cube shows an orange check.
@@ -146,12 +142,10 @@ async function main() {
     await page.getByLabel('Your path').evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await shot('13-path-end');
 
-    // Themes, from the switch at the top left: the floating islands, then the simple list without any game.
-    const theme = (value: string) => page.getByRole('combobox', { name: 'Theme' }).selectOption(value);
-    await theme('islands');
-    await page.locator('[class*="todayLabel"]').evaluate((el) => el.scrollIntoView({ block: 'start' }));
-    await shot('19-theme-islands');
-    await theme('plain');
+    // The simple list without any game, picked in the rules bubble; the same switch below the list brings the floes back.
+    const theme = (name: string) => page.getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name }).click();
+    await tap(/day streak$/);
+    await theme('Simple list');
     await shot('20-plain-today');
     await tap('Start Glute bridge');
     await page.waitForTimeout(3000);
@@ -160,7 +154,7 @@ async function main() {
     await shot('22-plain-pain');
     await tap('Back');
     await shot('23-plain-today-after');
-    await theme('floes');
+    await theme('Floes');
 
     // A patient: their physio's code, then the plan, stage by stage, on a fresh save.
     await context.close();

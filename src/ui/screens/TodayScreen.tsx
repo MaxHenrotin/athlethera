@@ -17,9 +17,8 @@ export function TodayScreen() {
   return (
     <section className={list.screen}>
       <header className={list.header}>
-        <ThemePicker />
+        <h1 className={list.title}>Today</h1>
       </header>
-      <h1 className={`${list.title} ${s.title}`}>Today</h1>
       {exercises.length === 0 ? (
         <div className={`${c.card} ${list.empty}`}>
           <p className={list.emptyTitle}>Nothing planned today.</p>
@@ -51,6 +50,7 @@ export function TodayScreen() {
           })}
         </ul>
       )}
+      <div className={s.theme}><ThemePicker /></div>
     </section>
   );
 }

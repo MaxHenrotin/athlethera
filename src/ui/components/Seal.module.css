@@ -1,0 +1,5 @@
+/* The seal and its costume, stacked in one cell at the same size (doubled class: it wins over the screens' display). */
+.seal.seal { display: grid; }
+.seal > img { grid-area: 1 / 1; width: 100%; height: 100%; }
+/* 12 of the seal's 220 units: where the resting seal's head is. */
+.lower { translate: 0 5.45%; }

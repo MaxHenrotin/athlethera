@@ -2,22 +2,20 @@ import { THEMES, type Theme } from '../../game/state';
 import { useApp, useSave } from '../../state/StoreProvider';
 import s from './ThemePicker.module.css';
 
-const LABELS: Record<Theme, { icon: string; name: string }> = {
-  floes: { icon: '❄️', name: 'Floes' },
-  islands: { icon: '🌱', name: 'Islands' },
-  plain: { icon: '📋', name: 'Simple list' },
-};
+const NAMES: Record<Theme, string> = { floes: 'Floes', plain: 'Simple list' };
 
-/** The switch at the top left: the current theme's icon over the browser's own picker, so the phone shows its list. */
+/** The theme, as two options in one pill: in the rules bubble on the path, at the bottom of the simple list. */
 export function ThemePicker() {
   const { save } = useApp();
   const theme = useSave((x) => x.save.theme);
   return (
-    <label className={s.picker}>
-      <span aria-hidden="true">{LABELS[theme].icon}</span>
-      <select className={s.select} aria-label="Theme" value={theme} onChange={(e) => void save.getState().setTheme(e.target.value as Theme)}>
-        {THEMES.map((t) => <option key={t} value={t}>{LABELS[t].name}</option>)}
-      </select>
-    </label>
+    <div className={s.picker} role="radiogroup" aria-label="Theme">
+      {THEMES.map((t) => (
+        <button key={t} type="button" role="radio" aria-checked={theme === t} className={theme === t ? s.on : ''}
+          onClick={() => void save.getState().setTheme(t)}>
+          {NAMES[t]}
+        </button>
+      ))}
+    </div>
   );
 }

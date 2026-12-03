@@ -20,10 +20,17 @@ export type UiState = {
    * one was the day's first, the ball flying to the streak, which goes up.
    */
   rewards: Reward[] | null;
+  /** A run that earned a chest just ended: the seal celebrates when the path comes back. */
+  cheer: boolean;
+  /** The seal already hopped to a new day's floe since the app was opened, so it does not hop again. */
+  hopped: boolean;
   setTab(tab: Tab): void;
   setOverlay(overlay: Overlay | null): void;
   edit(id: string | null): void;
   setRewards(rewards: UiState['rewards']): void;
+  setCheer(cheer: boolean): void;
+  /** The seal played what the path asked of it on coming back: the hop and the cheer are done. */
+  sealCued(): void;
 };
 
 export const createUiStore = () =>
@@ -32,8 +39,12 @@ export const createUiStore = () =>
     overlay: null,
     editing: null,
     rewards: null,
+    cheer: false,
+    hopped: false,
     setTab: (tab) => set({ tab }),
     setOverlay: (overlay) => set({ overlay }),
     edit: (editing) => set({ editing }),
     setRewards: (rewards) => set({ rewards }),
+    setCheer: (cheer) => set({ cheer }),
+    sealCued: () => set({ cheer: false, hopped: true }),
   }));

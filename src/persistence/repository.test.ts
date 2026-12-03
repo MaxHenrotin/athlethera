@@ -41,12 +41,26 @@ describe('migrate', () => {
     expect(migrate(structuredClone(kept))).toEqual(kept);
     expect(migrate({ ...saved, chest: [reward, { day: 3 }, 'x'] }).chest).toEqual([reward]);
   });
+  it('keeps the costumes bought and the one worn, and drops those it cannot read', () => {
+    const kept = { ...saved, costumes: ['scarf' as const, 'medal' as const], costume: 'medal' as const };
+    expect(migrate(structuredClone(kept))).toEqual(kept);
+    expect(migrate({ ...saved, costumes: ['scarf', 'cape', 3], costume: 'goggles' })).toMatchObject({ costumes: ['scarf'], costume: null });
+  });
+  it('keeps when the app was opened and whether an exercise was done then', () => {
+    const kept = { ...saved, opens: [{ at: 1000, acted: true }, { at: 5000, acted: false }] };
+    expect(migrate(structuredClone(kept))).toEqual(kept);
+    expect(migrate({ ...saved, opens: [{ at: 1000, acted: true }, { at: 'x' }, 3] }).opens).toEqual([{ at: 1000, acted: true }]);
+  });
+  it('reads a version 12 save: no costume yet, and no open recorded', () => {
+    expect(migrate({ ...saved, version: 12, costumes: undefined, costume: undefined, opens: undefined })).toEqual(saved);
+  });
   it('reads a version 11 save: the chest is empty, its fish were paid at once', () => {
     expect(migrate({ ...saved, version: 11, chest: undefined })).toEqual(saved);
   });
   it('keeps the theme the player picked', () => {
     expect(migrate({ ...saved, theme: 'plain' }).theme).toBe('plain');
     expect(migrate({ ...saved, theme: 'neon' }).theme).toBe('floes');
+    expect(migrate({ ...saved, theme: 'islands' }).theme).toBe('floes');
   });
   it('reads a version 10 save: the floes, until the player picks a theme', () => {
     expect(migrate({ ...saved, version: 10, theme: undefined })).toEqual(saved);

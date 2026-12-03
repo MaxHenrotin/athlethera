@@ -2,3 +2,14 @@
 .balance img { width: 32px; height: 32px; }
 .detail { display: block; font: 400 13px/18px var(--font-body); color: var(--ink-muted); }
 .price { width: 20px; height: 20px; }
+.heading { align-self: flex-start; margin-top: 6px; font: 18px var(--font-display); }
+/* The costumes, three to a row: the seal wearing each, its name and what it costs, or Wear / Take off once bought. */
+.costumes { width: 100%; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.costumes li {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 10px; min-width: 0;
+  border-radius: var(--radius-md); background: var(--ice); border: 2px solid transparent;
+}
+.costumes .worn { border-color: var(--brand); background: var(--brand-soft); }
+.costume { width: 64px; height: 64px; }
+.name { font: 800 14px/18px var(--font-body); }
+.buy { min-height: 40px; width: 100%; padding: 0 6px; font-size: 14px; gap: 4px; }

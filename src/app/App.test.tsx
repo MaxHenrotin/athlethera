@@ -46,6 +46,8 @@ const openChest = async () => {
   return rewards();
 };
 const collect = () => click(button('Collect'));
+/** The chest's line when the day's last exercise teaches the seal every trick. */
+const ALL_TRICKS = 'Your seal learned new tricks';
 /** The ball flying from today's island to the streak. */
 const flying = () => [...document.querySelectorAll('[class*="flying"]')];
 
@@ -114,6 +116,19 @@ describe('the first screen', () => {
 });
 
 describe('the path', () => {
+  /** Which face the seal on today's floe shows: asleep (eyes shut) or awake. */
+  const sealAwake = () => document.querySelector('[data-part="eyes"]')?.getAttribute('display') === 'inline';
+  /** An earlier open today, so the seal does not hop in from yesterday's floe. */
+  const opens = [{ at: new Date(`${TODAY}T08:00`).getTime(), acted: false }];
+  it('lets the seal sleep until an exercise of today is done and its chest opened', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], opens }) });
+    expect(sealAwake()).toBe(false);
+    expect(document.querySelector('[data-part="shut"]')?.getAttribute('display')).toBe('inline');
+  });
+  it('wakes the seal once an exercise of today is done, its chest opened', async () => {
+    await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], days: { [TODAY]: rec(['a']) }, opens }) });
+    expect(sealAwake()).toBe(true);
+  });
   it('signs no stage while the plan has stayed the same', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     expect(screen.queryByRole('button', { name: /^Stage / })).toBeNull();
@@ -139,14 +154,14 @@ describe('the path', () => {
     expect(within(progress()).getByText('1/1')).toBeTruthy();
     expect(screen.queryByRole('link')).toBeNull();
   });
-  it('shows the fish, and opens the shop: ice blocks now, the rest soon', async () => {
+  it('shows the fish, and opens the shop: ice blocks and costumes now, the rest soon', async () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge], fish: 60 }) });
     await click(fish(60));
     const shop = screen.getByRole('dialog', { name: 'Shop' });
-    expect(within(shop).getByText(/Seal costumes/)).toBeTruthy();
+    expect(within(within(shop).getByRole('list', { name: 'Seal costumes' })).getAllByRole('listitem')).toHaveLength(6);
     expect(within(shop).getByText(/Custom balls/)).toBeTruthy();
     expect(within(shop).getByText(/Floe Plus/)).toBeTruthy();
-    expect(within(shop).getAllByText('Soon').length).toBe(3);
+    expect(within(shop).getAllByText('Soon').length).toBe(2);
     expect(within(shop).getByText('0 of 2')).toBeTruthy();
     await click(within(shop).getByRole('button', { name: 'Buy an ice block for 50 fish' }));
     expect(within(shop).getByText('1 of 2')).toBeTruthy();
@@ -155,6 +170,21 @@ describe('the path', () => {
     await click(within(shop).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(fish(10)).toBeTruthy();
+  });
+  it('sells costumes the seal wears at once, everywhere it shows, and lets the player take them off', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge], fish: 100 }) });
+    const costume = () => document.querySelector('[class*="seal"] image[href*="costumes"]');
+    expect(costume()).toBeNull();
+    await click(fish(100));
+    const shop = screen.getByRole('dialog', { name: 'Shop' });
+    expect((within(shop).getByRole('button', { name: 'Buy the medal for 200 fish' }) as HTMLButtonElement).disabled).toBe(true);
+    await click(within(shop).getByRole('button', { name: 'Buy the scarf for 80 fish' }));
+    expect(await repo.load()).toMatchObject({ fish: 20, costumes: ['scarf'], costume: 'scarf' });
+    await click(within(shop).getByRole('button', { name: 'Take off the scarf' }));
+    expect((await repo.load()).costume).toBeNull();
+    await click(within(shop).getByRole('button', { name: 'Wear the scarf' }));
+    await click(within(shop).getByRole('button', { name: 'Close' }));
+    expect(costume()?.getAttribute('href')).toMatch(/scarf\.svg$/);
   });
   it('leaves Floe Plus out of a patient\'s shop: their practice pays', async () => {
     await renderApp({ initial: stateWith({ active: [bridge], mode: 'patient' }) });
@@ -203,7 +233,7 @@ describe('the path', () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await click(button('0 day streak'));
     const rules = screen.getByRole('dialog', { name: 'How Floe works' });
-    expect(within(rules).getByText(/piles up snow on today's island/)).toBeTruthy();
+    expect(within(rules).getByText(/piles up snow on today's floe/)).toBeTruthy();
     await click(screen.getByLabelText('Your path'));
     expect(screen.queryByRole('dialog')).toBeNull();
     await click(button('0 day streak'));
@@ -250,7 +280,8 @@ describe('a run', () => {
     const set = () => screen.getByRole('img', { name: /^Set \d of 2$/ }).getAttribute('aria-label');
     expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
     expect(screen.getByText('Get in position')).toBeTruthy();
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Stop', 'Ask the seal', 'Pause', 'Finish set', 'Stop because of pain']);
+    // The seal's speech bubble holds the AI's sparkles only, named for screen readers.
+    expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Stop', 'Ask the seal', 'Stop because of pain']);
     await wait(3);
     expect([title(), set()]).toEqual(['Bridge', 'Set 1 of 2']);
     expect(screen.getByText('Do your reps')).toBeTruthy();
@@ -265,7 +296,7 @@ describe('a run', () => {
     expect(screen.queryByRole('list', { name: 'Rewards' })).toBeNull();
     expect(screen.queryByRole('link')).toBeNull();
     expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], goal: true, pain: [] });
-    expect(await openChest()).toEqual(['Streak +1', 'Snow piling up', '+10 fish', GOAL]);
+    expect(await openChest()).toEqual(['Streak +1', 'Snow piling up', 'Your seal wakes up', ALL_TRICKS, '+10 fish', GOAL]);
     expect(button('Bridge, today: done')).toBeTruthy();
   });
   it('beeps on the last 3 seconds of every countdown, then a longer, higher beep when it ends', async () => {
@@ -296,7 +327,7 @@ describe('a run', () => {
     await click(button('Back to path'));
     expect(button('Bridge, today: done')).toBeTruthy();
     expect(within(progress()).getByText('1/1')).toBeTruthy();
-    expect(document.querySelectorAll('[class*="spire"], [class*="mound"]')).toHaveLength(0);
+    expect(document.querySelectorAll('[class*="spire"]')).toHaveLength(0);
     expect(screen.getByLabelText('0 day streak')).toBeTruthy();
     expect(fish(0)).toBeTruthy();
     expect((await repo.load()).chest).toHaveLength(1);
@@ -312,7 +343,10 @@ describe('a run', () => {
     await runThrough();
     await openChest();
     await collect();
-    expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(4);
+    // An ice spire and, the day's only exercise being done, the snowman sprout up; drifts of snow land on the floe.
+    expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(2);
+    expect(document.querySelectorAll('[class*="snowman"]')).toHaveLength(1);
+    expect(document.querySelectorAll('[class*="drift"]').length).toBeGreaterThan(0);
     expect(document.querySelectorAll('[class*="greening"]')).toHaveLength(1);
     expect(flying()).toHaveLength(1);
     expect(within(progress()).getByText('1/1')).toBeTruthy();
@@ -322,13 +356,14 @@ describe('a run', () => {
     expect(screen.getByLabelText('1 day streak')).toBeTruthy();
     await wait(6);
     expect(document.querySelectorAll('[class*="sprout"]')).toHaveLength(0);
+    expect(document.querySelectorAll('[class*="drift"]')).toHaveLength(0);
   });
   it('keeps the streak going on a 7th day, like any other day', async () => {
     const days = Object.fromEntries([10, 11, 12, 13, 14, 15].map((d) => [`2026-10-${d}`, rec()]));
     await renderApp({ initial: stateWith({ active: [bridge], days }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(await openChest()).toEqual(['Streak +1', 'Snow piling up', '+10 fish', GOAL, '7-day badge: +20 fish']);
+    expect(await openChest()).toEqual(['Streak +1', 'Snow piling up', 'Your seal wakes up', ALL_TRICKS, '+10 fish', GOAL, '7-day badge: +20 fish']);
     await collect();
     expect(flying()).toHaveLength(1);
     fireEvent.animationEnd(flying()[0]);
@@ -338,7 +373,7 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], days: { [TODAY]: rec(['b']) } }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(await openChest()).toEqual(['Snow piling up', '+10 fish', GOAL]);
+    expect(await openChest()).toEqual(['Snow piling up', ALL_TRICKS, '+10 fish', GOAL]);
     await collect();
     expect(flying()).toHaveLength(0);
     expect(within(progress()).getByText('2/2')).toBeTruthy();
@@ -347,7 +382,7 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active: [bridge, exercise('b')], fish: 5 }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(await openChest()).toEqual(['Streak +1', 'Snow piling up', '+10 fish']);
+    expect(await openChest()).toEqual(['Streak +1', 'Snow piling up', 'Your seal wakes up', '+10 fish']);
     expect(fish(5)).toBeTruthy();
     await collect();
     expect(fish(15)).toBeTruthy();
@@ -357,7 +392,7 @@ describe('a run', () => {
     await renderApp({ initial: stateWith({ active, days: { [TODAY]: rec(['x', 'y', 'z']) } }) });
     await start('Bridge, today: to do');
     await runThrough();
-    expect(await openChest()).toEqual(['Snow piling up', GOAL]);
+    expect(await openChest()).toEqual(['Snow piling up', 'New trick: swimming', GOAL]);
   });
   it('gives nothing more for an exercise already done today', async () => {
     await renderApp({ initial: stateWith({ active: [bridge], days: { [TODAY]: rec(['a']) } }) });
@@ -431,42 +466,13 @@ describe('a run', () => {
     expect(screen.getByRole('heading', { name: 'Take it easy' })).toBeTruthy();
     expect(screen.queryByText(/still counts/)).toBeNull();
   });
-  it('pauses a set and a rest, and resumes each where it was', async () => {
+  it('has no pause and no way to cut a timed set short: each one plays to its end', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
-    const title = () => screen.getByRole('heading', { level: 2 }).textContent;
-    const left = () => screen.getByRole('timer', { name: 'Time left' }).textContent;
     await wait(3);
-    await wait(4);
-    await click(button('Pause'));
-    const paused = left();
-    expect(screen.getByText('Paused')).toBeTruthy();
-    await wait(30);
-    expect([title(), left()]).toEqual(['Bridge', paused]);
-    await click(button('Resume'));
-    await wait(6);
-    expect(title()).toBe('Rest');
-    await click(button('Pause'));
-    await wait(30);
-    expect(title()).toBe('Rest');
-    await click(button('Resume'));
-    await wait(5);
-    expect(title()).toBe('Bridge');
-    expect(screen.getByRole('img', { name: 'Set 2 of 2' })).toBeTruthy();
-  });
-  it('finishes a timed set early, straight to the rest, and still counts', async () => {
-    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
-    await start('Bridge, today: to do');
-    expect((button('Finish set') as HTMLButtonElement).disabled).toBe(true);
-    await wait(3);
-    await wait(2);
-    await click(button('Finish set'));
-    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Rest');
-    expect(screen.queryByRole('button', { name: 'Finish set' })).toBeNull();
-    await wait(5);
-    await click(button('Finish set'));
-    expect(screen.getByRole('heading', { name: 'Bridge done!' })).toBeTruthy();
-    expect((await repo.load()).days[TODAY]?.done).toEqual(['a']);
+    for (const name of ['Pause', 'Finish set', 'Done']) expect(screen.queryByRole('button', { name })).toBeNull();
+    await wait(9);
+    expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Bridge');
   });
   it('runs an exercise counted in reps: no countdown, each set ends on Done, the rests stay timed', async () => {
     const squats = exercise('a', { name: 'Squats', sets: 2, seconds: 0, reps: 12, restSeconds: 5 });
@@ -479,6 +485,7 @@ describe('a run', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Squats');
     await click(button('Done'));
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Rest');
+    expect(screen.queryByRole('button', { name: 'Done' })).toBeNull();
     await wait(5);
     await click(button('Done'));
     expect(screen.getByRole('heading', { name: 'Squats done!' })).toBeTruthy();
@@ -487,7 +494,7 @@ describe('a run', () => {
   it('stops because of pain, with a safety line: the exercise counts, and its cube shows an orange check', async () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
     await start('Bridge, today: to do');
-    expect(screen.getByText(/Stop if you feel unusual pain/)).toBeTruthy();
+    expect(screen.getByText(/Unusual pain or symptoms\? Stop and see a health professional/)).toBeTruthy();
     await wait(5);
     await click(button('Stop because of pain'));
     expect((await repo.load()).days[TODAY]).toEqual({ done: ['a'], goal: true, pain: ['a'] });
@@ -670,10 +677,47 @@ describe('privacy', () => {
     await click(within(sheet).getByRole('button', { name: 'Got it' }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+  it('lets the player download their data as a file, to share it with the team after a test', async () => {
+    const files: Blob[] = [];
+    URL.createObjectURL = (blob: Blob) => (files.push(blob), 'blob:floe');
+    URL.revokeObjectURL = () => {};
+    const names: string[] = [];
+    const clicks = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download);
+    });
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await click(button('Exercises'));
+    await click(button("What's stored"));
+    await click(within(screen.getByRole('dialog', { name: 'Your data' })).getByRole('button', { name: 'Download my data' }));
+    expect(names).toEqual([`floe-data-${TODAY}.json`]);
+    expect(JSON.parse(await files[0].text())).toEqual(await repo.load());
+    clicks.mockRestore();
+  });
   it('says it on the exercises tab too', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await click(button('Exercises'));
     expect(screen.getByText('Your data stays on this device.')).toBeTruthy();
+  });
+});
+
+describe('opens', () => {
+  const away = async (minutes: number) => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    vi.setSystemTime(NOW.getTime() + minutes * 60_000);
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+  };
+  it('counts coming back after half an hour away as a new open, but not a quick look elsewhere', async () => {
+    const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
+    await away(5);
+    expect((await repo.load()).opens).toHaveLength(1);
+    await away(40);
+    expect((await repo.load()).opens.map((o) => o.at)).toEqual([NOW.getTime(), NOW.getTime() + 40 * 60_000]);
   });
 });
 
@@ -685,38 +729,25 @@ describe('storage errors', () => {
 });
 
 describe('themes', () => {
-  /** The switch at the top left. */
-  const theme = () => screen.getByRole('combobox', { name: 'Theme' }) as HTMLSelectElement;
-  const pick = async (value: string) => {
-    await act(async () => {
-      fireEvent.change(theme(), { target: { value } });
-    });
-  };
-  it('switches between the floes, the floating islands and a simple list, and keeps the choice', async () => {
+  /** The theme, in the rules bubble on the path and below the simple list. */
+  const pick = async (name: string) => click(within(screen.getByRole('radiogroup', { name: 'Theme' })).getByRole('radio', { name }));
+  it('switches between the floes and a simple list from the rules, and keeps the choice', async () => {
     const { repo } = await renderApp({ initial: stateWith({ active: [bridge] }) });
-    expect(theme().value).toBe('floes');
-    expect([...theme().options].map((o) => o.textContent)).toEqual(['Floes', 'Islands', 'Simple list']);
-    await pick('islands');
-    expect((await repo.load()).theme).toBe('islands');
-    await pick('plain');
-    expect(screen.getByRole('heading', { name: 'Today' })).toBeTruthy();
-    expect(theme().value).toBe('plain');
-  });
-  it('stays on the floating islands every week, which grow plants instead of piling up snow', async () => {
-    vi.setSystemTime(new Date(2026, 9, 26, 18));
-    await renderApp({ initial: stateWith({ active: [bridge], theme: 'islands' }) });
+    expect(screen.queryByRole('radiogroup', { name: 'Theme' })).toBeNull();
     await click(button('0 day streak'));
-    expect(within(screen.getByRole('dialog')).getByText(/grows plants on today's island/)).toBeTruthy();
-    await click(screen.getByLabelText('Your path'));
-    await start('Bridge, today: to do');
-    await runThrough();
-    expect(await openChest()).toEqual(['Streak +1', 'Plants growing', '+10 fish', `Today's goal: +${goalBonus('2026-10-26')} fish`]);
+    const radios = within(screen.getByRole('radiogroup', { name: 'Theme' })).getAllByRole('radio');
+    expect(radios.map((r) => [r.textContent, r.getAttribute('aria-checked')])).toEqual([['Floes', 'true'], ['Simple list', 'false']]);
+    await pick('Simple list');
+    expect((await repo.load()).theme).toBe('plain');
+    expect(screen.getByRole('heading', { name: 'Today' })).toBeTruthy();
+    await pick('Floes');
+    expect((await repo.load()).theme).toBe('floes');
+    expect(screen.getByLabelText('Your path')).toBeTruthy();
   });
-  it('stays on the floes every week', async () => {
-    vi.setSystemTime(new Date(2026, 9, 19, 18));
+  it('piles up snow on the floes', async () => {
     await renderApp({ initial: stateWith({ active: [bridge] }) });
     await click(button('0 day streak'));
-    expect(within(screen.getByRole('dialog')).getByText(/piles up snow on today's island/)).toBeTruthy();
+    expect(within(screen.getByRole('dialog')).getByText(/piles up snow on today's floe/)).toBeTruthy();
   });
 
   describe('the simple list', () => {
@@ -760,11 +791,11 @@ describe('themes', () => {
       await click(button('Start Bridge'));
       await runThrough();
       await click(button('Back'));
-      await pick('floes');
+      await pick('Floes');
       expect(screen.getByLabelText('0 day streak')).toBeTruthy();
       expect(flying()).toHaveLength(0);
       await click(button('Open your chest'));
-      expect(rewards()).toEqual(['Streak +1', 'Snow piling up', '+10 fish', GOAL]);
+      expect(rewards()).toEqual(['Streak +1', 'Snow piling up', 'Your seal wakes up', ALL_TRICKS, '+10 fish', GOAL]);
     });
     it('keeps the advice after a stop for pain, without the seal', async () => {
       await renderApp({ initial: plain() });

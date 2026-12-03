@@ -1,4 +1,4 @@
-export const STATE_VERSION = 12;
+export const STATE_VERSION = 13;
 
 /**
  * One version of an exercise. A timed one: each set lasts `seconds`, and the player does as many good reps as they can
@@ -31,11 +31,11 @@ export interface Exercise {
 export type Goal = 'rehab' | 'strength' | 'mobility' | 'habit';
 
 /**
- * How the app looks, picked with the switch at the top left: a path of round floes of ice, a path of floating voxel
- * islands, or a plain list of today's exercises without any game (no path, seal, streak, fish or rewards).
+ * How the app looks: the path of floes, or a plain list of today's exercises without any game (no path, seal, streak,
+ * fish or rewards), for the team to compare the game with no game.
  */
-export type Theme = 'floes' | 'islands' | 'plain';
-export const THEMES: Theme[] = ['floes', 'islands', 'plain'];
+export type Theme = 'floes' | 'plain';
+export const THEMES: Theme[] = ['floes', 'plain'];
 
 /**
  * What one exercise earned, kept in the chest until the player opens it: the day it was done and the exercise,
@@ -49,6 +49,19 @@ export interface Reward {
   fish: number;
   goal: number;
   milestone: number;
+}
+
+/** A costume for the seal, bought in the shop with fish (`src/assets/mascot/costumes/<name>.svg`). */
+export type Costume = 'scarf' | 'bow-tie' | 'sweatband' | 'swim-cap' | 'goggles' | 'medal';
+
+/**
+ * One time the player opened the app (`at`, in ms): the app loading, or coming back after a while out of sight. `acted`
+ * once an exercise was done before the next open. It measures what the team's tests look for: coming back, and opens
+ * that lead to doing something.
+ */
+export interface Open {
+  at: number;
+  acted: boolean;
 }
 
 /** A stage of a physio's plan, named and explained by the physio, from the day it starts. */
@@ -106,7 +119,13 @@ export interface SaveState {
   theme: Theme;
   /** What the exercises earned since the chest was last opened: their fish are paid when it opens. */
   chest: Reward[];
+  /** The costumes bought in the shop, in the order they were bought. */
+  costumes: Costume[];
+  /** The costume the seal wears, one of `costumes`, or none. */
+  costume: Costume | null;
+  /** Every time the app was opened, oldest first. */
+  opens: Open[];
 }
 
 export const createInitialState = (): SaveState =>
-  ({ version: STATE_VERSION, mode: null, goal: null, physio: null, stageNotes: {}, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0, freezes: 0, frozen: [], milestones: [], theme: 'floes', chest: [] });
+  ({ version: STATE_VERSION, mode: null, goal: null, physio: null, stageNotes: {}, exercises: [], list: [], schedule: {}, days: {}, firstDay: null, planned: null, rulesSeen: false, fish: 0, freezes: 0, frozen: [], milestones: [], theme: 'floes', chest: [], costumes: [], costume: null, opens: [] });

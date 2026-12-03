@@ -1,8 +1,8 @@
 .screen {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ice);
-  display: flex; flex-direction: column; align-items: center; gap: 20px; padding: calc(16px + var(--safe-t)) 16px calc(24px + var(--safe-b)); text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: calc(16px + var(--safe-t)) 16px calc(24px + var(--safe-b)); text-align: center;
 }
-.seal { width: 160px; height: 160px; margin-bottom: -12px; }
+.seal { width: min(220px, 32dvh); height: min(220px, 32dvh); margin-bottom: -16px; }
 .title { font: 36px/1.05 var(--font-display); }
 /* The chest the run earned, waiting on the path: a reward, so coral. */
 .chest {

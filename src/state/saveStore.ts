@@ -1,11 +1,13 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { openChest, settleChest } from '../game/chest';
 import { dayKey, type Clock } from '../game/clock';
+import { buyCostume, wearCostume } from '../game/costumes';
 import { removeExercise, saveExercise, setPlan, type Plan } from '../game/exercises';
 import { buyFreeze, coverMissedDays } from '../game/freeze';
+import { markAction, recordOpen } from '../game/opens';
 import { validateExercise } from '../game/run';
 import { findPlan, startPlan, startSolo } from '../game/start';
-import { createInitialState, type Exercise, type Goal, type SaveState, type Theme } from '../game/state';
+import { createInitialState, type Costume, type Exercise, type Goal, type SaveState, type Theme } from '../game/state';
 import { UnsupportedSaveVersionError, type SaveRepository } from '../persistence/repository';
 
 /** Why the save cannot be used (shown by the storage error screen). */
@@ -15,7 +17,10 @@ export type SaveStoreState = {
   status: 'loading' | 'ready' | 'error';
   error: StorageError | null;
   save: SaveState;
+  /** Loads the save, which records an open. */
   init(): Promise<void>;
+  /** Records an open when the player comes back to the app after a while away. */
+  reopen(): Promise<void>;
   /** Starts a player who trains on their own, toward their goal. */
   startSolo(goal: Goal): Promise<void>;
   /** Starts a patient on the plan behind their physio's code (nothing happens for a code with no plan). */
@@ -24,7 +29,7 @@ export type SaveStoreState = {
   saveExercise(e: Exercise, replaces: string | null, plan: Plan): Promise<void>;
   setPlan(id: string, plan: Plan): Promise<void>;
   removeExercise(id: string): Promise<void>;
-  /** Records a finished run of the exercise today, or one stopped because of `pain`. */
+  /** Records a finished run of the exercise today, or one stopped because of `pain`; the open it happened in counts. */
   validateExercise(id: string, pain?: boolean): Promise<void>;
   /** Records that the rules were opened, so the streak drops its "!". */
   seeRules(): Promise<void>;
@@ -32,6 +37,10 @@ export type SaveStoreState = {
   setTheme(theme: Theme): Promise<void>;
   /** Buys an ice block with fish, when the rules allow. */
   buyFreeze(): Promise<void>;
+  /** Buys a costume with fish and puts it on, when the rules allow. */
+  buyCostume(costume: Costume): Promise<void>;
+  /** Puts on a costume the player owns, or takes it off (null). */
+  wearCostume(costume: Costume | null): Promise<void>;
   /** Opens the chest: pays the fish of what the exercises earned. */
   openChest(): Promise<void>;
   /**
@@ -72,10 +81,10 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
       }
       await change((s) => {
         const started = s.firstDay ? s : { ...s, firstDay: today() };
-        const turned = turnDay(started, today());
-        return turned === s ? null : turned;
+        return recordOpen(turnDay(started, today()), clock.now());
       });
     },
+    reopen: () => change((s) => recordOpen(s, clock.now())),
     startSolo: (goal) => change((s) => (s.mode ? null : startSolo(s, goal))),
     startPlan: (code) => change((s) => {
       const plan = findPlan(code);
@@ -84,12 +93,23 @@ export function createSaveStore(deps: { repo: SaveRepository; clock: Clock }): S
     saveExercise: (e, replaces, plan) => change((s) => saveExercise(s, e, replaces, today(), plan)),
     setPlan: (id, plan) => change((s) => setPlan(s, id, plan, today())),
     removeExercise: (id) => change((s) => removeExercise(s, id, today())),
-    validateExercise: (id, pain) => change((s) => validateExercise(s, id, clock.now(), pain)),
+    validateExercise: (id, pain) => change((s) => {
+      const validated = validateExercise(s, id, clock.now(), pain);
+      return validated === s ? null : markAction(validated);
+    }),
     seeRules: () => change((s) => (s.rulesSeen ? null : { ...s, rulesSeen: true })),
     setTheme: (theme) => change((s) => (s.theme === theme ? null : { ...s, theme })),
     buyFreeze: () => change((s) => {
       const bought = buyFreeze(s);
       return bought === s ? null : bought;
+    }),
+    buyCostume: (costume) => change((s) => {
+      const bought = buyCostume(s, costume);
+      return bought === s ? null : bought;
+    }),
+    wearCostume: (costume) => change((s) => {
+      const worn = wearCostume(s, costume);
+      return worn === s ? null : worn;
     }),
     openChest: () => change((s) => {
       const opened = openChest(s);

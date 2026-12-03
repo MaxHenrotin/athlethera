@@ -103,6 +103,11 @@ in the code. The decisions below were taken on 2026-10-19.
   floes, the floating islands or a simple list without any game (no path, seal, streak, fish or rewards; the rules
   keep running underneath). The weekly alternation is gone. Without instrumentation, which theme people prefer has to
   come from asking them.
+- Floes only (Max, 2026-12-03): the floating islands are gone; the path is the floes. The simple list stays as the
+  control group, and its switch moved into the rules bubble (and below the list).
+- Costumes and measurement (Max, 2026-12-03): fish now buy the six seal costumes in the shop (custom balls stay "soon").
+  The app records each open on the device and whether an exercise followed; a player can download their data as a
+  file and send it to the team after a test. Nothing is sent automatically (FADP).
 - Chest (Max, 2026-12-01): an exercise done earns a chest at the top right instead of its rewards. Opening it plays
   them: the snow or plants, the fish, the ball flying to the streak. The streak itself counts at once, so a forgotten
   chest never costs one.
