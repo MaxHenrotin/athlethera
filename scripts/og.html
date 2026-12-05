@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Source of og.png (1200x630) and apple-touch-icon.png. See README, "Regenerate the images". -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Floe OG image</title>
+  <style>
+    html, body { margin: 0; }
+    body { width: 1200px; height: 630px; background: #EAF4FB; display: flex; align-items: center; justify-content: center; gap: 72px; overflow: hidden; }
+    .wm { width: 520px; }
+    .seal { width: 380px; height: 380px; }
+    body.icon { width: 180px; height: 180px; background: #2D5BFF; }
+    body.icon .wm, body.icon .seal { display: none; }
+    .app { display: none; }
+    body.icon .app { display: block; width: 180px; height: 180px; }
+  </style>
+</head>
+<body>
+  <img class="wm" src="../assets/floe-wordmark.svg" alt="">
+  <img class="seal" src="../assets/seal-neutral.svg" alt="">
+  <img class="app" src="../assets/floe-app-icon.svg" alt="">
+  <script>if (location.hash === '#icon') document.body.className = 'icon';</script>
+</body>
+</html>

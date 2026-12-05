@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Floe: do your physio exercises, a little, every day</title>
+  <meta name="description" content="Floe turns the exercises your physio gave you into a short daily routine you actually start. A student prototype from EPFL, now looking for patients and physios for a small pilot.">
+  <meta name="theme-color" content="#EAF4FB">
+  <!-- TODO: replace with the final domain once deployed on Vercel -->
+  <link rel="canonical" href="https://floe-landing.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Floe">
+  <meta property="og:title" content="Floe: do your physio exercises, a little, every day">
+  <meta property="og:description" content="Your physio's plan, one small step a day. A student prototype from EPFL.">
+  <meta property="og:url" content="https://floe-landing.vercel.app/">
+  <meta property="og:image" content="https://floe-landing.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="The Floe wordmark and the seal on its floe">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@400;700;800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <!-- Vercel Web Analytics (works once Analytics is enabled on the Vercel project) -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <script defer src="/main.js"></script>
+</head>
+<body>
+  <!-- Icon sprite: copies of the Floe icon set (24 px, stroke 2, currentColor) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-cross" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="4"/></symbol>
+      <symbol id="i-streak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M6.4 9.2a9 9 0 0 1 11.2 0"/></symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M10 2.5h4M18.5 6l1.5-1.5"/></symbol>
+      <symbol id="i-exercise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8v8M17.5 8v8M3.5 10v4M20.5 10v4M6.5 12h11"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+      <symbol id="i-rest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c-.8 1 .8 2-.1 3M12 3.5c-.8 1 .8 2-.1 3"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z" fill="currentColor"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a8 8 0 0 1 14-4.5L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.5L4 15M4 20v-5h5"/></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5h16M7 16v-4M12 16V8M17 16v-6"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="container site-header__bar">
+      <a class="wordmark" href="#top" aria-label="Floe, back to top"><!--WORDMARK--><svg xmlns="http://www.w3.org/2000/svg" viewBox="-80 -800 1942 1020" aria-hidden="true" focusable="false"><rect x="-40" y="70" width="1862" height="110" rx="55" fill="#CFE6F7"></rect><path transform="translate(0 0)" d="M174.0 10.25Q138.5 10.25 122.75 -0.625Q107.0 -11.5 103.375 -29.375Q99.75 -47.25 99.75 -66.5V-534.75Q99.75 -569.25 110.75 -602.25Q121.75 -635.25 145.625 -661.625Q169.5 -688.0 206.75 -703.875Q244.0 -719.75 296.5 -719.75Q315.75 -719.75 333.125 -716.125Q350.5 -712.5 361.375 -697.125Q372.25 -681.75 372.25 -644.5Q372.25 -608.25 361.0 -592.375Q349.75 -576.5 332.375 -573.25Q315 -570 295.5 -570.0Q283.25 -570.0 274.5 -568.625Q265.75 -567.25 260.625 -564.0Q255.5 -560.75 253.0 -553.875Q250.5 -547.0 250.5 -536.75V-64.25Q250.5 -45.25 246.75 -28.25Q243.0 -11.25 226.75 -0.5Q210.5 10.25 174.0 10.25ZM68.75 -483.0 178.75 -482.5 317.0 -486.75Q336.25 -486.75 353.25 -483.125Q370.25 -479.5 381.125 -463.75Q392 -448 392 -411Q392.0 -376.75 381.25 -360.875Q370.5 -345.0 353.625 -340.625Q336.75 -336.25 316.75 -336.25L186.25 -339.0L65.25 -338.5Q35.75 -340.0 24.5 -356.625Q13.25 -373.25 13.25 -411.75Q13.25 -447.75 27.0 -465.375Q40.75 -483.0 68.75 -483.0Z" fill="#0E2A47"></path><path transform="translate(395 0)" d="M233.0 9.5Q191.5 9.5 160.0 5.0Q128.5 0.5 106.25 -11.5Q84.0 -23.5 69.875 -44.875Q55.75 -66.25 49.125 -99.625Q42.5 -133.0 42.5 -181.5V-643.75Q42.5 -664.0 46.125 -681.0Q49.75 -698.0 65.625 -708.875Q81.5 -719.75 117.75 -719.75Q154.25 -719.75 169.75 -709.0Q185.25 -698.25 189.0 -681.0Q192.75 -663.75 192.75 -643.75V-189.25Q192.75 -172.5 194.375 -162.0Q196.0 -151.5 200.5 -145.625Q205.0 -139.75 213.0 -138.0Q221.0 -136.25 233.5 -136.25Q246.25 -136.25 258.75 -133.0Q271.25 -129.75 279.875 -115.0Q288.5 -100.25 288.5 -65.25Q288.5 -28.75 279.875 -12.875Q271.25 3.0 258.375 6.25Q245.5 9.5 233.0 9.5Z" fill="#0E2A47"></path><g class="wm-ball"><circle cx="970.2" cy="-241.6" r="269.2" fill="#FF6B57"></circle><path d="M776.4 -335.8 A269.2 269.2 0 0 1 1164.0 -335.8" stroke="#FFFFFF" stroke-width="53.8" stroke-linecap="round" fill="none"></path></g><path transform="translate(1245 0)" d="M289.0 18.25Q219.0 18.25 168.625 -4.625Q118.25 -27.5 86.125 -65.375Q54.0 -103.25 38.25 -149.0Q22.5 -194.75 22.5 -240.75Q22.5 -316.25 56.5 -374.25Q90.5 -432.25 150.75 -465.375Q211.0 -498.5 288.75 -498.5Q346.75 -498.5 389.25 -480.0Q431.75 -461.5 459.375 -432.25Q487 -403 500.625 -369.0Q514.25 -335.0 514.25 -304.25Q514.25 -249.25 487.625 -222.375Q461.0 -195.5 420.0 -195.5H181.5Q184.0 -170.25 200.5 -152.125Q217 -134 242.125 -124.0Q267.25 -114.0 294.75 -114.0Q318.5 -114.0 336.625 -116.625Q354.75 -119.25 368.0 -123.625Q381.25 -128.0 391.875 -132.375Q402.5 -136.75 411.125 -140.0Q419.75 -143.25 427.75 -144.0Q442.5 -144.5 455.375 -135.375Q468.25 -126.25 478 -107Q484.5 -95.5 487.25 -85.5Q490.0 -75.5 490.0 -66.25Q490.0 -41.5 465.625 -22.625Q441.25 -3.75 396.5 7.25Q351.75 18.25 289.0 18.25ZM181.5 -278.0H340Q355.5 -278.0 363.125 -283.625Q370.75 -289.25 370.75 -304.5Q370.75 -322.5 360.0 -336.125Q349.25 -349.75 330.75 -357.375Q312.25 -365.0 287.5 -365.0Q257 -365 232.875 -352.875Q208.75 -340.75 195.375 -321.0Q182.0 -301.25 181.5 -278.0Z" fill="#0E2A47"></path></svg><!--/WORDMARK--></a>
+      <nav class="site-nav" aria-label="Main">
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#physios">For physios</a></li>
+          <li><a href="#learned">What we learned</a></li>
+          <li><a href="#team">Team</a></li>
+        </ul>
+      </nav>
+      <!-- TODO: confirm the prototype URL -->
+      <a class="btn btn--quiet site-header__cta" href="https://athlethera.vercel.app" target="_blank" rel="noopener">Try the prototype<span class="visually-hidden"> (opens in a new tab)</span></a>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="menu-sheet">
+        <span class="menu-button__icon" aria-hidden="true"></span> Menu
+      </button>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <div class="menu-sheet" id="menu-sheet" hidden>
+      <nav aria-label="Main, mobile">
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#physios">For physios</a></li>
+          <li><a href="#learned">What we learned</a></li>
+          <li><a href="#team">Team</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn--quiet" href="https://athlethera.vercel.app" target="_blank" rel="noopener">Try the prototype<span class="visually-hidden"> (opens in a new tab)</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- 1. Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="t-label">Home physio, made doable</p>
+          <h1 class="t-hero" id="hero-title"><span class="line">Your physio's plan,</span> <span class="line">one small step</span> <span class="line">a day.</span></h1>
+          <p class="hero__sub">Floe turns the exercises your physio gave you into a short daily routine you actually start. Small wins, a streak worth protecting, and a seal who really wants you to keep the ball up.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#join-patient" data-role="patient">I'm a patient</a>
+            <a class="btn btn--quiet" href="#join-physio" data-role="physio">I'm a physio</a>
+          </div>
+          <p class="t-caption hero__note">Free pilot. EPFL student project.</p>
+        </div>
+
+        <div class="hero__stage">
+          <div class="phone" role="img" aria-label="Floe's Today screen: a 12-day streak, today's routine with two exercises, and a Start button.">
+            <div class="phone__screen" aria-hidden="true">
+              <div class="phone__notch"></div>
+              <div class="phone__status"><span>9:41</span><span>●●●</span></div>
+              <div class="phone__top">
+                <div>
+                  <div class="phone__day">Today</div>
+                  <div class="phone__date">Tuesday</div>
+                </div>
+                <span class="streak-chip"><img src="/assets/floe-ball-mark.svg" alt="" width="18" height="18"><span><span class="streak-num">11</span> days</span></span>
+              </div>
+              <div class="mock-card">
+                <div class="mock-card__title">Today's routine</div>
+                <div class="mock-card__meta">From your physio's plan · about 6 min</div>
+                <div class="mock-row" data-step="1">
+                  <span class="mock-row__icon"><svg width="20" height="20"><use href="#i-exercise"/></svg></span>
+                  <div><div class="mock-row__name">Calf raises</div><div class="mock-row__dose">3 sets × 12 reps</div></div>
+                  <span class="mock-row__done"><svg width="16" height="16"><use href="#i-check"/></svg></span>
+                </div>
+                <div class="mock-row" data-step="2">
+                  <span class="mock-row__icon"><svg width="20" height="20"><use href="#i-timer"/></svg></span>
+                  <div><div class="mock-row__name">Single-leg balance</div><div class="mock-row__dose">2 × 30 seconds</div></div>
+                  <span class="mock-row__done"><svg width="16" height="16"><use href="#i-check"/></svg></span>
+                </div>
+                <div class="mock-progress"><span></span></div>
+                <div class="mock-card__meta mock-count">0 of 2 done</div>
+                <div class="mock-start"><svg width="16" height="16"><use href="#i-play"/></svg>Start</div>
+              </div>
+              <p class="mock-note">Ten reps still count.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sea" aria-hidden="true">
+        <svg class="sea__wave sea__wave--back" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 30 Q75 8 150 30 T300 30 T450 30 T600 30 T750 30 T900 30 T1050 30 T1200 30 V60 H0Z"/></svg>
+        <svg class="sea__wave sea__wave--front" viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 34 Q100 14 200 34 T400 34 T600 34 T800 34 T1000 34 T1200 34 V60 H0Z"/></svg>
+        <span class="chunk chunk--1"></span><span class="chunk chunk--2"></span><span class="chunk chunk--3"></span>
+      </div>
+      <img class="hero__seal" src="/assets/seal-idle-animated.svg" alt="The Floe seal on its floe, balancing a coral ball" width="200" height="200">
+    </section>
+
+    <!-- 2. Meet Noémie -->
+    <section class="section story" id="story" aria-labelledby="story-title">
+      <div class="container">
+        <div class="story__intro reveal">
+          <p class="t-label">Where it starts</p>
+          <h2 class="t-display" id="story-title">Meet Noémie.</h2>
+          <!-- TO CONFIRM: Noémie is OK with her first name on a public page (already used in the class opening) -->
+          <p class="lead">Noémie has a recurring injury of the tibialis posterior, the tendon that holds up the arch of her foot. Her physio gave her four short exercises to do at home.</p>
+        </div>
+
+        <div class="diptych">
+          <figure class="scene scene--physio reveal">
+            <figcaption class="scene__where"><span class="scene__mark"><svg aria-hidden="true"><use href="#i-check"/></svg></span>At the physio</figcaption>
+            <img class="scene__seal" src="/assets/seals/seal-noemie-happy.svg" alt="Noémie's seal, happy, ball up" width="260" height="260" loading="lazy">
+            <p class="scene__line">"Every exercise, done properly."</p>
+          </figure>
+          <figure class="scene scene--home reveal">
+            <figcaption class="scene__where"><span class="scene__mark"><svg aria-hidden="true"><use href="#i-cross"/></svg></span>At home</figcaption>
+            <img class="scene__seal" src="/assets/seals/seal-noemie-rest.svg" alt="Noémie's seal, asleep, the ball left on the floe" width="260" height="260" loading="lazy">
+            <p class="scene__line">"Tomorrow. Probably."</p>
+          </figure>
+        </div>
+
+        <p class="story__close reveal">She is not lazy. She is busy, tired, and <mark>starting is the hardest part.</mark></p>
+      </div>
+    </section>
+
+    <!-- 3. The pattern -->
+    <section class="section pattern" id="pattern" aria-labelledby="pattern-title">
+      <div class="container">
+        <h2 class="visually-hidden" id="pattern-title">It's not just Noémie</h2>
+        <div class="pattern__grid">
+          <div class="pattern__stat reveal">
+            <p class="t-label">The pattern</p>
+            <p class="stat__num"><span data-count="65">65</span>%</p>
+            <p class="stat__text">of patients don't follow their home exercise programme.</p>
+            <p class="t-caption">Yalew et al. (2022), <cite>Patient Preference and Adherence</cite>, 16, 561–572. 300 physiotherapy patients. <a href="https://doi.org/10.2147/PPA.S346680" target="_blank" rel="noopener">Read the paper<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+          </div>
+          <figure class="colony reveal">
+            <div class="colony__seals" role="img" aria-label="20 seals, one per 5% of patients: 13 grey seals are asleep, 7 blue seals are awake with their ball up.">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-grey-rest.svg" alt="" width="96" height="96" loading="lazy" class="asleep">
+              <img src="/assets/seals/seal-cobalt-happy.svg" alt="" width="96" height="96" loading="lazy" class="awake">
+              <img src="/assets/seals/seal-cobalt-neutral.svg" alt="" width="96" height="96" loading="lazy" class="awake">
+              <img src="/assets/seals/seal-cobalt-happy.svg" alt="" width="96" height="96" loading="lazy" class="awake">
+              <img src="/assets/seals/seal-cobalt-neutral.svg" alt="" width="96" height="96" loading="lazy" class="awake">
+              <img src="/assets/seals/seal-cobalt-happy.svg" alt="" width="96" height="96" loading="lazy" class="awake">
+              <img src="/assets/seals/seal-cobalt-neutral.svg" alt="" width="96" height="96" loading="lazy" class="awake">
+              <img src="/assets/seals/seal-cobalt-happy.svg" alt="" width="96" height="96" loading="lazy" class="awake">
+            </div>
+            <figcaption class="colony__legend">
+              <span><img src="/assets/seals/seal-grey-rest.svg" alt="" width="40" height="40"><strong>13</strong> skip their exercises</span>
+              <span><img src="/assets/seals/seal-cobalt-happy.svg" alt="" width="40" height="40"><strong>7</strong> do them</span>
+              <span class="t-caption">One seal is 5% of patients.</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <h3 class="costs__title reveal">What skipping costs</h3>
+        <ul class="costs">
+          <li class="cost reveal">
+            <p class="cost__fig">Slower</p>
+            <p class="cost__name">recovery</p>
+            <p>The exercises are the part of the treatment that happens between sessions.</p>
+          </li>
+          <li class="cost reveal">
+            <p class="cost__fig">−⅓</p>
+            <p class="cost__name">ankle re-sprains, when it's done</p>
+            <p>An 8-week home programme: 22% re-sprained within a year with it, 33% without.</p>
+            <p class="t-caption">Hupperets et al., <cite>BMJ</cite>, 2009. Randomised trial, 522 athletes.</p>
+          </li>
+          <li class="cost reveal">
+            <p class="cost__fig">CHF 8.7 bn</p>
+            <p class="cost__name">a year in Switzerland</p>
+            <p>Muscle, joint and back problems take 13.4% of Swiss health spending. Home exercises are among the cheapest treatments in that bill, when they get done.</p>
+            <p class="t-caption">Wieser et al., <cite>European Journal of Health Economics</cite>, 2018 (2011 data).</p>
+          </li>
+        </ul>
+
+        <figure class="pull reveal">
+          <img src="/assets/seals/seal-leon.svg" alt="" width="140" height="140" loading="lazy">
+          <div>
+            <blockquote><p>"I usually give very few exercises, two per patient max, because otherwise I know they won't do them."</p></blockquote>
+            <!-- TO CONFIRM: Léon is OK with his first name and quotes on a public page -->
+            <figcaption>Léon, physiotherapist</figcaption>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 4. Why people skip -->
+    <section class="section why" id="why" aria-labelledby="why-title">
+      <div class="container why__grid">
+        <div class="why__head">
+          <p class="t-label">Why it happens</p>
+          <h2 class="t-display" id="why-title">It's not a knowledge problem. It's a getting-started problem.</h2>
+          <p class="lead">In our interviews, almost everyone knew the exercises were good for them. What stopped them was small and very human.</p>
+          <p class="why__zero"><span>0</span> of 6 people we interviewed lacked information.</p>
+        </div>
+
+        <ol class="chat" aria-label="What participants told us, and what Floe answers">
+          <li class="msg msg--them">
+            <img src="/assets/seals/seal-ye.svg" alt="" width="64" height="64" loading="lazy">
+            <div><p class="msg__who">Ye</p><p class="bubble-them">"When I'm tired, a full session feels bigger than it really is."</p></div>
+          </li>
+          <li class="msg msg--floe"><p class="bubble-floe">Floe offers the minimum version. Ten reps still count.</p></li>
+
+          <li class="msg msg--them">
+            <img src="/assets/seals/seal-violet-neutral.svg" alt="" width="64" height="64" loading="lazy">
+            <div><p class="msg__who">A participant</p><p class="bubble-them">"I'm busy."</p></div>
+          </li>
+          <li class="msg msg--floe"><p class="bubble-floe">Pick a time later today. The seal will hold the ball.</p></li>
+
+          <li class="msg msg--them">
+            <img src="/assets/seals/seal-amy.svg" alt="" width="64" height="64" loading="lazy">
+            <div><p class="msg__who">Amy</p><p class="bubble-them">"The harder part is getting started on a busy day."</p></div>
+          </li>
+          <li class="msg msg--floe"><p class="bubble-floe">One button, one exercise, the timer is already set.</p></li>
+
+          <li class="msg msg--them">
+            <img src="/assets/seals/seal-caramel-neutral.svg" alt="" width="64" height="64" loading="lazy">
+            <div><p class="msg__who">A participant</p><p class="bubble-them">"There's no reward."</p></div>
+          </li>
+          <li class="msg msg--floe"><p class="bubble-floe">Every session keeps the ball up and the streak alive.</p></li>
+
+          <li class="msg msg--them">
+            <img src="/assets/seals/seal-green-neutral.svg" alt="" width="64" height="64" loading="lazy">
+            <div><p class="msg__who">A participant</p><p class="bubble-them">"I forgot."</p></div>
+          </li>
+          <li class="msg msg--floe"><p class="bubble-floe">One reminder a day, at the time you chose. Never after 9 pm.</p></li>
+        </ol>
+      </div>
+      <div class="container">
+        <p class="t-caption why__caption">Barriers named by participants in our interviews and in the research (Essery et al., 2017; Bachmann et al., 2018).</p>
+      </div>
+    </section>
+
+    <!-- 5. How it works: a path of floes -->
+    <section class="section water" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="water__head reveal">
+          <p class="t-label">How it works</p>
+          <h2 class="t-display" id="how-title">Three steps. The first one takes a minute.</h2>
+        </div>
+        <div class="path">
+          <svg class="path__line" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true"><path d="M90 70 C 260 -10, 380 140, 500 60 S 760 -10, 910 70"/></svg>
+          <img class="path__seal" src="/assets/seal-happy.svg" alt="" width="120" height="120">
+          <ol class="floes">
+            <li class="floe-step reveal">
+              <span class="floe-disc" aria-hidden="true"><span>1</span></span>
+              <h3 class="t-heading">Add your physio's plan.</h3>
+              <p>Type in the exercises you were given: reps or time, sets, rest days. Takes a minute.</p>
+            </li>
+            <li class="floe-step reveal">
+              <span class="floe-disc" aria-hidden="true"><span>2</span></span>
+              <h3 class="t-heading">Do one small session a day.</h3>
+              <p>Floe shows you what's next and counts with you. Reps or timer, pause anytime.</p>
+            </li>
+            <li class="floe-step reveal">
+              <span class="floe-disc" aria-hidden="true"><span>3</span></span>
+              <h3 class="t-heading">Keep the ball up.</h3>
+              <p>Your streak grows each day you show up. Ice days protect it when life gets in the way, and rest days planned by your physio always count.</p>
+              <p class="bubble">That's 12 days. The ball and I are very proud.</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Principles and safety -->
+    <section class="section principles" id="principles" aria-labelledby="principles-title">
+      <div class="container principles__grid">
+        <div>
+          <p class="t-label reveal">Our principles</p>
+          <h2 class="t-display reveal" id="principles-title">Duolingo's insistence, without the shame.</h2>
+          <ul class="rules">
+            <li class="reveal"><h3 class="t-heading">Your physio is the authority.</h3><p>Floe never prescribes. Every exercise comes from your physio's plan.</p></li>
+            <li class="reveal"><h3 class="t-heading">Showing up beats doing more.</h3><p>We reward the safe minimum, not intensity.</p></li>
+            <li class="reveal"><h3 class="t-heading">Pain is never a failure.</h3><p>"Stop, it hurts" is always on screen, and stopping never breaks your streak.</p></li>
+            <li class="reveal"><h3 class="t-heading">Cheeky, never guilt-tripping.</h3><p>The seal teases you about the ball. It never judges you.</p></li>
+          </ul>
+        </div>
+
+        <div class="lock reveal">
+          <div class="lock__phone" role="img" aria-label="A phone lock screen with three Floe nudges: The ball is starting to wobble. Your shoulder called, it wants its 10 reps. New day, new ball, 30 seconds?">
+            <div class="lock__screen" aria-hidden="true">
+              <p class="lock__date">Wednesday 3 December</p>
+              <p class="lock__time">18:30</p>
+              <ul class="lock__nudges">
+                <li class="nudge"><img src="/assets/floe-app-icon.svg" alt="" width="36" height="36"><div><p class="nudge__app">Floe · now</p><p class="nudge__text">The ball is starting to wobble…</p></div></li>
+                <li class="nudge"><img src="/assets/floe-app-icon.svg" alt="" width="36" height="36"><div><p class="nudge__app">Floe · 2 h ago</p><p class="nudge__text">Your shoulder called. It wants its 10 reps.</p></div></li>
+                <li class="nudge"><img src="/assets/floe-app-icon.svg" alt="" width="36" height="36"><div><p class="nudge__app">Floe · 8:00</p><p class="nudge__text">New day, new ball. 30 seconds?</p></div></li>
+              </ul>
+            </div>
+          </div>
+          <div class="stop-demo">
+            <span class="btn btn--stop" role="img" aria-label="Example of the Stop, it hurts button"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg>Stop, it hurts</span>
+            <p class="t-caption">Visible during every exercise. Never animated, never counted against you.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. For physiotherapists -->
+    <section class="section band band--wave" id="physios" aria-labelledby="physios-title">
+      <div class="container physio__grid">
+        <div>
+          <p class="t-label reveal">For physios</p>
+          <h2 class="t-display reveal" id="physios-title">Your exercises, done between sessions.</h2>
+          <p class="lead reveal">You already know the plan works when patients follow it. Floe is the part that happens at home: it keeps your patients starting, and it sends them back to you when something hurts.</p>
+          <ul class="benefits">
+            <li class="benefit reveal">
+              <span class="icon-badge"><svg aria-hidden="true"><use href="#i-exercise"/></svg></span>
+              <div><h3 class="t-heading">Works with the exercises you already give.</h3><p>Short, simple, home-based routines.</p></div>
+            </li>
+            <li class="benefit reveal">
+              <span class="icon-badge"><svg aria-hidden="true"><use href="#i-chart"/></svg></span>
+              <div><h3 class="t-heading">See who started, and who came back. <span class="chip chip--planned">Planned</span></h3><p>A simple view of your patients' starts and returns.</p></div>
+            </li>
+            <li class="benefit reveal">
+              <span class="icon-badge"><svg aria-hidden="true"><use href="#i-stop"/></svg></span>
+              <div><h3 class="t-heading">Safety first.</h3><p>Pain stops the session and points back to you.</p></div>
+            </li>
+          </ul>
+          <a class="btn btn--primary reveal" href="#join-physio" data-role="physio">Join the physio pilot</a>
+        </div>
+
+        <div class="handoff reveal" aria-label="Your paper programme becomes a daily routine in Floe" role="img">
+          <div class="slip" aria-hidden="true">
+            <p class="slip__head">Home programme</p>
+            <ol>
+              <li>Calf raises <span>3 × 12</span></li>
+              <li>Single-leg balance <span>2 × 30 s</span></li>
+            </ol>
+            <p class="slip__note">Every day. Stop if it hurts.</p>
+          </div>
+          <svg class="handoff__arrow" viewBox="0 0 120 60" aria-hidden="true"><path d="M8 40 C 40 0, 80 0, 108 30"/><path d="M96 30 L110 32 L106 18"/></svg>
+          <div class="mini-app" aria-hidden="true">
+            <p class="mini-app__title">Today's routine</p>
+            <p class="mini-row"><span class="mini-row__icon"><svg width="16" height="16"><use href="#i-exercise"/></svg></span>Calf raises</p>
+            <p class="mini-row"><span class="mini-row__icon"><svg width="16" height="16"><use href="#i-timer"/></svg></span>Single-leg balance</p>
+            <p class="mini-start"><svg width="14" height="14"><use href="#i-play"/></svg>Start</p>
+          </div>
+        </div>
+
+        <figure class="pull pull--physio reveal">
+          <img src="/assets/seals/seal-leon.svg" alt="" width="120" height="120" loading="lazy">
+          <div>
+            <blockquote><p>"I'd clearly recommend it, because the exercises I give are exactly the kind that could be implemented in this app."</p></blockquote>
+            <figcaption>Léon, physiotherapist</figcaption>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 8. What we've learned -->
+    <section class="section learned" id="learned" aria-labelledby="learned-title">
+      <div class="container">
+        <div class="learned__head reveal">
+          <p class="t-label">Built in the open</p>
+          <h2 class="t-display" id="learned-title">What we've learned so far.</h2>
+          <p class="lead">Floe started as a course project at EPFL. Every step came from talking to people and watching what they actually did.</p>
+        </div>
+
+        <ol class="log">
+          <li class="log__step reveal">
+            <div class="log__floe" role="img" aria-label="5 people"><i></i><i></i><i></i><i></i><i></i></div>
+            <h3 class="t-heading">Problem</h3>
+            <dl>
+              <div><dt>We saw</dt><dd>65% don't follow their programme; 5 interviews.</dd></div>
+              <div><dt>So we decided</dt><dd>Focus on home physio adherence.</dd></div>
+              <div><dt>We learned</dt><dd><strong>The problem is real and frequent; reminders alone fail.</strong></dd></div>
+            </dl>
+          </li>
+          <li class="log__step reveal">
+            <div class="log__floe" role="img" aria-label="6 people"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <h3 class="t-heading">Why</h3>
+            <dl>
+              <div><dt>We saw</dt><dd>5 of 6 skipped for a reason we can change; 0 of 6 lacked information.</dd></div>
+              <div><dt>So we decided</dt><dd>Test support matched to the barrier.</dd></div>
+              <div><dt>We learned</dt><dd><strong>It's a getting-started problem, not a knowledge problem.</strong></dd></div>
+            </dl>
+          </li>
+          <li class="log__step reveal">
+            <div class="log__floe" role="img" aria-label="7 people"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <h3 class="t-heading">Simulation</h3>
+            <dl>
+              <div><dt>We saw</dt><dd>7 of 7 started with matched help, vs 4 of 7 with a generic reminder (simulated).</dd></div>
+              <div><dt>So we decided</dt><dd>Test in real life.</dd></div>
+              <div><dt>We learned</dt><dd><strong>Matched help may trigger a start, but a simulation is not behaviour.</strong></dd></div>
+            </dl>
+          </li>
+          <li class="log__step reveal">
+            <div class="log__floe" role="img" aria-label="6 people"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <h3 class="t-heading">Real use</h3>
+            <dl>
+              <div><dt>We saw</dt><dd>2 of 14 planned sessions were opened.</dd></div>
+              <div><dt>So we decided</dt><dd>Cut friction: a gamified daily loop.</dd></div>
+              <div><dt>We learned</dt><dd><strong>People drop before the session even starts.</strong></dd></div>
+            </dl>
+          </li>
+          <li class="log__step reveal">
+            <div class="log__floe" role="img" aria-label="10 people"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <h3 class="t-heading">Prototype</h3>
+            <dl>
+              <div><dt>We saw</dt><dd>4 of 10 used it on several days; 6 of 10 blocked by the flow.</dd></div>
+              <div><dt>So we decided</dt><dd>Build v2, then test with a small panel.</dd></div>
+              <div><dt>We learned</dt><dd><strong>Getting in works; next are the session itself and coming back after a missed day.</strong></dd></div>
+            </dl>
+          </li>
+        </ol>
+
+        <div class="tally reveal">
+          <p class="tally__total"><span data-count="36">36</span> people</p>
+          <p class="tally__text">One dot per participant, across five rounds. Plus two advisors, not counted as users:</p>
+          <div class="tally__advisors">
+            <span><img src="/assets/seals/seal-leon.svg" alt="" width="56" height="56" loading="lazy">Léon, physio</span>
+            <span><img src="/assets/seals/seal-natasha.svg" alt="" width="56" height="56" loading="lazy">Natasha, coach</span>
+          </div>
+        </div>
+        <p class="t-caption learned-caption">Small samples, one simulation and self-reports: these numbers are our history, not proof. Our next test follows 5 people and a physio for 7 days.</p>
+
+        <div class="survey reveal">
+          <div>
+            <h3 class="t-heading">Help us decide what comes next.</h3>
+            <p>Two minutes on what keeps you moving: streaks, reminders, friends, data. Every answer feeds the next decision, and you can leave your contact for a test.</p>
+          </div>
+          <a class="btn btn--quiet" href="https://docs.google.com/forms/d/e/1FAIpQLSfw3DsDO-o2dovGLCz3Z_JhMzsSKGRxh2U-OBkEfdab0LZddg/viewform" target="_blank" rel="noopener" data-track="survey_click">Take the survey<span class="visually-hidden"> (Google Form, opens in a new tab)</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Roadmap -->
+    <section class="section roadmap-sec" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="container">
+        <p class="t-label reveal">Roadmap</p>
+        <h2 class="t-display reveal" id="roadmap-title">We are here.</h2>
+        <ol class="route">
+          <li class="stop stop--now reveal">
+            <div class="stop__floe" aria-hidden="true"><img src="/assets/seal-neutral.svg" alt="" width="110" height="110" loading="lazy"></div>
+            <p class="stop__when">Now</p>
+            <h3 class="t-heading">Floe v2.</h3>
+            <p>Reps or timer, pause and resume, saved sessions, streak recovery.</p>
+          </li>
+          <li class="stop reveal">
+            <div class="stop__floe" aria-hidden="true"></div>
+            <p class="stop__when">Next</p>
+            <h3 class="t-heading">A 7-day panel.</h3>
+            <p>5 people and a physio. We track open, start, completion and return, person by person.</p>
+          </li>
+          <li class="stop reveal">
+            <div class="stop__floe" aria-hidden="true"></div>
+            <p class="stop__when">Later</p>
+            <h3 class="t-heading">Personalisation.</h3>
+            <p>Use what we learn to adapt the daily session to each person. AI comes when the data says it helps, not before.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 10. Sign-up -->
+    <section class="section reveal" id="join" aria-labelledby="join-title">
+      <span id="join-patient" aria-hidden="true"></span>
+      <span id="join-physio" aria-hidden="true"></span>
+      <div class="container join">
+        <div class="section-head" style="margin-bottom:0">
+          <p class="t-label">Join the pilot</p>
+          <h2 class="t-display" id="join-title">Want to keep the ball up with us?</h2>
+          <p>We are looking for a few patients and physios to try Floe for a week and tell us honestly what works. It takes a minute to sign up.</p>
+          <img class="join__seal" src="/assets/seal-encourage.svg" alt="The seal, cheering you on" width="220" height="220" loading="lazy">
+        </div>
+
+        <div class="join__form">
+          <!-- TODO: set data-endpoint to the form backend (see README). Empty = demo mode, nothing is sent. -->
+          <form id="join-form" data-endpoint="" novalidate>
+            <input type="hidden" name="role" value="patient">
+            <input type="hidden" name="source" value="landing">
+
+            <fieldset class="segmented">
+              <legend class="visually-hidden">I am</legend>
+              <label><input type="radio" name="role_choice" value="patient" checked><span>I'm a patient</span></label>
+              <label><input type="radio" name="role_choice" value="physio"><span>I'm a physio</span></label>
+            </fieldset>
+
+            <div class="role-fields" data-for="patient">
+              <div class="field">
+                <label for="p-name">First name</label>
+                <input id="p-name" name="name" type="text" autocomplete="given-name" required>
+              </div>
+              <div class="field">
+                <label for="p-email">Email</label>
+                <input id="p-email" name="email" type="email" autocomplete="email" required>
+              </div>
+              <div class="field">
+                <label for="p-injury">What are you recovering from? <span class="opt">(optional)</span></label>
+                <textarea id="p-injury" name="recovering_from"></textarea>
+              </div>
+              <fieldset class="field">
+                <legend>How often do you do your home exercises today?</legend>
+                <div class="choices">
+                  <label><input type="radio" name="frequency" value="never"><span>Never</span></label>
+                  <label><input type="radio" name="frequency" value="sometimes"><span>Sometimes</span></label>
+                  <label><input type="radio" name="frequency" value="most days"><span>Most days</span></label>
+                </div>
+              </fieldset>
+            </div>
+
+            <div class="role-fields" data-for="physio" hidden>
+              <div class="field">
+                <label for="ph-name">Name</label>
+                <input id="ph-name" name="name" type="text" autocomplete="name" required disabled>
+              </div>
+              <div class="field">
+                <label for="ph-email">Email</label>
+                <input id="ph-email" name="email" type="email" autocomplete="email" required disabled>
+              </div>
+              <div class="field">
+                <label for="ph-practice">Practice or city <span class="opt">(optional)</span></label>
+                <input id="ph-practice" name="practice" type="text" autocomplete="organization" disabled>
+              </div>
+              <div class="field">
+                <label for="ph-count">How many home exercises do you usually give?</label>
+                <select id="ph-count" name="exercises_given" disabled>
+                  <option value="">Choose</option>
+                  <option>1 to 2</option>
+                  <option>3 to 4</option>
+                  <option>5 or more</option>
+                </select>
+              </div>
+              <fieldset class="field">
+                <legend>Would CHF 20 per year be a fair price for a tool like this?</legend>
+                <div class="choices">
+                  <label><input type="radio" name="fair_price" value="yes" disabled><span>Yes</span></label>
+                  <label><input type="radio" name="fair_price" value="maybe" disabled><span>Maybe</span></label>
+                  <label><input type="radio" name="fair_price" value="no" disabled><span>No</span></label>
+                </div>
+              </fieldset>
+            </div>
+
+            <button class="btn btn--primary" type="submit">Join the pilot</button>
+            <p class="form-error" role="alert" hidden></p>
+            <p class="t-caption privacy">We only use your email to contact you about the pilot. No spam, no sharing.</p>
+          </form>
+
+          <div class="success" id="join-success" hidden tabindex="-1">
+            <!--SEAL_CELEBRATE--><svg role="img" aria-label="The seal celebrating, with its ball in the air" xmlns="http://www.w3.org/2000/svg" viewBox="30 -5 220 220"><rect x="36" y="164" width="208" height="16" rx="8" fill="#CFE6F7"></rect><g class="body"><ellipse cx="64" cy="156" rx="21" ry="8" fill="#1A3FCC" transform="rotate(-18 64 156)"></ellipse><ellipse cx="126" cy="142" rx="62" ry="27" fill="#2D5BFF"></ellipse><ellipse cx="130" cy="151" rx="38" ry="13" fill="#7FA2FF"></ellipse><ellipse cx="200" cy="128" rx="17" ry="6.5" fill="#1A3FCC" transform="rotate(-55 200 128)" class="wave"></ellipse><circle cx="170" cy="110" r="31" fill="#2D5BFF"></circle><circle cx="150" cy="120" r="4.5" fill="#FFB8AC"></circle><circle cx="192" cy="120" r="4.5" fill="#FFB8AC"></circle><ellipse cx="171" cy="121" rx="13" ry="9" fill="#EAF4FB"></ellipse><circle cx="164" cy="123" r="1.3" fill="#7FA2FF"></circle><circle cx="166.5" cy="123" r="1.3" fill="#7FA2FF"></circle><circle cx="175.5" cy="123" r="1.3" fill="#7FA2FF"></circle><circle cx="178" cy="123" r="1.3" fill="#7FA2FF"></circle><ellipse cx="171" cy="116" rx="4.5" ry="3.2" fill="#0E2A47"></ellipse><path d="M166 126 q5 4 10 0" stroke="#0E2A47" stroke-width="2.4" stroke-linecap="round" fill="none"></path><g class="eyes"><path d="M156 106 q5 -7 10 0" stroke="#0E2A47" stroke-width="3" stroke-linecap="round" fill="none"></path><path d="M176 106 q5 -7 10 0" stroke="#0E2A47" stroke-width="3" stroke-linecap="round" fill="none"></path></g></g><g class="ball"><circle cx="172" cy="44" r="15" fill="#FF6B57"></circle><path d="M161.2 38.8 A15 15 0 0 1 182.8 38.8" stroke="#FFFFFF" stroke-width="3.0" stroke-linecap="round" fill="none"></path></g><circle cx="146" cy="40" r="4" fill="#7FA2FF"></circle><circle cx="200" cy="34" r="5" fill="#FF6B57"></circle><circle cx="150" cy="64" r="3" fill="#FF6B57"></circle><circle cx="204" cy="62" r="3.5" fill="#7FA2FF"></circle></svg><!--/SEAL_CELEBRATE-->
+            <p class="t-title">You're in. We'll write to you soon.</p>
+            <p class="t-caption success__demo" hidden>Demo mode: this form is not connected yet, so nothing was sent.</p>
+            <p class="success__more">Got two more minutes? Tell us what keeps you motivated.</p>
+            <a class="btn btn--quiet" href="https://docs.google.com/forms/d/e/1FAIpQLSfw3DsDO-o2dovGLCz3Z_JhMzsSKGRxh2U-OBkEfdab0LZddg/viewform" target="_blank" rel="noopener" data-track="survey_click_after_signup">Take the survey<span class="visually-hidden"> (Google Form, opens in a new tab)</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. Team -->
+    <section class="section reveal" id="team" aria-labelledby="team-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="t-label">The team</p>
+          <h2 class="t-display" id="team-title">Six students, one seal.</h2>
+        </div>
+        <!-- TODO: photos later (replace the initials) -->
+        <ul class="team">
+          <li class="member"><span class="avatar" aria-hidden="true">AB</span>Adrien Buttier</li>
+          <li class="member"><span class="avatar" aria-hidden="true">MH</span>Max Henrotin</li>
+          <li class="member"><span class="avatar" aria-hidden="true">MC</span>Meixi Chen</li>
+          <li class="member"><span class="avatar" aria-hidden="true">NR</span>Niccholas Reiz</li>
+          <li class="member"><span class="avatar" aria-hidden="true">QC</span>Qing Chen</li>
+          <li class="member"><span class="avatar" aria-hidden="true">RL</span>Riccardo Lussana</li>
+        </ul>
+        <p class="t-caption team-caption">AI Product Management (CS-500), EPFL, 2026.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 12. Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer__grid">
+        <div>
+          <img class="footer__wordmark" src="/assets/floe-wordmark-reverse.svg" alt="Floe" width="61" height="32">
+          <div class="rest-card">
+            <img src="/assets/seal-rest.svg" alt="The seal, resting on its floe" width="88" height="88" loading="lazy">
+            <p>The seal is resting. You can too, if your physio said so.</p>
+          </div>
+        </div>
+        <div>
+          <ul class="footer__links">
+            <li><a href="https://athlethera.vercel.app" target="_blank" rel="noopener">Try the prototype<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+            <li><a href="#join-patient" data-role="patient">Join the pilot</a></li>
+            <li><a href="mailto:adrienbuttier@gmail.com?subject=Floe">Contact</a></li>
+          </ul>
+          <p class="t-caption footer__disclaimer">Floe is a student prototype and not a medical device. It never replaces your physiotherapist's advice. If something hurts, stop and talk to your physio.</p>
+        </div>
+      </div>
+      <p class="t-caption footer__small">AI Product Management (CS-500), EPFL, 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>
