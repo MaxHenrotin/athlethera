@@ -89,5 +89,5 @@ Taken from the group's opening slides (`AI PM Group 12/Opening slides`, backup s
 2. Noémie and Léon: confirm they are fine with their first names on a public page (both were used in the class
    opening already).
 3. Prototype URL (currently https://athlethera.vercel.app, in the header, the mobile menu and the footer).
-4. Canonical and Open Graph URLs (`https://floe-landing.vercel.app/`): replace with the real domain after deploying.
+4. Canonical and Open Graph URLs point to `https://floe-landing-pi.vercel.app/`: update them if the site gets its own domain.
 5. Team photos (optional; initials for now).
