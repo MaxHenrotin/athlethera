@@ -448,6 +448,7 @@ button { font: inherit; color: inherit; }
 .path { position: relative; margin-top: var(--space-12); }
 .path__line, .path__seal { display: none; }
 .floes { display: grid; gap: var(--space-12); }
+.water__cta { margin-top: var(--space-12); text-align: center; }
 .floe-step { display: grid; gap: var(--space-3); justify-items: start; align-content: start; }
 .floe-step p:not(.bubble) { color: var(--ink-muted); max-width: 30ch; }
 .floe-disc {

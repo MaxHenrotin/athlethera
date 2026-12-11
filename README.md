@@ -23,7 +23,7 @@ output directory: the root). `vercel.json` turns on clean URLs and caches `/asse
 
 **Analytics**: the page loads Vercel Web Analytics (`/_vercel/insights/script.js`). Turn it on in the Vercel project
 (Analytics tab), otherwise the script 404s harmlessly. Page views work on every plan; the custom events
-(`pilot_signup`, `survey_click`, `survey_click_after_signup`, `prototype_click`) need a plan with custom events.
+(`pilot_signup`, `survey_click`, `survey_click_after_signup`, `prototype_click`, `prototype_click_hero`, `prototype_click_how`, `github_click`, `drive_click`) need a plan with custom events.
 
 ## The sign-up form (the fake-door test)
 
