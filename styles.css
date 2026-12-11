@@ -135,6 +135,8 @@ button { font: inherit; color: inherit; }
 }
 .btn--stop:active { transform: none; }
 .btn .icon { width: 20px; height: 20px; }
+.btn--sm { min-height: 36px; padding: 6px 14px; font-size: 14px; line-height: 18px; gap: 6px; border-radius: var(--radius-sm, 10px); }
+.btn--sm .icon { width: 16px; height: 16px; }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 
 .chip {
@@ -238,8 +240,7 @@ button { font: inherit; color: inherit; }
 .hero__sub { margin-top: var(--space-6); max-width: 34rem; color: var(--ink-muted); }
 .hero .btn-row { margin-top: var(--space-8); }
 .hero__note { margin-top: var(--space-4); }
-.hero__links { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; font-weight: 700; font-size: 15px; }
-.hero__links a { display: inline-block; padding: 6px 0; }
+.hero__links { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
 @media (min-width: 1024px) {
   .hero { padding-top: var(--space-12); }
   .hero__grid { grid-template-columns: 1.15fr 0.85fr; padding-bottom: 170px; }
