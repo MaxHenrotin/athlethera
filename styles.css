@@ -558,8 +558,7 @@ button { font: inherit; color: inherit; }
 .log { display: grid; gap: var(--space-8); position: relative; }
 @media (min-width: 640px) and (max-width: 1023px) { .log { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1024px) {
-  .log { grid-template-columns: repeat(5, 1fr); gap: var(--space-6); }
-  .log::before { content: ""; position: absolute; left: 0; right: 0; top: 52px; border-top: 4px dotted var(--floe); }
+  .log { grid-template-columns: repeat(4, 1fr); gap: var(--space-8) var(--space-6); }
 }
 .log__step { display: grid; gap: var(--space-3); align-content: start; }
 .log__floe {

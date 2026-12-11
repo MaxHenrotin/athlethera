@@ -82,6 +82,8 @@ Taken from the group's opening slides (`AI PM Group 12/Opening slides`, backup s
 - Barriers: Essery R et al. (2017), *Disability and Rehabilitation*, 39(6), 519–534; Bachmann C, Oesch P, Bachmann S
   (2018), *Physikalische Medizin, Rehabilitationsmedizin, Kurortmedizin*, 28(1), 20–31.
 - Léon's quotes: Assignment 6 interviews and slides.
+- Survey, panel test and next test: the final poster (V3) and the Assignment 7 presentation in the group Drive.
+- Noémie's quote ("later, later, later"): Assignment 7 interviews.
 
 ## Still to do (search `TODO` and `TO CONFIRM` in `index.html`)
 
