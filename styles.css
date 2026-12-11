@@ -238,6 +238,8 @@ button { font: inherit; color: inherit; }
 .hero__sub { margin-top: var(--space-6); max-width: 34rem; color: var(--ink-muted); }
 .hero .btn-row { margin-top: var(--space-8); }
 .hero__note { margin-top: var(--space-4); }
+.hero__links { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; font-weight: 700; font-size: 15px; }
+.hero__links a { display: inline-block; padding: 6px 0; }
 @media (min-width: 1024px) {
   .hero { padding-top: var(--space-12); }
   .hero__grid { grid-template-columns: 1.15fr 0.85fr; padding-bottom: 170px; }
@@ -725,13 +727,13 @@ fieldset.field { border: 0; padding: 0; margin: 0 0 var(--space-4); min-width: 0
 /* ---------- Motion ---------- */
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 450ms ease-out, transform 550ms cubic-bezier(.34, 1.4, .64, 1); transition-delay: var(--d, 0ms); }
 .js .reveal.is-in { opacity: 1; transform: none; }
-.js .hero .t-label, .js .hero .line, .js .hero__sub, .js .hero .btn-row, .js .hero__note { animation: rise 600ms cubic-bezier(.34, 1.4, .64, 1) both; }
+.js .hero .t-label, .js .hero .line, .js .hero__sub, .js .hero .btn-row, .js .hero__note, .js .hero__links { animation: rise 600ms cubic-bezier(.34, 1.4, .64, 1) both; }
 .js .hero .line:nth-child(1) { animation-delay: 80ms; }
 .js .hero .line:nth-child(2) { animation-delay: 160ms; }
 .js .hero .line:nth-child(3) { animation-delay: 240ms; }
 .js .hero__sub { animation-delay: 340ms; }
 .js .hero .btn-row { animation-delay: 420ms; }
-.js .hero__note { animation-delay: 480ms; }
+.js .hero__note, .js .hero__links { animation-delay: 480ms; }
 .js .hero__stage { animation: rise 800ms cubic-bezier(.34, 1.4, .64, 1) 200ms both; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 
