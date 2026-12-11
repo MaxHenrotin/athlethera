@@ -404,6 +404,18 @@ button { font: inherit; color: inherit; }
 .cost__name { font-weight: 800; }
 .cost p:not([class]) { color: var(--ink-muted); }
 
+/* ---------- Our users ---------- */
+.users-sec { background: var(--surface); }
+.users { list-style: none; margin: var(--space-8) 0 0; padding: 0; display: grid; gap: var(--space-4); }
+@media (min-width: 640px) { .users { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .users { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); } }
+.user { display: grid; grid-template-columns: 80px 1fr; grid-template-rows: auto auto 1fr; column-gap: var(--space-4); align-items: start;
+  padding: var(--space-6); border-radius: var(--radius-lg); background: var(--ice); box-shadow: 0 6px 0 var(--floe); }
+.user img { grid-row: 1 / 4; width: 80px; height: auto; }
+.user h3 { margin: 4px 0 0; }
+.user__what { margin: 2px 0 0; font-weight: 700; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.user__line { margin: var(--space-3) 0 0; font-size: 15px; line-height: 22px; }
+.user--pro { background: var(--brand-soft); }
 .pull { display: grid; grid-template-columns: auto 1fr; gap: var(--space-4) var(--space-6); align-items: center; margin-top: 96px; max-width: 880px; }
 .pull img { width: 96px; height: auto; }
 .pull blockquote p { font-weight: 800; font-size: 22px; line-height: 30px; }
@@ -575,10 +587,12 @@ button { font: inherit; color: inherit; }
 .log dt { font-weight: 700; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 .log dd { margin: 2px 0 0; font-size: 15px; line-height: 22px; }
 .log dd strong { font-weight: 800; }
-.tally { margin-top: var(--space-12); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); padding-top: var(--space-6); border-top: 3px solid var(--ink); }
-.tally__total { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-display); line-height: var(--lh-display); }
-.tally__text { max-width: 26ch; color: var(--ink-muted); }
-.tally__advisors { display: flex; gap: var(--space-6); }
+.tally { margin-top: var(--space-12); display: grid; gap: var(--space-6); padding: var(--space-6); border-radius: var(--radius-lg); background: var(--surface); box-shadow: 0 6px 0 var(--floe); }
+@media (min-width: 1024px) { .tally { grid-template-columns: 1fr auto; align-items: center; gap: var(--space-12); padding: var(--space-8); } }
+.tally__total { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-display); line-height: var(--lh-display); }
+.tally__text { margin: var(--space-2) 0 0; max-width: 58ch; font-size: 16px; line-height: 24px; color: var(--ink-muted); }
+.tally__label { margin: 0 0 var(--space-2); font-weight: 700; font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+.tally__advisors { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
 .tally__advisors span { display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 14px; }
 .tally__advisors img { width: 56px; height: auto; }
 .learned-caption { margin-top: var(--space-4); max-width: 720px; }
