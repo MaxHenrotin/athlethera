@@ -28,7 +28,7 @@ output directory: the root). `vercel.json` turns on clean URLs and caches `/asse
 ## The sign-up form (the fake-door test)
 
 The form in section 10 is native HTML. `role` (`patient` / `physio`) and `source=landing` are sent as hidden fields.
-The hero buttons and "Join the physio pilot" link to `#join-patient` / `#join-physio`, which preselect the role.
+The "Hear about the pilot" buttons link to `#join-patient` / `#join-physio`, which preselect the role.
 
 Set the backend in `index.html`, attribute `data-endpoint` on `<form id="join-form">`:
 

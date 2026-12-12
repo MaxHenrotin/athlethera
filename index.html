@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Floe: do your physio exercises, a little, every day</title>
-  <meta name="description" content="Floe turns the exercises your physio gave you into a short daily routine you actually start. A student prototype from EPFL, now looking for patients and physios for a small pilot.">
+  <meta name="description" content="Floe turns the exercises your physio gave you into a short daily routine you actually start. A student prototype from EPFL.">
   <meta name="theme-color" content="#EAF4FB">
   <!-- TODO: replace with the final domain once deployed on Vercel -->
   <link rel="canonical" href="https://floe-landing-pi.vercel.app/">
@@ -95,9 +95,9 @@
           <p class="hero__sub">Floe turns the exercises your physio gave you into a short daily routine that is easy to start. You get a streak worth protecting and a seal who really wants you to keep the ball up.</p>
           <div class="btn-row">
             <a class="btn btn--primary" href="https://athlethera.vercel.app" target="_blank" rel="noopener" data-track="prototype_click_hero"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg>Try the app<span class="visually-hidden"> (opens in a new tab)</span></a>
-            <a class="btn btn--quiet" href="#join-patient" data-role="patient">Join the pilot</a>
+            <a class="btn btn--quiet" href="#join-patient" data-role="patient">Hear about the pilot</a>
           </div>
-          <p class="t-caption hero__note">A free pilot run by EPFL students</p>
+          <p class="t-caption hero__note">A student prototype from EPFL. No pilot yet</p>
           <ul class="hero__links">
             <li><a href="https://github.com/MaxHenrotin/athlethera" target="_blank" rel="noopener" class="btn btn--quiet btn--sm" data-track="github_click"><svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>GitHub<span class="visually-hidden"> (opens in a new tab)</span></a></li>
             <li><a href="https://drive.google.com/drive/folders/1UyzH_2ZbUM7aLPrvGdkp1LSxBGqHV9lE?usp=share_link" target="_blank" rel="noopener" class="btn btn--quiet btn--sm" data-track="drive_click"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>Project Drive<span class="visually-hidden"> (opens in a new tab)</span></a></li>
@@ -133,7 +133,6 @@
                 <div class="mock-card__meta mock-count">0 of 2 done</div>
                 <div class="mock-start"><svg width="16" height="16"><use href="#i-play"/></svg>Start</div>
               </div>
-              <p class="mock-note">Even ten reps keep the streak going</p>
             </div>
           </div>
         </div>
@@ -240,7 +239,7 @@
           <div>
             <blockquote><p>"I usually give very few exercises, two per patient max, because otherwise I know they won't do them."</p></blockquote>
             <!-- TO CONFIRM: Léon is OK with his first name and quotes on a public page -->
-            <figcaption>Léon, physiotherapist</figcaption>
+            <figcaption>Léon, musculoskeletal therapist</figcaption>
           </div>
         </figure>
       </div>
@@ -309,13 +308,11 @@
             <img src="/assets/seals/seal-ye.svg" alt="" width="64" height="64" loading="lazy">
             <div><p class="msg__who">Ye</p><p class="bubble-them">"When I'm tired, a full session feels bigger than it really is."</p></div>
           </li>
-          <li class="msg msg--floe"><p class="bubble-floe">Floe offers a minimum version, and ten reps still count.</p></li>
 
           <li class="msg msg--them">
             <img src="/assets/seals/seal-violet-neutral.svg" alt="" width="64" height="64" loading="lazy">
             <div><p class="msg__who">A participant</p><p class="bubble-them">"I'm busy."</p></div>
           </li>
-          <li class="msg msg--floe"><p class="bubble-floe">Pick a time later today and the seal holds the ball until then.</p></li>
 
           <li class="msg msg--them">
             <img src="/assets/seals/seal-amy.svg" alt="" width="64" height="64" loading="lazy">
@@ -333,7 +330,6 @@
             <img src="/assets/seals/seal-green-neutral.svg" alt="" width="64" height="64" loading="lazy">
             <div><p class="msg__who">A participant</p><p class="bubble-them">"I forgot."</p></div>
           </li>
-          <li class="msg msg--floe"><p class="bubble-floe">You get one reminder a day at the time you chose, never after 9 pm.</p></li>
         </ol>
       </div>
       <div class="container">
@@ -387,17 +383,6 @@
         </div>
 
         <div class="lock reveal">
-          <div class="lock__phone" role="img" aria-label="A phone lock screen with three Floe nudges: The ball is starting to wobble. Your shoulder called, it wants its 10 reps. New day, new ball, got 30 seconds?">
-            <div class="lock__screen" aria-hidden="true">
-              <p class="lock__date">Wednesday 3 December</p>
-              <p class="lock__time">18:30</p>
-              <ul class="lock__nudges">
-                <li class="nudge"><img src="/assets/floe-app-icon.svg" alt="" width="36" height="36"><div><p class="nudge__app">Floe <span>now</span></p><p class="nudge__text">The ball is starting to wobble…</p></div></li>
-                <li class="nudge"><img src="/assets/floe-app-icon.svg" alt="" width="36" height="36"><div><p class="nudge__app">Floe <span>2 h ago</span></p><p class="nudge__text">Your shoulder called, it wants its 10 reps</p></div></li>
-                <li class="nudge"><img src="/assets/floe-app-icon.svg" alt="" width="36" height="36"><div><p class="nudge__app">Floe <span>8:00</span></p><p class="nudge__text">New day, new ball, got 30 seconds?</p></div></li>
-              </ul>
-            </div>
-          </div>
           <div class="stop-demo">
             <span class="btn btn--stop" role="img" aria-label="Example of the Stop, it hurts button"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg>Stop, it hurts</span>
             <p class="t-caption">It stays visible during every exercise and never counts against you.</p>
@@ -426,7 +411,7 @@
               <div><h3 class="t-heading">Safety comes first</h3><p>When something hurts, the session stops and points the patient back to you.</p></div>
             </li>
           </ul>
-          <a class="btn btn--primary reveal" href="#join-physio" data-role="physio">Join the physio pilot</a>
+          <a class="btn btn--primary reveal" href="#join-physio" data-role="physio">Hear about the pilot</a>
         </div>
 
         <div class="handoff reveal" aria-label="Your paper programme becomes a daily routine in Floe" role="img">
@@ -451,7 +436,8 @@
           <img src="/assets/seals/seal-leon.svg" alt="" width="120" height="120" loading="lazy">
           <div>
             <blockquote><p>"I'd clearly recommend it, because the exercises I give are exactly the kind that could be implemented in this app."</p></blockquote>
-            <figcaption>Léon, physiotherapist</figcaption>
+            <p class="pull__note">if it becomes a real app</p>
+            <figcaption>Léon, musculoskeletal therapist</figcaption>
           </div>
         </figure>
       </div>
@@ -539,7 +525,7 @@
           <div class="tally__side">
             <p class="tally__label">Advisors, not counted</p>
             <div class="tally__advisors">
-              <span><img src="/assets/seals/seal-leon.svg" alt="" width="56" height="56" loading="lazy">Léon, physio</span>
+              <span><img src="/assets/seals/seal-leon.svg" alt="" width="56" height="56" loading="lazy">Léon, musculoskeletal therapist</span>
               <span><img src="/assets/seals/seal-natasha.svg" alt="" width="56" height="56" loading="lazy">Natasha, coach</span>
             </div>
           </div>
@@ -590,7 +576,7 @@
       <div class="container join">
         <div class="section-head" style="margin-bottom:0">
           <h2 class="t-display" id="join-title">Want to keep the ball up with us?</h2>
-          <p>We are looking for a few patients and physios to try Floe and tell us honestly what works. It takes a minute to sign up.</p>
+          <p>There is no pilot yet. We first test Floe with 15 of Léon's patients. Leave your email and we will write to you if a pilot starts.</p>
           <img class="join__seal" src="/assets/seal-encourage.svg" alt="The seal, cheering you on" width="220" height="220" loading="lazy">
         </div>
 
@@ -661,7 +647,7 @@
               </fieldset>
             </div>
 
-            <button class="btn btn--primary" type="submit">Join the pilot</button>
+            <button class="btn btn--primary" type="submit">Hear about the pilot</button>
             <p class="form-error" role="alert" hidden></p>
             <p class="t-caption privacy">We only use your email to contact you about the pilot. We never share it with anyone.</p>
           </form>
@@ -711,7 +697,7 @@
         <div>
           <ul class="footer__links">
             <li><a href="https://athlethera.vercel.app" target="_blank" rel="noopener">Try the prototype<span class="visually-hidden"> (opens in a new tab)</span></a></li>
-            <li><a href="#join-patient" data-role="patient">Join the pilot</a></li>
+            <li><a href="#join-patient" data-role="patient">Hear about the pilot</a></li>
             <li><a href="mailto:adrienbuttier@gmail.com?subject=Floe">Contact</a></li>
           </ul>
           <p class="t-caption footer__disclaimer">Floe is a student prototype and not a medical device. It never replaces your physiotherapist's advice. If something hurts, stop and talk to your physio. We coded the app with the help of AI, mainly Claude, and also made the avatars and some visuals with it.</p>

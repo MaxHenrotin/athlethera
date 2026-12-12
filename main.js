@@ -116,7 +116,7 @@
       .then(function (res) { if (!res.ok) throw new Error(res.status); done(false); })
       .catch(function () {
         button.disabled = false;
-        button.textContent = 'Join the pilot';
+        button.textContent = 'Hear about the pilot';
         showError('That did not go through. Please try again in a moment.');
       });
   });
