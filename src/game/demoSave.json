@@ -97,7 +97,7 @@
     },
     {
       "id": "mvf3659m4x1hx1",
-      "name": "chaise",
+      "name": "chair",
       "instruction": "",
       "sets": 4,
       "seconds": 40,
@@ -107,8 +107,8 @@
     },
     {
       "id": "mvf36v5rsm26vc",
-      "name": "renfo pieds",
-      "instruction": "pieds dans le sol",
+      "name": "foot reinforcement",
+      "instruction": "big toe pushing in the ground",
       "sets": 3,
       "seconds": 60,
       "restSeconds": 30,

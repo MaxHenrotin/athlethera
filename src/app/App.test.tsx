@@ -68,8 +68,8 @@ describe('the demo address', () => {
   it('opens on the journey with the ready-made history, without the first screen', async () => {
     await renderApp({ repo: repositoryFor('?demo', TODAY) });
     expect(screen.queryByRole('heading', { name: 'How will you use Floe?' })).toBeNull();
-    expect(button('chaise, today: done')).toBeTruthy();
-    expect(button('renfo pieds, today: to do')).toBeTruthy();
+    expect(button('chair, today: done')).toBeTruthy();
+    expect(button('foot reinforcement, today: to do')).toBeTruthy();
   });
   it('leaves what is saved on the device alone', async () => {
     const own = new IndexedDbRepository();
