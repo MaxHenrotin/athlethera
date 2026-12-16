@@ -27,6 +27,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['sw-reload.js'],
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,webp,ico}'],
       },
     }),

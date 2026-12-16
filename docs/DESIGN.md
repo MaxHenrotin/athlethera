@@ -23,6 +23,14 @@ The MVP is fully local: no backend, no account, no network calls, and one save i
 physio's plan comes from a demo code whose plan ships with the app (`FLOE-DEMO`); real codes and practice accounts
 need a backend.
 
+The demo address, `/?demo` (behind "Try the demo" on the landing page), opens on a ready-made history
+(`src/game/demo.ts`, a copy of a save in `demoSave.json`) moved so that its last day is the day of the visit: a 5-day
+streak, with one of today's two exercises left to do. It lives in memory (`repositoryFor`, `src/app/bootstrap.ts`), so
+it starts over on each visit and never touches what is saved on the device.
+
+The app is a PWA served from its cache. When a new version is online, the service worker installs it on the next visit
+and reloads the open pages once (`public/sw-reload.js`).
+
 Not in the MVP: backend and accounts, the physio's side, notifications, exercise videos, per-weekday schedules,
 sound.
 
@@ -460,8 +468,8 @@ bar.
   the save and return a new one; the time comes in as a parameter (`now`), never from `Date.now()` inside a rule.
 - `src/persistence/`: `SaveRepository` has `load()` and `update(fn)`, an atomic read-modify-write.
   `IndexedDbRepository` (database `athlethera`, store `kv`, key `state`) runs it in one IndexedDB transaction;
-  `MemoryRepository` is for tests. A read error rejects: it must never look like an empty save, or the next write
-  would wipe the real one.
+  `MemoryRepository` is for the demo address and tests. A read error rejects: it must never look like an empty save,
+  or the next write would wipe the real one.
 - `src/state/saveStore.ts` wraps the repository: every action is one `update()`, and a failed read or write switches
   the app to the storage error screen. `uiStore` holds what is on screen only (tab, overlay, editor, the notice over
   the path, the rewards to play) and is never saved.

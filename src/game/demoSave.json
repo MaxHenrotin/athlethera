@@ -1,0 +1,444 @@
+{
+  "version": 13,
+  "mode": "solo",
+  "goal": null,
+  "physio": null,
+  "stageNotes": {},
+  "exercises": [
+    {
+      "id": "mvcxnxf9dav0bz",
+      "name": "plank",
+      "instruction": "",
+      "sets": 3,
+      "seconds": 60,
+      "restSeconds": 30,
+      "addedAt": 1792274000373,
+      "replaces": null
+    },
+    {
+      "id": "mvcxxql2yr9nqk",
+      "name": "knee exos",
+      "instruction": "",
+      "sets": 4,
+      "seconds": 45,
+      "restSeconds": 30,
+      "addedAt": 1792274458070,
+      "replaces": null
+    },
+    {
+      "id": "mvcxyukhe2021n",
+      "name": "knee exos",
+      "instruction": "",
+      "sets": 4,
+      "seconds": 45,
+      "restSeconds": 30,
+      "addedAt": 1792274458070,
+      "replaces": null
+    },
+    {
+      "id": "mvcyalxxn9nys7",
+      "name": "test",
+      "instruction": "",
+      "sets": 1,
+      "seconds": 30,
+      "restSeconds": 30,
+      "addedAt": 1792275058581,
+      "replaces": null
+    },
+    {
+      "id": "mvcycn7x4zhtgd",
+      "name": "test2",
+      "instruction": "",
+      "sets": 1,
+      "seconds": 10,
+      "restSeconds": 20,
+      "addedAt": 1792275153549,
+      "replaces": null
+    },
+    {
+      "id": "mvcyxkemt0seyk",
+      "name": "test3",
+      "instruction": "",
+      "sets": 3,
+      "seconds": 30,
+      "restSeconds": 30,
+      "addedAt": 1792276129678,
+      "replaces": null
+    },
+    {
+      "id": "mvcyy3984kd26t",
+      "name": "test4",
+      "instruction": "",
+      "sets": 3,
+      "seconds": 30,
+      "restSeconds": 30,
+      "addedAt": 1792276154108,
+      "replaces": null
+    },
+    {
+      "id": "mvcyyam09euovc",
+      "name": "test5",
+      "instruction": "",
+      "sets": 3,
+      "seconds": 30,
+      "restSeconds": 30,
+      "addedAt": 1792276163640,
+      "replaces": null
+    },
+    {
+      "id": "mvd1krjr7aa1pc",
+      "name": "test",
+      "instruction": "",
+      "sets": 3,
+      "seconds": 30,
+      "restSeconds": 30,
+      "addedAt": 1792280571255,
+      "replaces": null
+    },
+    {
+      "id": "mvf3659m4x1hx1",
+      "name": "chaise",
+      "instruction": "",
+      "sets": 4,
+      "seconds": 40,
+      "restSeconds": 30,
+      "addedAt": 1792404180778,
+      "replaces": null
+    },
+    {
+      "id": "mvf36v5rsm26vc",
+      "name": "renfo pieds",
+      "instruction": "pieds dans le sol",
+      "sets": 3,
+      "seconds": 60,
+      "restSeconds": 30,
+      "addedAt": 1792404214335,
+      "replaces": null
+    },
+    {
+      "id": "mx7zb4fj7m0ybf",
+      "name": "ava",
+      "instruction": "avavsav",
+      "sets": 3,
+      "seconds": 30,
+      "restSeconds": 30,
+      "addedAt": 1796327995951,
+      "replaces": null
+    }
+  ],
+  "list": [
+    "mvf3659m4x1hx1",
+    "mvf36v5rsm26vc"
+  ],
+  "schedule": {
+    "2026-10-17": [
+      "mvcxnxf9dav0bz"
+    ],
+    "2026-10-18": [
+      "mvcxnxf9dav0bz",
+      "mvcxxql2yr9nqk",
+      "mvcyalxxn9nys7",
+      "mvcycn7x4zhtgd",
+      "mvcyxkemt0seyk",
+      "mvcyy3984kd26t",
+      "mvcyyam09euovc"
+    ],
+    "2026-10-19": [
+      "mvcxnxf9dav0bz",
+      "mvf3659m4x1hx1",
+      "mvf36v5rsm26vc"
+    ],
+    "2026-10-20": [
+      "mvf3659m4x1hx1",
+      "mvf36v5rsm26vc"
+    ],
+    "2026-12-04": [
+      "mvf3659m4x1hx1",
+      "mvf36v5rsm26vc"
+    ],
+    "2026-12-03": [
+      "mvf3659m4x1hx1",
+      "mvf36v5rsm26vc",
+      "mx7zb4fj7m0ybf"
+    ]
+  },
+  "days": {
+    "2026-10-18": {
+      "done": [
+        "mvcyalxxn9nys7",
+        "mvcycn7x4zhtgd"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-10-19": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-10-20": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-11-12": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-11-13": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-11-14": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-11-17": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-11-18": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-11-19": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": [
+        "mvf36v5rsm26vc"
+      ]
+    },
+    "2026-11-20": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-11-21": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-11-22": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-11-24": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-11-25": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-11-26": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-11-27": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-11-28": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": [
+        "mvf36v5rsm26vc"
+      ]
+    },
+    "2026-11-29": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-11-30": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-12-01": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-12-02": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-12-03": {
+      "done": [
+        "mx7zb4fj7m0ybf"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-12-04": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-12-05": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-12-06": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-12-07": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-12-09": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-12-10": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-12-12": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-12-13": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": [
+        "mvf36v5rsm26vc"
+      ]
+    },
+    "2026-12-14": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    },
+    "2026-12-15": {
+      "done": [
+        "mvf3659m4x1hx1",
+        "mvf36v5rsm26vc"
+      ],
+      "goal": true,
+      "pain": []
+    },
+    "2026-12-16": {
+      "done": [
+        "mvf3659m4x1hx1"
+      ],
+      "goal": false,
+      "pain": []
+    }
+  },
+  "firstDay": "2026-10-17",
+  "planned": null,
+  "rulesSeen": true,
+  "fish": 575,
+  "freezes": 0,
+  "frozen": [
+    "2026-11-23",
+    "2026-12-08"
+  ],
+  "milestones": [
+    3,
+    7,
+    14
+  ],
+  "theme": "floes",
+  "chest": [],
+  "costumes": [],
+  "costume": null,
+  "opens": []
+}

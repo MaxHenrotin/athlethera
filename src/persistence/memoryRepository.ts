@@ -1,7 +1,7 @@
 import type { SaveState } from '../game/state';
 import { migrate, type SaveRepository } from './repository';
 
-/** The save in memory, for tests. */
+/** The save in memory, for the demo address and for tests. */
 export class MemoryRepository implements SaveRepository {
   private data: unknown;
   constructor(initial?: unknown) {

@@ -45,6 +45,8 @@ The app is live at **https://athlethera.vercel.app** (Vercel project `athlethera
 `npm run build` into `dist/` and redeploys production on every push to `main` of the GitHub repo
 (`MaxHenrotin/athlethera`, private). There is nothing to configure: the app has no router and no environment variables.
 
+**https://athlethera.vercel.app/?demo** opens the app on a ready-made history, to show it to someone.
+
 ## Project layout
 
 ```
@@ -60,7 +62,7 @@ src/
                     theme.css (design tokens), formatters, the countdown hook
   assets/           images bundled by Vite: the Floe logo (brand/), the seal (mascot/), the icons
   test/             test helpers: fixtures, renderApp (the whole app over an in-memory save)
-public/             icon.svg (the logo) and the generated PWA icons
+public/             icon.svg (the logo) and the generated PWA icons; sw-reload.js reloads the app once on a new version
 scripts/shots.ts    the Playwright screenshots
 docs/DESIGN.md      the current design: rules, screens, visuals
 docs/IDEAS.md       ideas the owner parked for later (nothing in there is built)

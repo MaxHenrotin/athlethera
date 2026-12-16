@@ -3,10 +3,12 @@ import 'fake-indexeddb/auto';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { goalBonus } from '../game/fish';
+import { IndexedDbRepository } from '../persistence/indexedDbRepository';
 import { exercisesOn } from '../game/schedule';
 import { tones } from '../test/audio';
 import { exercise, rec, stateWith } from '../test/fixtures';
 import { renderApp } from '../test/renderApp';
+import { repositoryFor } from './bootstrap';
 
 const NOW = new Date(2026, 9, 16, 18);
 const TODAY = '2026-10-16';
@@ -61,6 +63,23 @@ const start = async (cube: string, name = 'Bridge') => {
   await click(button(cube));
   await click(button(`Start ${name}`));
 };
+
+describe('the demo address', () => {
+  it('opens on the journey with the ready-made history, without the first screen', async () => {
+    await renderApp({ repo: repositoryFor('?demo', TODAY) });
+    expect(screen.queryByRole('heading', { name: 'How will you use Floe?' })).toBeNull();
+    expect(button('chaise, today: done')).toBeTruthy();
+    expect(button('renfo pieds, today: to do')).toBeTruthy();
+  });
+  it('leaves what is saved on the device alone', async () => {
+    const own = new IndexedDbRepository();
+    const saved = await own.update(() => stateWith({ active: [bridge] }));
+    const { stores } = await renderApp({ repo: repositoryFor('?demo=1', TODAY) });
+    await act(() => stores.save.getState().setTheme('plain'));
+    expect(await own.load()).toEqual(saved);
+    expect(await repositoryFor('', TODAY).load()).toEqual(saved);
+  });
+});
 
 describe('the first screen', () => {
   it('asks how the player will use Floe, then lets a player on their own pick a goal and add exercises', async () => {
