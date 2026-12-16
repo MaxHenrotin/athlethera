@@ -97,10 +97,11 @@
     },
     {
       "id": "mvf3659m4x1hx1",
-      "name": "chair",
-      "instruction": "",
-      "sets": 4,
-      "seconds": 40,
+      "name": "tibialis posterior",
+      "instruction": "heel raises, squeezing a ball between your heels",
+      "sets": 3,
+      "seconds": 0,
+      "reps": 10,
       "restSeconds": 30,
       "addedAt": 1792404180778,
       "replaces": null

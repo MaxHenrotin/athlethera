@@ -68,7 +68,7 @@ describe('the demo address', () => {
   it('opens on the journey with the ready-made history, without the first screen', async () => {
     await renderApp({ repo: repositoryFor('?demo', TODAY) });
     expect(screen.queryByRole('heading', { name: 'How will you use Floe?' })).toBeNull();
-    expect(button('chair, today: done')).toBeTruthy();
+    expect(button('tibialis posterior, today: done')).toBeTruthy();
     expect(button('foot reinforcement, today: to do')).toBeTruthy();
   });
   it('leaves what is saved on the device alone', async () => {
